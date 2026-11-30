@@ -751,3 +751,10 @@ for this one batch; there is still no live connection to Google.
 - `catalogue:testimonials` (`ImportGoogleReviews`), run once on staging
   (`Deploy.md`); production gets them with `content:export`.
 - **SketchUp gets 18 cards**, in the slider (six pages of three).
+- **The eight sample testimonials are gone** (migration
+  `2026_11_30_000001_remove_sample_testimonials`, by uuid): made up in
+  September and October to show the cards, they would otherwise have reached
+  production with `content:export`. The Startseite and Firmenschulung then
+  show no quotes until VIAK picks some in *Seiteninhalte*; the 27
+  *Allgemein* reviews are the natural pool. `SoftwareShowcaseSeeder` still
+  makes two for a fresh local database; it is not in `DatabaseSeeder`.

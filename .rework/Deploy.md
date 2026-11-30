@@ -282,7 +282,9 @@ context *Google-Bewertung* off the imported reviews:
 php artisan tinker --execute 'echo App\Models\Testimonial::where("context->de","Google-Bewertung")->get()->each(fn($t) => $t->forceFill(["context" => null])->save())->count();'
 ```
 
-It prints 79.
+It prints 79. The same pull's `migrate` removes the eight sample
+testimonials (`2026_11_30_000001_remove_sample_testimonials`); nothing to run
+for it.
 
 **Data flows down from staging, never up (since 2026-11-30).** Staging was
 loaded from the local database on 2026-10-30; VIAK has edited there since.
