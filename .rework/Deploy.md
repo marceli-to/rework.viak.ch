@@ -253,6 +253,35 @@ writing if an Angebot title is not found (VIAK may have renamed one: fix the
 CSV's *Angebot* column). Rerunnable; a review already there is skipped.
 Staging only: production gets them through `content:export`/`content:import`.
 
+**Before that, on 2026-11-30, staging turned out to be missing the steps of
+2026-11-12** (found by loading its dump locally): `catalogue:offers` had never
+run (no ComfyUI, D5 Render, Figma Weave, no five new courses, no topic
+Angebote Architekturvisualisierung / Architekturfotografie / KI-Video, which
+is why `catalogue:testimonials` stopped), and `catalogue:texts` had not run
+again after the licence-page fields (every Angebot's `licences_lead` and
+`licences_quote` empty). Run once, in this order, each `--dry-run` first:
+
+```
+php artisan catalogue:offers        # 3 Angebote, 5 courses unpublished, 3 topics, DaVinci course off
+php artisan catalogue:categories    # the 6 new Angebote; 6 software, nothing else
+php artisan catalogue:texts         # empty fields only: Oliver's edits stay
+php artisan catalogue:logos         # the 3 new Angebote
+php artisan catalogue:testimonials  # 79 reviews
+php artisan search:rebuild
+```
+
+Checked on a copy of staging's database (2026-11-30): exactly these
+changes, nothing of Oliver's overwritten; `catalogue:news` and
+`catalogue:requirements` have nothing left to do.
+
+**Data flows down from staging, never up (since 2026-11-30).** Staging was
+loaded from the local database on 2026-10-30; VIAK has edited there since.
+A local dump onto staging would wipe those edits. To work on VIAK's data
+locally: export on staging (phpMyAdmin is fine), copy `storage/app/public`
+(never `documents` or `attachments`), put both in `.rework/import-staging/`
+(gitignored), back up the local database, import, `migrate`,
+`search:rebuild`.
+
 ## The cutover (once)
 
 1. **A fresh production dump and storage snapshot**, taken at the same
