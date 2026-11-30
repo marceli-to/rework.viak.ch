@@ -61,3 +61,12 @@ it('refuses an answer that is not on the list', function () {
 
 	expect($this->user->refresh()->heard_from)->toBeNull();
 });
+
+it('takes a text without a choice as Andere', function () {
+	$this->actingAs($this->user)->post('/de/checkout/confirmation', ['heard_from_other' => 'Swissbau'])
+		->assertRedirect('/de/checkout/confirmation#aufmerksam');
+
+	expect($this->user->refresh())
+		->heard_from->toBe('andere')
+		->heard_from_other->toBe('Swissbau');
+});

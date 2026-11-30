@@ -104,8 +104,12 @@
 						@enderror
 					</fieldset>
 
-					<div class="mt-16" x-cloak x-show="choice === 'andere'">
-						<x-form.field name="heard_from_other" label="Wie?" maxlength="255" />
+					{{-- Shown from the start (VIAK, 2026-11-30); typing in it picks
+					     *Andere*, and without script the request does the same
+					     ([[StoreHeardFromRequest]]). --}}
+					<div class="mt-16">
+						<x-form.field name="heard_from_other" label="Andere, nämlich" maxlength="255"
+							x-on:input="if ($event.target.value.trim() !== '') choice = 'andere'" />
 					</div>
 
 					<div class="mt-16">

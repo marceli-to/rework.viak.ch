@@ -245,6 +245,14 @@ catalogue:requirements`** (`--dry-run` first): Oliver's texts from
 (`14-angebote.md`, *Systemvoraussetzungen*). Rerunnable; an Angebot that has
 requirements keeps them unless `--force`.
 
+**After the pull of 2026-11-30 (Google reviews): `php artisan
+catalogue:testimonials`** (`--dry-run` first): the 79 Google reviews with a
+text from `database/data/google-reviews.csv` as testimonials, each on the
+Angebot its row names (`04-content.md`, *Google reviews*). Stops before
+writing if an Angebot title is not found (VIAK may have renamed one: fix the
+CSV's *Angebot* column). Rerunnable; a review already there is skipped.
+Staging only: production gets them through `content:export`/`content:import`.
+
 ## The cutover (once)
 
 1. **A fresh production dump and storage snapshot**, taken at the same

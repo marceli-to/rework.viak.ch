@@ -2156,7 +2156,10 @@ the SCSS, and `resize_window` cannot be trusted to prove them.
   `space-between`).
 - **The expert page is the course page's hero in bold.** The same
   `content-text-media`; legacy's `is-course` modifier is what makes the course
-  column regular weight, and this page does not carry it.
+  column regular weight, and this page does not carry it. **Regular weight
+  since 2026-11-30**, at VIAK's request: with the whole bio bold, the editor's
+  bold showed nothing, and VIAK formats the texts itself. A deliberate break
+  from parity.
 - **The URL keeps its uuid.** A person has no slug column — legacy derives it
   from the name through `SlugHelper` — so the uuid is what resolves, as it
   does on the live site, and a stale slug 301s to the current one. The slug is

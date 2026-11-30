@@ -325,8 +325,15 @@ current one already covers *Zählpixel* and Google/Meta generally.
   first answer stands, a second post changes nothing
   (`CheckoutController::storeHeardFrom`).
 - The options live in `config/tracking.php` as key → label, so the stored key
-  survives a relabel. **The current list is a placeholder**; the client
-  supplies the real one (#31).
+  survives a relabel. **VIAK's list since 2026-11-30** (#31): Google-Suche,
+  Instagram, Facebook, LinkedIn, KI-Suche, Empfehlung von KollegIn, Über
+  einen Software-Hersteller, Andere. The placeholder `social` (Instagram or
+  Facebook) left the choice; answers stored under it stay readable.
+- **The *Andere* field shows from the start** (VIAK, 2026-11-30). Typing in
+  it picks *Andere*; a text sent with no choice is taken as *Andere*
+  (`StoreHeardFromRequest::prepareForValidation`).
+- **It comes after every purchase**, a card or TWINT payment included: Stripe
+  returns to the confirmation page (VIAK asked, 2026-11-30).
 - Bookings the team enters in the dashboard are never asked; the self-reported
   source covers online buyers only.
 
@@ -366,7 +373,7 @@ step 3 records them.
    needed except the GTM access question (#29, answered: VIAK's).
 2. Step 2's `purchase` event, then the container changes by whoever holds the
    account, prepared unpublished.
-3. Step 4: built; the placeholder options swapped for the client's list.
+3. Step 4: built; the client's list in since 2026-11-30.
 4. ~~Step 5~~ dropped (2026-11-26): a count of the *aufmerksam* answers in
    the dashboard instead; GA4 does the rest.
 5. At cutover: publish the new container version together with the switch.

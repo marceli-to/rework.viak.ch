@@ -8,19 +8,22 @@ declare(strict_types=1);
  * `heard_from`: the answers to *Wie wurdest du auf uns aufmerksam?*, asked once
  * per customer on the checkout's confirmation page (step 4). Key => label: the
  * key is what is stored on the user, so a label can be reworded without
- * touching the data. **Placeholders** until VIAK sends its list
- * (`Open-Questions.md` #31); a key that is dropped later leaves its stored
- * answers readable in the database but out of the choice.
+ * touching the data. VIAK's list of 2026-11-30 (`Open-Questions.md` #31);
+ * a key that is dropped later leaves its stored answers readable in the
+ * database but out of the choice (`social`, the placeholder for Instagram and
+ * Facebook together, went that way).
  *
- * `andere` is the one key that opens a text field.
+ * `andere` is the one key that takes a text, and its field shows from the
+ * start (VIAK): typing in it picks *Andere*.
  */
 return [
 	'heard_from' => [
 		'google' => 'Google-Suche',
-		'social' => 'Instagram oder Facebook',
+		'instagram' => 'Instagram',
+		'facebook' => 'Facebook',
 		'linkedin' => 'LinkedIn',
-		'ki' => 'ChatGPT oder ein anderer KI-Assistent',
-		'empfehlung' => 'Empfehlung von Kolleg:innen',
+		'ki' => 'KI-Suche',
+		'empfehlung' => 'Empfehlung von KollegIn',
 		'hersteller' => 'Über einen Software-Hersteller',
 		'andere' => 'Andere',
 	],

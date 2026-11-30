@@ -10,9 +10,9 @@
 --}}
 @php
 	$review = [
-		['Über uns', '/de/ueber-uns', 'Text, Team, Expert:innen (das Team neu zuerst)'],
+		['Über uns', '/de/ueber-uns', 'Text, Team, Expert:innen (das Team neu zuerst). Neu: die Seite einer Expert:in zeigt den Text in normaler Schrift, so wirkt die Formatierung aus dem Editor (fett, Listen, Links)'],
 		['Kontakt', '/de/kontakt', 'Adresse, Karte, Kontaktformular'],
-		['Warenkorb und Kasse', '/de/checkout/basket', 'Kurse und Software in einem Warenkorb, Anmeldung erst bei «Weiter», Software per Kreditkarte, TWINT oder Rechnung'],
+		['Warenkorb und Kasse', '/de/checkout/basket', 'Kurse und Software in einem Warenkorb, Anmeldung erst bei «Weiter», Software per Kreditkarte, TWINT oder Rechnung. Auf der Bestätigungsseite die Frage «Wie bist Du auf uns aufmerksam geworden?» mit VIAKs Antworten, das Feld zu «Andere» von Anfang an sichtbar. Die Seite kommt nach jedem Kauf, auch nach Software mit Kreditkarte oder TWINT: Stripe leitet nach der Zahlung dorthin zurück'],
 		['Profil', '/de/konto', 'Gebuchte Kurse, Dokumente, Bestellungen mit «Bezahlen»'],
 		['Dashboard', '/dashboard', 'Kurse, Veranstaltungen, Kund:innen, Software, Bestellungen, Rechnungen, Seiteninhalte'],
 		['Dashboard: Software', '/dashboard/software', 'Je Angebot seine Seiten «Angebot», «Was ist …?» und «Lizenzen» zum Bearbeiten, darunter die Produkte mit ihren Lizenzen'],
@@ -34,16 +34,16 @@
 		['Lizenzen', 'Je Lizenz ein Hinweis unter dem Titel, wo es einen braucht (schreibt Oliver). In den Dokumenten noch Platzhalter, auf der Website fehlen sie darum noch überall. Die Systemvoraussetzungen sind übernommen.'],
 		['Neue Kurse', 'ComfyUI, SketchUp & D5 Render, Figma Weave, Rendering-Finish mit Photoshop & KI und Enscape & Veras sind mit den Texten erfasst, aber nicht publiziert, mit Kursgebühr 0. Vor dem Publizieren: Gebühr, Kursleitung, Niveau, Sprache, Bilder und Daten.'],
 		['Vorhaben', 'Die Boxen «Was möchtest du machen?» auf der Startseite sind die Vorhaben und zeigen noch die alten Titel und Zeilen («Räume visualisieren» usw.). Bitte im Dashboard unter Vorhaben umbenennen und die Texte auf die Kategorien anpassen, wie in deiner Roxy-Liste (z.B. «Architektur & Interior Design: V-Ray, Enscape, Twinmotion»), dazu je Vorhaben Text, Bild und die passenden Kurse und Software.'],
-		['Beliebte Angebote', 'Angebote und Kurse mit «Beliebt» markieren, im Prototyp sind einige zum Zeigen markiert.'],
-		['Kundenmeinungen', 'VIAK erfasst die Kundenmeinungen von Hand im Dashboard, auch die aus Google. Es gibt keine Übernahme und keine Verbindung zu Google.'],
-		['«Wie wurdest du auf uns aufmerksam?»', 'Die Frage ist gebaut, mit Platzhalter-Antworten. VIAK schickt uns die Antworten, die zur Auswahl stehen sollen.'],
+		['Expert:innen', 'Die Texte hat VIAK auf der heutigen Website überarbeitet. Sie kommen mit dem Umzug der Daten auf die neue Website; im Prototyp stehen bis dahin die alten.'],
+		['Team', 'Provisorisch erfasst. Die Bilder passt VIAK vor oder nach dem Go-live an.'],
+		['Kundenmeinungen', 'Die Google-Bewertungen aus VIAKs Liste sind übernommen: die 79 mit Text, je dem Angebot zugeordnet, das der Text nennt (SketchUp 18, Rhinoceros 8, Blender 8, After Effects 5, Twinmotion 4, Architekturfotografie 3, V-Ray 2, je 1 Premiere Pro, Lumion, pCon.planner, Architekturvisualisierung). 27 nennen kein Angebot und stehen unter «Allgemein». Nicht publiziert: die drei englischen und die eine mit drei Sternen. Die 23 ohne Text (nur Sterne) sind nicht übernommen. Weitere erfasst VIAK im Dashboard unter Kundenmeinungen.'],
 		['Tag Manager und Werbenetzwerke', 'VIAK verwaltet den Google Tag Manager und die Werbekonten selbst und entscheidet, welche Werbenetzwerke dazukommen.'],
 		['Texte zur Software-Lieferung', 'Die Lieferung erfolgt von Hand durch das Team. Texte wie «Lieferung sofort per E-Mail» aus dem alten Shop sollten nicht übernommen werden.'],
 	];
 
 	$unbuilt = [
 		['Tracking: Buchungen als Conversion', 'Laut Tag-Manager-Support (Call vom 2. November) müssen Werbe- und Analyse-Cookies nach der Zustimmung freigegeben werden. Das macht die neue Website bereits, die heutige kann es nicht. Offen bleibt: Google Ads zählt jedes abgeschickte Formular (Login, Registrierung, Newsletter, Kontakt und neu auch eine Buchung) pauschal als Conversion mit CHF 100. Damit nur Käufe mit ihrem echten Betrag zählen, meldet die Bestätigungsseite den Kauf an den Tag Manager, und dort wird die Conversion auf dieses Ereignis umgestellt. Der Plan steht, umgesetzt wird es später.', 'Zurückgestellt', false],
-		['Tracking: Herkunft der Kund:innen', 'Tag Manager und Cookie-Banner sind gebaut, wie auf der heutigen Website, aber mit einer Kategorie für Marketing-Cookies, die bisher fehlte. Die Frage «Wie wurdest du auf uns aufmerksam?» steht auf der Bestätigungsseite, mit Platzhalter-Antworten. Offen: die Herkunft jeder Buchung festhalten (aus den Werbelinks). Ausgewertet wird in Google Analytics, sobald die Käufe dorthin gemeldet werden; eine eigene Auswertung im Dashboard bauen wir nicht, nur eine Übersicht der Antworten auf «Wie wurdest du auf uns aufmerksam?».', 'Offen', true],
+		['Tracking: Herkunft der Kund:innen', 'Tag Manager und Cookie-Banner sind gebaut, wie auf der heutigen Website, aber mit einer Kategorie für Marketing-Cookies, die bisher fehlte. Die Frage «Wie bist Du auf uns aufmerksam geworden?» steht auf der Bestätigungsseite, mit VIAKs Antworten. Offen: die Herkunft jeder Buchung festhalten (aus den Werbelinks). Ausgewertet wird in Google Analytics, sobald die Käufe dorthin gemeldet werden; eine eigene Auswertung im Dashboard bauen wir nicht, nur eine Übersicht der Antworten auf «Wie wurdest du auf uns aufmerksam?».', 'Offen', true],
 		['Gutscheincodes für Software', 'Je Code wählt VIAK, ob er für Kurse, für Software oder für beides gilt. Der Rabatt wird vom Preis exkl. MWST abgezogen und steht auf der Software-Rechnung, die Kreditkarte wird um denselben Betrag weniger belastet. Ein Code zählt pro Bestellung einmal, auch bei einer Bestellung nur mit Software. Die bestehenden Codes gelten weiter nur für Kurse.', 'Offen', false],
 		['Mails zu Bestellungen aus dem Dashboard', 'Bestellungen aus dem Shop schicken Mails an Kund:in und Büro. Bestellungen, die das Team im Dashboard erfasst, schicken noch keine.', 'Offen', false],
 	];
@@ -65,7 +65,7 @@
 	<x-layout.article>
 		<x-slot:aside>
 			<h1 class="hidden font-bold text-teal sm:block">Projektstand</h1>
-			<div class="mt-8 text-gray-600">Stand 26. November 2026</div>
+			<div class="mt-8 text-gray-600">Stand 30. November 2026</div>
 		</x-slot:aside>
 
 		<p>Die neue Website ist fast fertig. Hier steht, was noch offen ist: was wir anschauen möchten, auf welche Antworten wir warten, was noch nicht gebaut ist und was vor dem Go-live zu tun bleibt.</p>

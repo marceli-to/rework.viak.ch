@@ -722,3 +722,28 @@ categories, texts his). Built in `site/landing/_intro.blade.php`:
   their teasers in the dashboard to match the categories (Roxy: *Architektur &
   Interior Design: V-Ray, Enscape, Twinmotion* …). Nothing links a Vorhaben to a
   category in code.
+
+## Google reviews (VIAK, 2026-11-30)
+
+VIAK sent an Excel of its Google reviews (the Elfsight export, 102 rows, four
+off-topic ones already removed: Lego, Visual Facilitator, ZBrush, DaVinci) and
+asked for them on the matching Angebote. This reverses #82's *by hand only*
+for this one batch; there is still no live connection to Google.
+
+- **`database/data/google-reviews.csv`**, written from the Excel: the 79 rows
+  with a text (stars alone make no quote), each mapped **by hand** from what
+  the text names to an Angebot (a `Software`, by German title), or left empty
+  (*Allgemein*, 27 rows: "Toller Kurs …" with no tool named, Social Media
+  Marketing, Storytelling, the hardware talk). Grasshopper and SubD count as
+  Rhinoceros; *V-Ray for C4D/SketchUp* as V-Ray.
+- **Unpublished**: the three in English (Mary, Cyc Kel, Tudor Munteanu) and
+  the one with three stars (Nicole Taylor). Everything else published.
+- The quote is the reviewer's text, line breaks joined; one header removed
+  (Alex Kloos's «»Visualisierungs-Akademie Schweiz GmbH« / --- After Effects
+  Einstiegskurs ---»). One name shortened: «Steve_who_the_fck who?» → Steve.
+  Context *Google-Bewertung*, no date (Google's are approximate for old ones).
+- Order per Angebot: newest first, after what it already had.
+- `catalogue:testimonials` (`ImportGoogleReviews`), run once on staging
+  (`Deploy.md`); production gets them with `content:export`.
+- **SketchUp gets 18 cards**, all shown: the Angebot page has no limit on
+  *Kundenmeinungen*. A limit or unpublishing some is VIAK's call.

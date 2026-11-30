@@ -16,6 +16,18 @@ use Illuminate\Validation\Rule;
  */
 class StoreHeardFromRequest extends FormRequest
 {
+	/**
+	 * The text field shows from the start (VIAK, 2026-11-30), so a text with
+	 * no choice means *Andere*: the page's script picks it while typing, and
+	 * this does the same without it.
+	 */
+	protected function prepareForValidation(): void
+	{
+		if (! $this->filled('heard_from') && $this->filled('heard_from_other')) {
+			$this->merge(['heard_from' => 'andere']);
+		}
+	}
+
 	protected function getRedirectUrl(): string
 	{
 		return SiteUrl::checkout('confirmation').'#aufmerksam';

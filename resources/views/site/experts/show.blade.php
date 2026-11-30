@@ -14,6 +14,11 @@
 	page does not carry it, so the bio is bold. Measured against production on
 	2026-09-24: 24px, 700, `#46baba`.
 
+	**Regular weight since 2026-11-30, at VIAK's request**: with the whole bio
+	bold, the bold set in the editor showed nothing, and VIAK wants to format
+	the texts themselves. So the column is the course page's now (24px, 400,
+	teal), and `<strong>` in the text is what is bold.
+
 	Below it a `.content-list-item` of the courses the expert teaches, each an
 	`icon-arrow-right:before` link. Legacy sets `og:image` from the visual, as
 	the course page does from its own crop.
@@ -51,7 +56,7 @@
 			</div>
 
 			@if ($expert->expertProfile?->description)
-				<x-ui.rich-text :html="$expert->expertProfile->description" hero class="font-bold sm:col-span-8" />
+				<x-ui.rich-text :html="$expert->expertProfile->description" hero class="sm:col-span-8" />
 			@endif
 		</div>
 	</article>
