@@ -741,9 +741,13 @@ for this one batch; there is still no live connection to Google.
 - The quote is the reviewer's text, line breaks joined; one header removed
   (Alex Kloos's «»Visualisierungs-Akademie Schweiz GmbH« / --- After Effects
   Einstiegskurs ---»). One name shortened: «Steve_who_the_fck who?» → Steve.
-  Context *Google-Bewertung*, no date (Google's are approximate for old ones).
+  No context and no date (Google's are approximate for old ones). The first
+  run wrote *Google-Bewertung* as context; Marcel had it taken off the same
+  day (`Deploy.md`, *After the pull of 2026-11-30, second*).
+- **An Angebot's *Kundenmeinungen* is the homepage's slider** since the same
+  day (Marcel), not a grid: 18 cards were too many. Swiper with `observer`,
+  so it measures again when its collapsible opens.
 - Order per Angebot: newest first, after what it already had.
 - `catalogue:testimonials` (`ImportGoogleReviews`), run once on staging
   (`Deploy.md`); production gets them with `content:export`.
-- **SketchUp gets 18 cards**, all shown: the Angebot page has no limit on
-  *Kundenmeinungen*. A limit or unpublishing some is VIAK's call.
+- **SketchUp gets 18 cards**, in the slider (six pages of three).

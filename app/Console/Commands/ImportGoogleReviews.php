@@ -20,7 +20,8 @@ use Illuminate\Support\Str;
  * is the software's German title, empty for a review that names none (it
  * is then *Allgemein* and shows where it is picked). *Publizieren* is *nein*
  * for the three in English and the one with three stars. Quotes are the
- * reviewers' own words, line breaks joined; the context is *Google-Bewertung*.
+ * reviewers' own words, line breaks joined; no context (Marcel, 2026-11-30:
+ * the first run's *Google-Bewertung* was taken off again).
  *
  * An Angebot that is not found stops the run before anything is written.
  * Rerunnable: a review whose name and quote are already there is skipped.
@@ -93,7 +94,6 @@ class ImportGoogleReviews extends Command
 				Testimonial::create([
 					'quote' => ['de' => $row['text']],
 					'name' => $row['name'],
-					'context' => ['de' => 'Google-Bewertung'],
 					'publish' => $row['publish'],
 					'order' => ++$order[$key],
 					'subject_type' => $subject?->getMorphClass(),

@@ -206,12 +206,10 @@
 		@endif
 
 		@if ($testimonials->isNotEmpty())
+			{{-- The homepage's slider since 2026-11-30 (Marcel): with the
+			     Google reviews an Angebot holds up to 18, too many for a grid. --}}
 			<x-ui.collapsible title="Kundenmeinungen">
-				<div class="grid grid-cols-12 gap-16 lg:gap-40">
-					@foreach ($testimonials as $testimonial)
-						<x-card.testimonial :testimonial="$testimonial" class="col-span-12 sm:col-span-6 lg:col-span-4" />
-					@endforeach
-				</div>
+				<x-testimonial.slider :testimonials="$testimonials" />
 			</x-ui.collapsible>
 		@endif
 

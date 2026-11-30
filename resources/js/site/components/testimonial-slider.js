@@ -24,6 +24,10 @@ export default () => ({
 		this.swiper = new Swiper(this.$refs.track, {
 			modules: [A11y, Autoplay, Pagination],
 			rewind: true,
+			// Inside a shut collapsible (an Angebot's *Kundenmeinungen*) it
+			// starts at no width; these make it measure again when it opens.
+			observer: true,
+			observeParents: true,
 			slidesPerView: 1,
 			slidesPerGroup: 1,
 			spaceBetween: 16,

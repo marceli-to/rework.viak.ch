@@ -274,6 +274,16 @@ Checked on a copy of staging's database (2026-11-30): exactly these
 changes, nothing of Oliver's overwritten; `catalogue:news` and
 `catalogue:requirements` have nothing left to do.
 
+**After the pull of 2026-11-30, second (Kundenmeinungen as a slider):**
+the update line as usual (the build is committed), then once, to take the
+context *Google-Bewertung* off the imported reviews:
+
+```
+php artisan tinker --execute 'echo App\Models\Testimonial::where("context->de","Google-Bewertung")->get()->each(fn($t) => $t->forceFill(["context" => null])->save())->count();'
+```
+
+It prints 79.
+
 **Data flows down from staging, never up (since 2026-11-30).** Staging was
 loaded from the local database on 2026-10-30; VIAK has edited there since.
 A local dump onto staging would wipe those edits. To work on VIAK's data

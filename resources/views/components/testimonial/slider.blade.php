@@ -2,7 +2,7 @@
 
 {{--
 	The picked testimonials as a slider (Marcel, 2026-10-07), on Firmenschulung
-	and the homepage: the quote cards ([[card.testimonial]]) three across from
+	and the homepage, and an Angebot's *Kundenmeinungen* since 2026-11-30: the quote cards ([[card.testimonial]]) three across from
 	lg, two from sm, one on a phone, at the grid's gaps (16px, 40 from lg).
 	Swiper, as the intro's slider is ([[testimonial-slider]]): it pages on by
 	itself, and the dots under it, no arrows, page by hand. The cards of a

@@ -30,7 +30,7 @@ it('adds the reviews onto their Angebote, once', function () {
 
 	$english = Testimonial::where('name', 'Mary')->first();
 	expect($english->publish)->toBeFalse()
-		->and($english->getTranslation('context', 'de'))->toBe('Google-Bewertung');
+		->and($english->getTranslation('context', 'de', false))->toBeEmpty();
 
 	$this->artisan('catalogue:testimonials')->assertSuccessful();
 	expect(Testimonial::count())->toBe(79);
