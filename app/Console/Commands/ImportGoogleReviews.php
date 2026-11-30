@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Models\Software;
 use App\Models\Testimonial;
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 
 /**
  * **Kundenmeinungen from Google** (VIAK, 2026-11-30, [[04-content]]):
@@ -35,18 +36,34 @@ class ImportGoogleReviews extends Command
 		$rows = $this->rows();
 		$angebote = [];
 
+		$all = Software::query()->get();
+		$missing = [];
+
 		foreach (array_unique(array_filter(array_column($rows, 'angebot'))) as $title) {
-			$software = Software::query()->get()->first(
-				fn (Software $software) => mb_strtolower((string) $software->getTranslation('title', 'de', false)) === mb_strtolower($title),
-			);
+			// By title, else by slug: a title VIAK reworded keeps its slug.
+			$software = $all->first(fn (Software $s) => mb_strtolower((string) $s->getTranslation('title', 'de', false)) === mb_strtolower($title))
+				?? $all->first(fn (Software $s) => $s->getTranslation('slug', 'de', false) === Str::slug($title));
 
 			if ($software === null) {
-				$this->components->error("{$title}: no Angebot with this title. Nothing written.");
+				$missing[] = $title;
 
-				return self::FAILURE;
+				continue;
 			}
 
 			$angebote[$title] = $software;
+		}
+
+		if ($missing !== []) {
+			foreach ($missing as $title) {
+				$word = mb_strtolower(mb_substr($title, 0, 6));
+				$near = $all->map(fn (Software $s) => (string) $s->getTranslation('title', 'de', false))
+					->filter(fn (string $t) => str_contains(mb_strtolower($t), $word))->implode(', ');
+				$this->components->error("{$title}: no Angebot with this title or slug.".($near !== '' ? " Close: {$near}" : ''));
+			}
+
+			$this->line('  Nothing written. Fix the Angebot column in database/data/google-reviews.csv.');
+
+			return self::FAILURE;
 		}
 
 		$added = 0;
