@@ -78,6 +78,20 @@ it('filters by Software or Plugin, the tile’s own tag', function () {
 		->and($this->get('/de/angebote/software?kind=software')->viewData('filter')->matching())->toBe([$rhino->uuid]);
 });
 
+it('filters by Produkt, the software a product belongs to', function () {
+	$vray = shopSoftware('V-Ray');
+	$phoenix = LicenceProduct::factory()->create(['software_id' => $vray->id, 'title' => ['de' => 'Chaos Phoenix']]);
+	LicenceVariant::factory()->create(['licence_product_id' => $phoenix->id]);
+	$rhino = shopSoftware('Rhinoceros');
+
+	$page = $this->get('/de/angebote/software?software='.$vray->uuid)
+		->assertOk()
+		->assertSee('Produkt');
+
+	expect($page->viewData('filter')->matching())->toEqualCanonicalizing([$vray->products()->first()->uuid, $phoenix->uuid])
+		->and($page->viewData('filter')->options()['software'])->toBe([$rhino->uuid => 'Rhinoceros', $vray->uuid => 'V-Ray']);
+});
+
 it('offers a maker and a category only where some product carries it', function () {
 	$rhino = shopSoftware('Rhinoceros');
 	$category = Category::create(['title' => ['de' => 'Architektur'], 'order' => 1, 'publish' => true]);

@@ -934,6 +934,13 @@ New from him, not yet built or answered:
 - **No *Plugin* filter** on the lists. **Built 2026-11-23**: a select
   *Software oder Plugin* first among the Software list's selects
   ([[LicenceFilter]], `?kind=plugin`), read off the tile's own tag.
+- **A *Produkt* filter** besides *Hersteller* (Roxy, 2026-11-30: "am Schluss
+  ist es ja das, was der Kunde kennt"). **Built 2026-12-01**: a select
+  *Produkt* after *Software oder Plugin* (`?software=`), the product's
+  software, as the Kurse list filters by it; *V-Ray* gathers the six V-Ray
+  and Chaos tiles A to Z keeps apart. Not one option per product: the tiles
+  are the products. Named *Produkt*, not *Software*, beside *Software oder
+  Plugin*.
 - **The Angebot pages feel cluttered** (Rhino above all): he would rather
   separate sections by background (grey, turquoise) as the homepage does, with
   fewer or no lines and maybe no accordions. Details to follow in Roxy.
