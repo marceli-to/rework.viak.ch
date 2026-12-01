@@ -123,7 +123,7 @@ class SearchDocument
 		$variants = $product->variants->filter(fn (LicenceVariant $variant) => $variant->listed);
 
 		return self::withLogo(self::document('licence', $product, $locale, SiteUrl::licence($product, $locale),
-			fields: ['description'],
+			fields: [],
 			extra: [
 				$software->getTranslation('title', $locale, false),
 				$product->manufacturer?->getTranslation('title', $locale, false),

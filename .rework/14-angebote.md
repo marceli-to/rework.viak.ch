@@ -941,6 +941,10 @@ New from him, not yet built or answered:
   and Chaos tiles A to Z keeps apart. Not one option per product: the tiles
   are the products. Named *Produkt*, not *Software*, beside *Software oder
   Plugin*.
+- **"Wo erscheint dieser Text?"** on a product's *Beschreibung* (Roxy,
+  2026-11-30): nowhere since the product heading went (2026-11-12, above).
+  **Removed 2026-12-01** from the product form and the search index; the
+  column and its two filler values stay, unread.
 - **The Angebot pages feel cluttered** (Rhino above all): he would rather
   separate sections by background (grey, turquoise) as the homepage does, with
   fewer or no lines and maybe no accordions. Details to follow in Roxy.

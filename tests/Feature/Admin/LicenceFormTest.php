@@ -24,7 +24,6 @@ function licencePayload(array $overrides = []): array
 		'software' => test()->software->uuid,
 		'manufacturer' => test()->maker->uuid,
 		'title' => 'V-Ray',
-		'description' => '',
 		'hosts' => [],
 		'three_years_on_request' => true,
 		'publish' => true,

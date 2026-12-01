@@ -25,7 +25,6 @@ class LicenceProductFormResource extends JsonResource
 			'software' => $this->software->uuid,
 			'manufacturer' => $this->manufacturer->uuid,
 			'title' => $this->getTranslation('title', 'de', false) ?: '',
-			'description' => $this->getTranslation('description', 'de', false) ?: '',
 			'features' => $this->getTranslation('features', 'de', false) ?: '',
 			'categories' => $this->categories->pluck('uuid')->all(),
 			'hosts' => $this->hosts->pluck('uuid')->all(),

@@ -32,7 +32,8 @@ final class LicenceProductSchema extends Schema
 				->sortBy(fn (Manufacturer $maker) => $maker->getTranslation('title', 'de'), SORT_NATURAL | SORT_FLAG_CASE)
 				->mapWithKeys(fn (Manufacturer $maker) => [$maker->uuid => $maker->getTranslation('title', 'de')])->all())
 				->label('Hersteller')->required()->with(['placeholder' => 'Bitte wählen', 'create' => 'manufacturers']),
-			Field::richtext('description')->label('Beschreibung'),
+			// No *Beschreibung*: the site stopped showing it with the product
+			// heading on 2026-11-12 (Oliver asked where it appears, 2026-11-30).
 			// The ticks on the Angebot's licence row ([[14-angebote]]), one per line.
 			Field::textarea('features')->label('Eigenschaften')->rules(['max:1000'])
 				->with(['hint' => 'Eine pro Zeile, kurz: «Kauflizenz, unbefristet», «Windows und Mac». Drei passen in eine Zeile.']),
@@ -60,7 +61,7 @@ final class LicenceProductSchema extends Schema
 	public function defaults(): array
 	{
 		return [
-			'software' => '', 'manufacturer' => '', 'title' => '', 'description' => '', 'features' => '', 'categories' => [], 'hosts' => [],
+			'software' => '', 'manufacturer' => '', 'title' => '', 'features' => '', 'categories' => [], 'hosts' => [],
 			'three_years_on_request' => false, 'publish' => true,
 		];
 	}
