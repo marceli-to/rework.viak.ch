@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\LicenceType;
 use App\Mail\RentalRenewalReminder;
+use App\Models\Country;
 use App\Models\LicenceOrder;
 use App\Models\LicenceOrderItem;
 use App\Models\LicenceProduct;
@@ -107,4 +108,36 @@ it('words the reminder with the end date and a link to renew', function () {
 	// A shop line with no variant on the site links the software list.
 	expect((new RentalRenewalReminder(rentalLine($this->customer, '2025-12-20', null)))->render())
 		->toContain(url(SiteUrl::softwareIndex('de')).'"');
+});
+
+it('gives a customer every rental still running, and one ended up to 30 days ago, soonest end first', function () {
+	$later = rentalLine($this->customer, '2026-06-01', $this->rental);
+	$ended = rentalLine($this->customer, '2025-11-01', null);
+	rentalLine($this->customer, '2025-10-01', $this->rental);
+	rentalLine($this->customer, '2026-06-01', $this->perpetual);
+	rentalLine($this->customer, '2026-06-01', $this->rental, ['price' => '0.00']);
+	rentalLine(User::factory()->create(), '2026-06-01', $this->rental);
+	$renewed = rentalLine($this->customer, '2025-12-20', $this->rental, ['title' => 'Alt']);
+
+	expect(RentalRenewals::running($this->customer)->pluck('id')->all())->toBe([$ended->id, $later->id])
+		->and($renewed->id)->not->toBeIn(RentalRenewals::running($this->customer)->pluck('id')->all());
+});
+
+it('shows the customer their rentals on Mein Profil, each with its end and Verlängern', function () {
+	Country::query()->firstOrCreate(['code' => 'ch'], ['name' => ['de' => 'Schweiz'], 'order' => 1]);
+	$this->customer->update(['email_verified_at' => now(), 'country_code' => 'ch']);
+	rentalLine($this->customer, '2026-06-01', $this->rental);
+	rentalLine($this->customer, '2025-11-01', null);
+
+	$this->actingAs($this->customer)->get(SiteUrl::customerPortal())->assertOk()
+		->assertSeeInOrder(['Mietlizenzen', 'Rhino 7 Mietlizenz', 'Gültig bis 01.11.2026', 'Abgelaufen', SiteUrl::softwareIndex('de'),
+			'Twinmotion Jahresmietlizenz', 'Gültig bis 01.06.2027', SiteUrl::licence($this->product, 'de'), 'Verlängern', 'Bestellungen'], false);
+});
+
+it('leaves Mietlizenzen off the profile of a customer without one', function () {
+	Country::query()->firstOrCreate(['code' => 'ch'], ['name' => ['de' => 'Schweiz'], 'order' => 1]);
+	$this->customer->update(['email_verified_at' => now(), 'country_code' => 'ch']);
+	rentalLine($this->customer, '2026-06-01', $this->perpetual);
+
+	$this->actingAs($this->customer)->get(SiteUrl::customerPortal())->assertOk()->assertDontSee('Mietlizenzen');
 });

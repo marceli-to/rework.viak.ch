@@ -5,9 +5,8 @@
 	An `article.content-text` — *Get in touch* in the aside, the address and the
 	map in the column, all of it bold teal — then two collapsibles: Anreise open,
 	Impressum shut. The copy is legacy's, carried across verbatim from its
-	partials into `_directions` and `_imprint` — save one fix: legacy's
-	*Escher-Wyss-PlatzWer* is two sentences run together, and reads
-	*Escher-Wyss-Platz. Wer* here (Marcel, 2026-09-24).
+	partials into `_directions` and `_imprint`. *Anreise* has Oliver's texts
+	since 2026-12-03 (tram to Löwenbräu, Parkhaus KVZ).
 
 	**Legacy's Über uns and Team blocks moved to *Über uns*** (2026-10-06), as
 	the 2026-09-23 review's Team mockup has them (`04-content.md`). Team had

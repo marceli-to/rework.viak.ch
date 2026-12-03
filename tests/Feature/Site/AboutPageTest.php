@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\ExpertProfile;
 use App\Models\Media;
+use App\Models\Page;
 use App\Models\TeamMember;
 use App\Models\User;
 
@@ -26,10 +27,16 @@ it('renders the three parts, the team before the experts, and the nav lights Üb
 		->and($response->getContent())->not->toContain('href="/de/experten"');
 });
 
-it('carries the Über uns text across whole from Kontakt', function () {
+it('puts the sublead under the title and Oliver’s text beside it, until VIAK edits them', function () {
 	$this->get('/de/ueber-uns')
-		->assertSee("Seminare unter dem Titel '2sek Manager'", false)
-		->assertSee('als individuelle Einzel- oder Firmenschulung.');
+		->assertSeeInOrder(['>Über uns</h1>', 'Seit 20 Jahren dabei und doch brandneu!</p>', 'als vasp datatecture GmbH gegründet', 'für kreative GestalterInnen an.'], false);
+
+	Page::for('about')->update(['content' => ['lead' => 'Neu seit gestern', 'text' => '<p>Ein Kompetenzzentrum.</p>']]);
+
+	$this->get('/de/ueber-uns')
+		->assertSee('Neu seit gestern')
+		->assertSee('<p>Ein Kompetenzzentrum.</p>', false)
+		->assertDontSee('Seit 20 Jahren dabei');
 });
 
 it('shows published team members in their order, with what they do', function () {

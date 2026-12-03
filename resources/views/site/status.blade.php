@@ -10,21 +10,15 @@
 --}}
 @php
 	$review = [
-		['Über uns', '/de/ueber-uns', 'Text, Team, Expert:innen (das Team neu zuerst). Neu: die Seite einer Expert:in zeigt den Text in normaler Schrift, so wirkt die Formatierung aus dem Editor (fett, Listen, Links)'],
-		['Kontakt', '/de/kontakt', 'Adresse, Karte, Kontaktformular'],
-		['Warenkorb und Kasse', '/de/checkout/basket', 'Kurse und Software in einem Warenkorb, Anmeldung erst bei «Weiter», Software per Kreditkarte, TWINT oder Rechnung. Auf der Bestätigungsseite die Frage «Wie bist Du auf uns aufmerksam geworden?» mit VIAKs Antworten, das Feld zu «Andere» von Anfang an sichtbar. Die Seite kommt nach jedem Kauf, auch nach Software mit Kreditkarte oder TWINT: Stripe leitet nach der Zahlung dorthin zurück'],
-		['Profil', '/de/konto', 'Gebuchte Kurse, Dokumente, Bestellungen mit «Bezahlen»'],
-		['Dashboard', '/dashboard', 'Kurse, Veranstaltungen, Kund:innen, Software, Bestellungen, Rechnungen, Seiteninhalte'],
-		['Dashboard: Software', '/dashboard/software', 'Je Angebot seine Seiten «Angebot», «Was ist …?» und «Lizenzen» zum Bearbeiten, darunter die Produkte mit ihren Lizenzen'],
-		['Mietlizenzen, die bald auslaufen', '/dashboard/bestellungen', 'Unter Bestellungen: jede Jahresmietlizenz, deren Jahr in den nächsten 60 Tagen endet oder in den letzten 30 Tagen geendet hat (Bestelldatum plus ein Jahr), bis die Kund:in sie wieder bestellt. Je Lizenz «Erinnerung senden»: eine E-Mail mit dem Ablaufdatum und einem Link zum Verlängern'],
-		['Systemvoraussetzungen', '/de/angebote/software/v-ray', 'Auf jeder Lizenzseite unter den Lizenzen, aus Olivers Liste übernommen. Bei V-Ray, Lumion und RealFlow je ein Untertitel pro Produkt'],
-		['Firmenkurse', '/dashboard/firmenkurse', 'Kurs für eine Firma erfassen, Rechnung aus eigenen Positionen stellen und per E-Mail senden'],
+		['Über uns', '/de/ueber-uns', 'Neu: «Seit 20 Jahren dabei und doch brandneu!» steht links unter dem Titel, daneben der Text aus deinem Dokument. Beides kann VIAK jetzt selbst ändern: im Dashboard unter Seiteninhalte, Über uns'],
+		['Kontakt', '/de/kontakt', 'Anreise mit den neuen Texten: Tramhaltestelle «Löwenbräu», Parkhaus KVZ'],
+		['Profil: Mietlizenzen', '/de/konto', 'Neu: jede laufende Jahresmietlizenz der Kund:in mit «Gültig bis» (Bestelldatum plus ein Jahr) und «Verlängern», das zum Produkt im Shop führt. Eine abgelaufene bleibt noch 30 Tage mit «Abgelaufen» stehen. Die Liste erscheint nur bei Kund:innen mit einer Mietlizenz. Gekaufte Lizenzen laufen nicht ab und stehen wie bisher unter Bestellungen'],
 	];
 
 	$questions = [
 		[
 			'title' => 'KI-Zugang zu den Daten',
-			'text' => 'Die Website hat einen Zugang für KI-Assistenten (MCP-Server), heute nur lesend: Kurstermine, Buchungen, offene Rechnungen, offene Lizenzbestellungen. Die Anmeldung für Claude ist gebaut: Christoph kann den Zugang in Claude für die ganze Firma hinzufügen und auf Staging schon ausprobieren. Jede Person meldet sich dann einmal mit ihrem eigenen VIAK-Konto an, Claude arbeitet in ihrem Namen, und jeder Aufruf wird protokolliert. Zugang haben, wie vorgeschlagen, nur Admins. Was soll der Zugang können? Welche Fragen soll er beantworten, und darf er auch etwas ändern (z.B. eine Lizenz als versendet markieren, eine Buchung erfassen)? Am einfachsten eine Liste mit Beispielen aus dem Alltag im Büro.',
+			'text' => 'Die Website hat einen Zugang für KI-Assistenten (MCP-Server), heute nur lesend: Kurstermine, Buchungen, offene Rechnungen, offene Lizenzbestellungen. Die Anmeldung für Claude ist gebaut: Christoph kann den Zugang in Claude für die ganze Firma hinzufügen und auf Staging schon ausprobieren. Jede Person meldet sich dann einmal mit ihrem eigenen VIAK-Konto an, Claude arbeitet in ihrem Namen, und jeder Aufruf wird protokolliert. Zugang haben, wie vorgeschlagen, nur Admins. Was soll der Zugang können? Welche Fragen soll er beantworten, und darf er auch etwas ändern (z.B. eine Lizenz als versendet markieren, eine Buchung erfassen)? Am einfachsten eine Liste mit Beispielen aus dem Alltag im Büro. Die Antwort folgt von Günes.',
 			'decides' => 'Welche Werkzeuge der Zugang bekommt, und wer ihn nutzen darf.',
 		],
 	];
@@ -65,7 +59,7 @@
 	<x-layout.article>
 		<x-slot:aside>
 			<h1 class="hidden font-bold text-teal sm:block">Projektstand</h1>
-			<div class="mt-8 text-gray-600">Stand 30. November 2026</div>
+			<div class="mt-8 text-gray-600">Stand 3. Dezember 2026</div>
 		</x-slot:aside>
 
 		<p>Die neue Website ist fast fertig. Hier steht, was noch offen ist: was wir anschauen möchten, auf welche Antworten wir warten, was noch nicht gebaut ist und was vor dem Go-live zu tun bleibt.</p>

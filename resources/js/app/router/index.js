@@ -292,6 +292,13 @@ const routes = [
 		component: () => import('@/views/Page/Home.vue'),
 		meta: { title: 'Startseite' },
 	},
+	// *Über uns*: its sublead and text ([[AboutSchema]], Oliver 2026-12-03).
+	{
+		path: '/dashboard/ueber-uns',
+		name: 'content.about',
+		component: () => import('@/views/Page/About.vue'),
+		meta: { title: 'Über uns' },
+	},
 	{
 		path: '/dashboard/seite/:page',
 		name: 'content.page',

@@ -13,6 +13,7 @@ use App\Models\Country;
 use App\Models\Event;
 use App\Models\Message;
 use App\Support\CancellationPenalty;
+use App\Support\RentalRenewals;
 use App\Support\SiteUrl;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -75,6 +76,8 @@ class CustomerPortalController extends Controller
 			'penalties' => $this->penalties($upcoming, $penalty),
 			// Licence orders, newest first ([[13-checkout]]).
 			'orders' => $user->licenceOrders()->with(['items', 'invoice'])->latest()->get(),
+			// Rentals still running, each with its end and *Verlängern* (Oliver, 2026-12-03).
+			'rentals' => RentalRenewals::running($user),
 		]);
 	}
 

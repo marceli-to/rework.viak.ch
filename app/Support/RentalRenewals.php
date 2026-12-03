@@ -6,6 +6,7 @@ namespace App\Support;
 
 use App\Enums\LicenceType;
 use App\Models\LicenceOrderItem;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -41,11 +42,7 @@ final class RentalRenewals
 	{
 		$today = ($today ?? CarbonImmutable::now())->startOfDay();
 
-		return LicenceOrderItem::query()
-			->where('price', '>', 0)
-			->where(fn (Builder $query) => $query
-				->whereHas('variant', fn (Builder $variant) => $variant->where('licence_type', LicenceType::Subscription))
-				->orWhere(fn (Builder $free) => $free->whereNull('licence_variant_id')->where('title', 'like', '%miet%')))
+		return self::rentals()
 			->whereHas('order', fn (Builder $order) => $order
 				->whereNull('cancelled_at')
 				->whereBetween('created_at', [
@@ -57,6 +54,52 @@ final class RentalRenewals
 			->reject(fn (LicenceOrderItem $item) => self::renewed($item))
 			->sortBy(fn (LicenceOrderItem $item) => [$item->order->created_at, $item->id])
 			->values();
+	}
+
+	/**
+	 * A customer's own rentals, for *Mietlizenzen* on Mein Profil (Oliver,
+	 * 2026-12-03: the customer sees them too, each with *Verlängern*). The
+	 * same rule as {@see due()}, over the whole year instead of the window:
+	 * every rental still running, and one that ended up to {@see BEHIND} days
+	 * ago, soonest end first; a renewed one gives way to its renewal.
+	 *
+	 * @return Collection<int, LicenceOrderItem>
+	 */
+	public static function running(User $user, ?CarbonImmutable $today = null): Collection
+	{
+		$today = ($today ?? CarbonImmutable::now())->startOfDay();
+
+		return self::rentals()
+			->whereHas('order', fn (Builder $order) => $order
+				->where('user_id', $user->getKey())
+				->whereNull('cancelled_at')
+				->where('created_at', '>=', $today->subYear()->subDays(self::BEHIND)))
+			->with(['order', 'variant.product.software'])
+			->get()
+			->reject(fn (LicenceOrderItem $item) => self::renewed($item))
+			->sortBy(fn (LicenceOrderItem $item) => [$item->order->created_at, $item->id])
+			->values();
+	}
+
+	/**
+	 * Where a renewal is ordered: the licence's block on its Angebot's licence
+	 * page, or the software list for a line with no variant on the site.
+	 */
+	public static function renewUrl(LicenceOrderItem $item): string
+	{
+		$product = $item->variant?->product;
+
+		return url($product ? SiteUrl::licence($product, 'de') : SiteUrl::softwareIndex('de'));
+	}
+
+	/** Every rental line: what {@see due()} and {@see running()} narrow. */
+	private static function rentals(): Builder
+	{
+		return LicenceOrderItem::query()
+			->where('price', '>', 0)
+			->where(fn (Builder $query) => $query
+				->whereHas('variant', fn (Builder $variant) => $variant->where('licence_type', LicenceType::Subscription))
+				->orWhere(fn (Builder $free) => $free->whereNull('licence_variant_id')->where('title', 'like', '%miet%')));
 	}
 
 	/** The day the rental's year ends: the order's date plus one year. */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Forms\AboutSchema;
 use App\Forms\HomeAboutSchema;
 use App\Forms\Schema;
 use App\Models\Concerns\HasMedia;
@@ -16,7 +17,8 @@ use Illuminate\Database\Eloquent\Model;
  * images ([[HasMedia]]) or editable copy (`content`) without being a course
  * or a software: Firmenschulung; the homepage, whose images are the intro's
  * slider (legacy's `heroes` row `home`); and the homepage's About teaser,
- * its heading, text and image ([[HomeAboutSchema]]). Found by its `key` and
+ * its heading, text and image ([[HomeAboutSchema]]); and *Über uns*, its
+ * sublead and text ([[AboutSchema]]). Found by its `key` and
  * made on first use, so there is nothing to seed.
  */
 class Page extends Model
@@ -27,6 +29,7 @@ class Page extends Model
 
 	/** The pages there are, and what the dashboard calls them. */
 	public const LABELS = [
+		'about' => 'Über uns',
 		'firmenschulung' => 'Firmenschulung',
 		'home' => 'Startseite',
 		'home-about' => 'Startseite, Über uns',
@@ -39,6 +42,7 @@ class Page extends Model
 	 * @var array<string, class-string<Schema>>
 	 */
 	public const FORMS = [
+		'about' => AboutSchema::class,
 		'home-about' => HomeAboutSchema::class,
 	];
 

@@ -84,3 +84,10 @@ it('names Cloudflare Turnstile in the Datenschutzerklärung, with its privacy ad
 		->assertSee('Cloudflare Turnstile:')
 		->assertSee('href="https://www.cloudflare.com/en-gb/turnstile-privacy-policy/"', false);
 });
+
+it('gives Oliver’s directions: the tram to Löwenbräu, the Parkhaus KVZ', function () {
+	$this->get('/de/kontakt')
+		->assertSee('Bis Tramhaltestelle «Löwenbräu»')
+		->assertSee('Die nächste Möglichkeit ist das kostenpflichtige Parkhaus KVZ.')
+		->assertDontSee('Escher-Wyss-Platz');
+});

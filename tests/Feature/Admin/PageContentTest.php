@@ -44,3 +44,16 @@ it('has no copy to edit on a page without a form', function () {
 	$this->actingAs($this->admin)->getJson('/api/admin/pages/firmenschulung/content')->assertNotFound();
 	$this->getJson('/api/admin/pages/nirgends/content')->assertNotFound();
 });
+
+it('edits Über uns: its sublead and text', function () {
+	$this->actingAs($this->admin)->getJson('/api/admin/pages/about/content')->assertOk()
+		->assertJsonPath('data.label', 'Über uns')
+		->assertJsonPath('data.lead', 'Seit 20 Jahren dabei und doch brandneu!');
+
+	$this->actingAs($this->admin)->putJson('/api/admin/pages/about/content', ['lead' => 'Neu', 'text' => '<p>Text.</p>'])->assertOk();
+
+	expect(Page::for('about')->copy())->toEqual(['lead' => 'Neu', 'text' => '<p>Text.</p>']);
+
+	$this->actingAs($this->admin)->putJson('/api/admin/pages/about/content', ['lead' => '', 'text' => ''])
+		->assertUnprocessable()->assertJsonValidationErrors(['lead', 'text']);
+});

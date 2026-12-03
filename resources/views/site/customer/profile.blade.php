@@ -222,6 +222,19 @@
 			@endforelse
 		</x-ui.collapsible>
 
+		{{-- *Mietlizenzen*, the customer's rentals still running, each with the
+		     end of its year and *Verlängern* (Oliver, 2026-12-03), shut with
+		     their count, and only for a customer who has one, as *Bestellungen*.
+		     The one place a licence shows a lifespan: a bought licence has
+		     none ([[05-licences]]). --}}
+		@if ($rentals->isNotEmpty())
+			<x-ui.collapsible dashboard title="Mietlizenzen" :expanded="false" :count="$rentals->count()">
+				@foreach ($rentals as $item)
+					<x-row.rental :item="$item" />
+				@endforeach
+			</x-ui.collapsible>
+		@endif
+
 		{{-- *Bestellungen*, the licence orders ([[13-checkout]]), shut, with
 		     their count, and only for a customer who has one: most never buy
 		     software, and an empty list would be noise on every profile. An

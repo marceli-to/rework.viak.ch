@@ -164,6 +164,13 @@ same day:
   and the block stays off the page until someone is published. **Who is on the
   team is the client's to fill in.**
 
+- **Amended 2026-12-03 (Oliver):** the old heading, *Seit 20 Jahren dabei und
+  doch brandneu!*, sits in the aside under the title as a **sublead** (teal,
+  regular weight; on a phone the title goes and the sublead stays above the
+  text), and the text is Oliver's shorter version (`ueber.docx`). **VIAK edits
+  both** in *Seiteninhalte → Über uns* (`AboutSchema`, `Page::for('about')`,
+  the homepage teaser's mechanism); the document is only the default.
+
 ## Vorhaben — built 2026-10-07
 
 The Räume mockup as the review cut it (markers 1–3), and its tiles on the

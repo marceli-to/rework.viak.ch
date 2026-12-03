@@ -449,6 +449,25 @@ order ([[RentalRenewals]]).
   `reminded_at` / `reminded_by` on the line; the row shows *Erinnert am … von
   …*, and *Nochmals erinnern* sends again.
 
+### Mietlizenzen on Mein Profil — built 2026-12-03
+
+Oliver, reviewing (2026-12-03): the customer wants to see their running
+licences with an end date, each with *Verlängern* to the product in the shop.
+**Still no licence record**: it is the renewal list's rule turned to one
+customer (`RentalRenewals::running`). Only rentals have an end, so only they
+are listed; a bought licence stays a line under *Bestellungen*.
+
+- *Mietlizenzen*, a shut collapsible with its count before *Bestellungen*,
+  only for a customer who has one (`row/rental`): the line, its order and
+  date, *Gültig bis* (order date plus one year), *Verlängern*.
+- Every rental still running, and one ended up to 30 days ago with an
+  *Abgelaufen* badge; a renewed one gives way to its renewal; price 0 and
+  cancelled orders never.
+- *Verlängern* opens what the reminder mail's button opens
+  (`RentalRenewals::renewUrl`): the licence page of the line's product, the
+  software list for a line without a variant.
+- Not on the dashboard's customer page; the office has the renewal list.
+
 ## The real catalogue — 2026-09-29
 
 The client went through their existing shop with Claude and sent the result as a

@@ -6,7 +6,6 @@ namespace App\Mail;
 
 use App\Models\LicenceOrderItem;
 use App\Support\RentalRenewals;
-use App\Support\SiteUrl;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
@@ -32,7 +31,6 @@ class RentalRenewalReminder extends VIAKMail
 	public function content(): Content
 	{
 		$order = $this->item->order;
-		$product = $this->item->variant?->product;
 
 		return new Content(markdown: 'mail.licence.renewal', with: [
 			'user' => $order->user,
@@ -40,7 +38,7 @@ class RentalRenewalReminder extends VIAKMail
 			'number' => $order->number,
 			'ordered' => $order->created_at->format('d.m.Y'),
 			'ends' => RentalRenewals::endsOn($this->item)->format('d.m.Y'),
-			'renew' => url($product ? SiteUrl::licence($product, 'de') : SiteUrl::softwareIndex('de')),
+			'renew' => RentalRenewals::renewUrl($this->item),
 		]);
 	}
 }
