@@ -84,3 +84,11 @@ it('shows the published Vorhaben as tiles on the homepage, in their order', func
 it('leaves the tiles out until a Vorhaben is published', function () {
 	$this->get('/de')->assertOk()->assertDontSee('Was möchtest du machen?');
 });
+
+it('ends with the Firmenschulung teaser where the Vorhaben is ticked for it', function () {
+	Project::factory()->create(['slug' => ['de' => 'teams'], 'training_teaser' => true]);
+	Project::factory()->create(['slug' => ['de' => 'raeume']]);
+
+	$this->get('/de/vorhaben/teams')->assertSee('Firmenschulung anfragen');
+	$this->get('/de/vorhaben/raeume')->assertDontSee('Firmenschulung anfragen');
+});

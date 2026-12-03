@@ -14,12 +14,18 @@ import 'swiper/css';
  * locks, and the lock class hides the dots. Autoplay pauses under the
  * pointer, stops for good once someone picks a dot or swipes, as the intro's
  * does, and never starts for someone who asked for reduced motion.
+ *
+ * **Also the recommendations' slider** (Oliver in Roxy, 2026-12-02: four
+ * picked, three in view, "da braucht es einen slider/punkte"): `views` is
+ * the cards in view on a phone, from sm and from lg, `[2, 3, 3]` there as
+ * their grid had them, and `autoplay: false`, a list of offers that stays
+ * where it is until someone pages ([[recommendations]]).
  */
-export default () => ({
+export default ({ views = [1, 2, 3], autoplay = true } = {}) => ({
 	swiper: null,
 
 	init() {
-		const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const still = ! autoplay || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 		this.swiper = new Swiper(this.$refs.track, {
 			modules: [A11y, Autoplay, Pagination],
@@ -28,12 +34,12 @@ export default () => ({
 			// starts at no width; these make it measure again when it opens.
 			observer: true,
 			observeParents: true,
-			slidesPerView: 1,
-			slidesPerGroup: 1,
+			slidesPerView: views[0],
+			slidesPerGroup: views[0],
 			spaceBetween: 16,
 			breakpoints: {
-				700: { slidesPerView: 2, slidesPerGroup: 2, spaceBetween: 16 },
-				1132: { slidesPerView: 3, slidesPerGroup: 3, spaceBetween: 40 },
+				700: { slidesPerView: views[1], slidesPerGroup: views[1], spaceBetween: 16 },
+				1132: { slidesPerView: views[2], slidesPerGroup: views[2], spaceBetween: 40 },
 			},
 			autoplay: still ? false : { delay: 6000, disableOnInteraction: true, pauseOnMouseEnter: true },
 			pagination: {

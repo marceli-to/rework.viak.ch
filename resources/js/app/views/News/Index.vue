@@ -11,7 +11,7 @@ import NoResults from '@/components/ui/NoResults.vue';
 
 /**
  * *Seiteninhalte → News* ([[News]]): the Team list's pattern, a row per item,
- * **dragged into the order the homepage shows**: the first two published
+ * **dragged into the order the homepage shows**: the first three published
  * are on it. Neither a badge nor a hint says so (both tried and dropped,
  * Marcel 2026-11-17). A link whose page is not on the site says that it
  * shows no arrow.

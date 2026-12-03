@@ -13,6 +13,9 @@
 		['Über uns', '/de/ueber-uns', 'Neu: «Seit 20 Jahren dabei und doch brandneu!» steht links unter dem Titel, daneben der Text aus deinem Dokument. Beides kann VIAK jetzt selbst ändern: im Dashboard unter Seiteninhalte, Über uns'],
 		['Kontakt', '/de/kontakt', 'Anreise mit den neuen Texten: Tramhaltestelle «Löwenbräu», Parkhaus KVZ'],
 		['Profil: Mietlizenzen', '/de/konto', 'Neu: jede laufende Jahresmietlizenz der Kund:in mit «Gültig bis» (Bestelldatum plus ein Jahr) und «Verlängern», das zum Produkt im Shop führt. Eine abgelaufene bleibt noch 30 Tage mit «Abgelaufen» stehen. Die Liste erscheint nur bei Kund:innen mit einer Mietlizenz. Gekaufte Lizenzen laufen nicht ab und stehen wie bisher unter Bestellungen'],
+		['Vorhaben: Firmenschulung', '/dashboard/vorhaben', 'Neu im Vorhaben-Formular: «Firmenschulung-Teaser». Angekreuzt endet die Seite mit dem Firmenschulung-Block der Startseite und seinem Button «Firmenschulung anfragen». Bei Teams & Unternehmen ankreuzen, der Link im Text kann dann weg'],
+		['Startseite: Aktuell', '/de', 'Zeigt jetzt drei News statt zwei'],
+		['Das könnte dich auch interessieren', '/de/angebote/adobe-after-effects', 'Auf Angebots- und Kursseiten ein Slider mit Punkten darunter, wenn mehr Empfehlungen gewählt sind als in eine Zeile passen. Ein Kurs, der auf der Angebotsseite schon unter Kurse steht, wird dort nicht noch einmal empfohlen'],
 	];
 
 	$questions = [
@@ -24,22 +27,15 @@
 	];
 
 	$content = [
-		['Angebotsseiten', 'Die Texte sind aus den Webseitentext-Dokumenten übernommen. Es fehlen die Bilder (alle Angebote ausser Rhinoceros) und die Texte für Lands Design und Rhino.io. Gepflegt im Dashboard unter Software.'],
-		['Lizenzen', 'Je Lizenz ein Hinweis unter dem Titel, wo es einen braucht (schreibt Oliver). In den Dokumenten noch Platzhalter, auf der Website fehlen sie darum noch überall. Die Systemvoraussetzungen sind übernommen.'],
-		['Neue Kurse', 'ComfyUI, SketchUp & D5 Render, Figma Weave, Rendering-Finish mit Photoshop & KI und Enscape & Veras sind mit den Texten erfasst, aber nicht publiziert, mit Kursgebühr 0. Kategorien, Software und Empfehlungen können schon auf Staging gesetzt werden. Gebühr, Kursleitung, Niveau, Sprache, Bilder und Daten erst nach dem Go-live: Kurse kommen beim Umzug aus der heutigen Website, Änderungen auf Staging gehen verloren.'],
-		['Vorhaben', 'Die Boxen «Was möchtest du machen?» auf der Startseite sind die Vorhaben und zeigen noch die alten Titel und Zeilen («Räume visualisieren» usw.). Bitte im Dashboard unter Vorhaben umbenennen und die Texte auf die Kategorien anpassen, wie in deiner Roxy-Liste (z.B. «Architektur & Interior Design: V-Ray, Enscape, Twinmotion»), dazu je Vorhaben Text, Bild und die passenden Kurse und Software.'],
-		['Expert:innen', 'Die Texte hat VIAK auf der heutigen Website überarbeitet. Sie kommen mit dem Umzug der Daten auf die neue Website; im Prototyp stehen bis dahin die alten.'],
-		['Team', 'Provisorisch erfasst. Die Bilder passt VIAK vor oder nach dem Go-live an.'],
-		['Kundenmeinungen', 'Die Google-Bewertungen aus VIAKs Liste sind übernommen: die 79 mit Text, je dem Angebot zugeordnet, das der Text nennt (SketchUp 18, Rhinoceros 8, Blender 8, After Effects 5, Twinmotion 4, Architekturfotografie 3, V-Ray 2, je 1 Premiere Pro, Lumion, pCon.planner, Architekturvisualisierung). 27 nennen kein Angebot und stehen unter «Allgemein». Nicht publiziert: die drei englischen und die eine mit drei Sternen. Die 23 ohne Text (nur Sterne) sind nicht übernommen. Die Beispiel-Kundenmeinungen sind gelöscht, darum zeigen Startseite und Firmenschulung keine mehr: bitte unter Seiteninhalte echte auswählen, z.B. aus «Allgemein». Weitere erfasst VIAK im Dashboard unter Kundenmeinungen.'],
-		['Tag Manager und Werbenetzwerke', 'VIAK verwaltet den Google Tag Manager und die Werbekonten selbst und entscheidet, welche Werbenetzwerke dazukommen.'],
-		['Texte zur Software-Lieferung', 'Die Lieferung erfolgt von Hand durch das Team. Texte wie «Lieferung sofort per E-Mail» aus dem alten Shop sollten nicht übernommen werden.'],
+		['Angebotsseiten', 'Alle Texte sind erfasst. Die Bilder ergänzt VIAK laufend, vor oder nach dem Go-live.'],
+		['Neue Kurse', 'ComfyUI, SketchUp & D5 Render, Figma Weave, Rendering-Finish mit Photoshop & KI und Enscape & Veras bleiben nicht publiziert, sie sind auf der Website also nicht sichtbar. Gebühr, Kursleitung, Bilder und Daten ergänzt VIAK nach dem Go-live und publiziert sie dann selbst.'],
+		['Tests', 'VIAK testet den Prototyp vor dem Go-live.'],
 	];
 
 	$unbuilt = [
-		['Tracking: Buchungen als Conversion', 'Laut Tag-Manager-Support (Call vom 2. November) müssen Werbe- und Analyse-Cookies nach der Zustimmung freigegeben werden. Das macht die neue Website bereits, die heutige kann es nicht. Offen bleibt: Google Ads zählt jedes abgeschickte Formular (Login, Registrierung, Newsletter, Kontakt und neu auch eine Buchung) pauschal als Conversion mit CHF 100. Damit nur Käufe mit ihrem echten Betrag zählen, meldet die Bestätigungsseite den Kauf an den Tag Manager, und dort wird die Conversion auf dieses Ereignis umgestellt. Der Plan steht, umgesetzt wird es später.', 'Zurückgestellt', false],
-		['Tracking: Herkunft der Kund:innen', 'Tag Manager und Cookie-Banner sind gebaut, wie auf der heutigen Website, aber mit einer Kategorie für Marketing-Cookies, die bisher fehlte. Die Frage «Wie bist Du auf uns aufmerksam geworden?» steht auf der Bestätigungsseite, mit VIAKs Antworten. Offen: die Herkunft jeder Buchung festhalten (aus den Werbelinks). Ausgewertet wird in Google Analytics, sobald die Käufe dorthin gemeldet werden; eine eigene Auswertung im Dashboard bauen wir nicht, nur eine Übersicht der Antworten auf «Wie wurdest du auf uns aufmerksam?».', 'Offen', true],
-		['Gutscheincodes für Software', 'Je Code wählt VIAK, ob er für Kurse, für Software oder für beides gilt. Der Rabatt wird vom Preis exkl. MWST abgezogen und steht auf der Software-Rechnung, die Kreditkarte wird um denselben Betrag weniger belastet. Ein Code zählt pro Bestellung einmal, auch bei einer Bestellung nur mit Software. Die bestehenden Codes gelten weiter nur für Kurse.', 'Offen', false],
-		['Mails zu Bestellungen aus dem Dashboard', 'Bestellungen aus dem Shop schicken Mails an Kund:in und Büro. Bestellungen, die das Team im Dashboard erfasst, schicken noch keine.', 'Offen', false],
+		['Tracking: Buchungen als Conversion', 'Damit Google Ads nur echte Käufe mit ihrem Betrag zählt statt jedes Formular pauschal mit CHF 100, meldet die Bestätigungsseite den Kauf an den Tag Manager. Kommt nach dem Go-live.', 'Zurückgestellt', false],
+		['Tracking: Herkunft der Kund:innen', 'Für VIAK gibt es hier nichts zu tun. Wir halten bei jeder Buchung fest, über welchen Werbelink sie kam, damit Google Analytics zeigt, welche Werbung zu Käufen führt. Dazu im Dashboard eine Übersicht der Antworten auf «Wie bist Du auf uns aufmerksam geworden?».', 'Offen', false],
+		['Gutscheincodes für Software', 'Je Code wählt VIAK, ob er für Kurse, für Software oder für beides gilt. Neu (VIAK, 3. Dezember): ein Code kann auf bestimmte Produkte oder auf die Produkte eines Herstellers beschränkt werden. Der Rabatt wird vom Preis exkl. MWST abgezogen und steht auf der Rechnung, die Kreditkarte wird um denselben Betrag weniger belastet. Ein Code zählt pro Bestellung einmal. Die bestehenden Codes gelten weiter nur für Kurse.', 'Offen', false],
 	];
 
 	$launch = [
@@ -48,7 +44,7 @@
 		['Mails', 'Im Prototyp gehen alle Mails an eine Testadresse, nie an Kund:innen.', false],
 		['Newsletter', 'Die Anmeldungen gehen wie heute an Mailchimp. Im Prototyp werden sie nur aufgezeichnet.', false],
 		['Daten', 'Ein frischer Export der heutigen Datenbank für den Umzug (der Prototyp arbeitet mit dem Stand vom 11. September 2026), danach Kontrolle der übernommenen Kurse, Buchungen und Rechnungen. Am selben Tag ein Export des Shops 3d-software.ch: seine Bestellungen und Kundinnen und Kunden kommen mit (bestehende Konten werden über die E-Mail-Adresse zusammengeführt), dazu eine Liste der Bestellungen, deren Status wir angenommen haben.', false],
-		['Mietcomputer', 'Beim Umzug prüfen, ob gebuchte Mietcomputer die verfügbare Anzahl eines Termins übersteigen.', false],
+		['Mietcomputer', 'Beim Umzug prüfen, ob gebuchte Mietcomputer die verfügbare Anzahl eines Termins übersteigen. Ab 2027 bietet VIAK bewusst keine Mietcomputer mehr an, es betrifft also nur die Termine bis Ende 2026.', false],
 		['Weiterleitungen', 'Alle heutigen Adressen, auch die von 3d-software.ch, leiten auf die neuen um, damit Suchmaschinen und Lesezeichen weiter funktionieren.', false],
 		['Server', 'PHP-Version, Hintergrundprozesse für Mails und PDFs, Upload-Grösse, Spamschutz des Kontaktformulars für die echte Domain.', false],
 		['Kursunterlagen', 'Die hochgeladenen Kursunterlagen in einen geschützten Speicher verschieben.', false],

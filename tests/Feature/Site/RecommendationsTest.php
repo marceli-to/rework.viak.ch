@@ -109,3 +109,18 @@ it('shows the picks under the course page too', function () {
 	$this->get(SiteUrl::course('rhino-einstiegskurs'))->assertOk()
 		->assertSeeInOrder(['Das könnte dich auch interessieren', 'Rhino für Profis', 'Rhinoceros']);
 });
+
+it('draws the picks as a slider under a page, and as a grid in the basket', function () {
+	$this->course->update(['slug' => ['de' => 'rhino-einstiegskurs']]);
+	$picks = Course::factory()->count(4)->create();
+	Recommendations::sync($this->course, $picks->pluck('uuid')->all(), []);
+
+	$html = $this->get(SiteUrl::course('rhino-einstiegskurs'))->assertOk()->getContent();
+
+	expect($html)->toContain('x-data="testimonialSlider({ views: [2, 3, 3], autoplay: false })"')
+		->and(substr_count($html, 'swiper-slide h-auto!'))->toBe(4);
+
+	$event = Event::factory()->for($this->course)->create();
+	$this->postJson('/api/basket/recommendations', ['items' => [['event' => $event->uuid]]])
+		->assertJsonPath('html', fn (string $html) => ! str_contains($html, 'swiper') && str_contains($html, 'grid grid-cols-12'));
+});

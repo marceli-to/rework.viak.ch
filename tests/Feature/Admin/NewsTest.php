@@ -13,7 +13,7 @@ use App\Support\NewsLink;
 
 /**
  * **News on the homepage** (Oliver in Roxy, 2026-11-12, [[News]]): edited in
- * *Seiteninhalte → News*, the first two published beside *Nächste
+ * *Seiteninhalte → News*, the first three published beside *Nächste
  * Kurstermine*, each linking to a page picked from a list.
  */
 beforeEach(function () {
@@ -70,17 +70,18 @@ it('links only to a page that is on the site', function () {
 	expect(NewsLink::url('course:'.$course->uuid))->toBe('/de/angebote/kurse/rhino-einstieg');
 });
 
-it('puts the first two published beside the course dates, an arrow only where it links', function () {
+it('puts the first three published beside the course dates, an arrow only where it links', function () {
 	Event::factory()->create();
 	News::factory()->create(['title' => ['de' => 'Erste News'], 'order' => 1, 'link' => 'page:contact']);
 	News::factory()->create(['title' => ['de' => 'Entwurf'], 'order' => 2, 'publish' => false]);
 	News::factory()->create(['title' => ['de' => 'Zweite News'], 'order' => 3, 'link' => null]);
 	News::factory()->create(['title' => ['de' => 'Dritte News'], 'order' => 4]);
+	News::factory()->create(['title' => ['de' => 'Vierte News'], 'order' => 5]);
 
 	$html = $this->get('/de')->assertOk()
-		->assertSeeInOrder(['Nächste Kurstermine', 'Aktuell', 'Erste News', 'Zweite News'])
+		->assertSeeInOrder(['Nächste Kurstermine', 'Aktuell', 'Erste News', 'Zweite News', 'Dritte News'])
 		->assertDontSee('Entwurf')
-		->assertDontSee('Dritte News')
+		->assertDontSee('Vierte News')
 		->getContent();
 
 	// The first is a link to its page; the second, with none, is not.

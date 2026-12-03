@@ -191,7 +191,7 @@
 		     Not in legacy, which had no picks. --}}
 		@if ($recommended['courses']->isNotEmpty() || $recommended['software']->isNotEmpty())
 			<x-ui.collapsible title="Das könnte dich auch interessieren">
-				<x-recommendations :courses="$recommended['courses']" :software="$recommended['software']" class="mt-16 sm:mt-32" />
+				<x-recommendations :courses="$recommended['courses']" :software="$recommended['software']" slider class="mt-16 sm:mt-32" />
 			</x-ui.collapsible>
 		@endif
 

@@ -25,7 +25,7 @@ class Project extends Model
 	use HasUuid;
 	use IndexedForSearch;
 
-	protected $fillable = ['title', 'slug', 'teaser', 'lead', 'text', 'seo_description', 'seo_tags', 'publish', 'order'];
+	protected $fillable = ['title', 'slug', 'teaser', 'lead', 'text', 'seo_description', 'seo_tags', 'publish', 'training_teaser', 'order'];
 
 	/** @var array<int, string> */
 	public $translatable = ['title', 'slug', 'teaser', 'lead', 'text', 'seo_description', 'seo_tags'];
@@ -34,6 +34,7 @@ class Project extends Model
 	{
 		return [
 			'publish' => 'boolean',
+			'training_teaser' => 'boolean',
 			'order' => 'integer',
 		];
 	}

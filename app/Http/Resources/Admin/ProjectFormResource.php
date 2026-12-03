@@ -33,6 +33,7 @@ class ProjectFormResource extends JsonResource
 			'courses' => $this->courses->pluck('uuid')->all(),
 			'software' => $this->software->pluck('uuid')->all(),
 			'publish' => $this->publish,
+			'training_teaser' => $this->training_teaser,
 		];
 	}
 }

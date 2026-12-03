@@ -44,6 +44,7 @@ class SaveProjectRequest extends FormRequest
 			'seo_description' => $de('seo_description'),
 			'seo_tags' => $de('seo_tags'),
 			'publish' => (bool) ($data['publish'] ?? false),
+			'training_teaser' => (bool) ($data['training_teaser'] ?? false),
 		];
 	}
 

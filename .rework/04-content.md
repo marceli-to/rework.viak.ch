@@ -173,6 +173,13 @@ same day:
 
 ## Vorhaben — built 2026-10-07
 
+**2026-12-03 (Oliver):** a Vorhaben can end with the homepage's Firmenschulung
+teaser (`landing/_training`, its *Firmenschulung anfragen*), ticked per
+Vorhaben (*Firmenschulung-Teaser*, `projects.training_teaser`). For *Teams &
+Unternehmen*, where he had put a link at the foot of the text and wanted a
+CTA. A checkbox, not a typed button text and link: the one CTA asked for is
+the one the site already has.
+
 The Räume mockup as the review cut it (markers 1–3), and its tiles on the
 homepage (homepage marker 1). First pass, built to be reshaped:
 
@@ -691,7 +698,8 @@ start date short, *Anmelden*).
 - **`News`** (title, text, link, publish, order, a picture), legacy's four
   fields; its five old rows are not ported. *Seiteninhalte → News* (the menu
   entry had waited as *pending*): the Team list's pattern, dragged into
-  order, a new item on top; the first two published are shown. Nothing in the
+  order, a new item on top; the first two published are shown (**three since
+  2026-12-03**, Oliver in Roxy: "bitte ein drittes element einblenden"). Nothing in the
   list or the form says so (a badge and a hint were tried and dropped, Marcel).
 - **The link is picked, not typed** ([[NewsLink]]): *Seiten* (Alle Angebote,
   Kurse, Software, Firmenschulung, Über uns, Kontakt), *Angebote*, *Kurse*,

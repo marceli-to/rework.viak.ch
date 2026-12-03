@@ -15,7 +15,7 @@ use Spatie\Translatable\HasTranslations;
 /**
  * **A news item on the homepage** (Oliver, 2026-11-12, [[04-content]] *News*):
  * a small picture, a title, a line of text, an arrow to a page VIAK picks.
- * The first two published, in their order, stand beside *Nächste
+ * The first three published, in their order, stand beside *Nächste
  * Kurstermine*. Edited in *Seiteninhalte → News*.
  */
 class News extends Model

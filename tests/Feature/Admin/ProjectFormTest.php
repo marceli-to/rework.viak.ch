@@ -170,3 +170,12 @@ it('keeps the page’s meta description and keywords', function () {
 	expect(Project::query()->where('uuid', $uuid)->first())
 		->getTranslation('seo_tags', 'de')->toBe('Enscape, Twinmotion');
 });
+
+it('saves the Firmenschulung teaser and hands it back', function () {
+	$project = Project::factory()->create();
+
+	$this->actingAs($this->admin)->putJson("/api/admin/projects/{$project->uuid}", projectPayload(['training_teaser' => true]))->assertOk();
+
+	expect($project->fresh()->training_teaser)->toBeTrue();
+	$this->getJson("/api/admin/projects/{$project->uuid}")->assertJsonPath('data.training_teaser', true);
+});

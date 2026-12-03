@@ -26,8 +26,8 @@ class HomeController extends Controller
 {
 	private const EVENTS = 6;
 
-	/** News beside the course dates: "vermutlich hätten daneben auch 2 solche Newsblöcke Platz" (Oliver). */
-	private const NEWS = 2;
+	/** News beside the course dates: two at first (Oliver, 2026-11-12), three since his Roxy note of 2026-12-03. */
+	private const NEWS = 3;
 
 	public function __invoke(): View
 	{

@@ -54,4 +54,11 @@
 			@endforeach
 		</div>
 	@endif
+
+	{{-- The homepage's Firmenschulung teaser as the page's call to action,
+	     where the Vorhaben is ticked for it (Oliver, 2026-12-03, for
+	     *Teams & Unternehmen*). --}}
+	@if ($project->training_teaser)
+		@include('site.landing._training')
+	@endif
 </x-layout.site>

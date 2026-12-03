@@ -162,7 +162,10 @@ licence cannot block the whole basket. Each line is priced with **its VAT per
 line, as the invoice will be** ([[BasketLicence]]): a summed VAT could differ
 from the invoice by a centime, and Stripe's amount check would refuse it. A
 discount code touches courses only (#3), so the payment step asks for one
-only when there is a course.
+only when there is a course. **Software codes are not built** (Projektstand:
+per code *Kurse / Software / beide*, off the net price). **2026-12-03, VIAK
+adds**: a code can be limited to given products, or to one manufacturer's
+products. Settle with the build: products picked, manufacturer picked, both?
 
 **The steps**: the address step asks *Lizenzen senden an* when there is a
 licence (kept as `users.licence_email`, #46; empty, or the account's own

@@ -36,6 +36,8 @@ final class ProjectSchema extends Schema
 				]])->all())->label('Software'),
 			Field::row([
 				Field::checkbox('publish')->label('Publizieren'),
+				// The homepage's Firmenschulung panel at the page's foot, as its call to action (Oliver, 2026-12-03).
+				Field::checkbox('training_teaser')->label('Firmenschulung-Teaser'),
 			]),
 			// As the course form has them; the page falls back to the lead.
 			Field::section('Metatags + SEO', [
@@ -47,6 +49,6 @@ final class ProjectSchema extends Schema
 
 	public function defaults(): array
 	{
-		return ['title' => '', 'teaser' => '', 'lead' => '', 'text' => '', 'courses' => [], 'software' => [], 'publish' => false, 'seo_description' => '', 'seo_tags' => ''];
+		return ['title' => '', 'teaser' => '', 'lead' => '', 'text' => '', 'courses' => [], 'software' => [], 'publish' => false, 'training_teaser' => false, 'seo_description' => '', 'seo_tags' => ''];
 	}
 }
