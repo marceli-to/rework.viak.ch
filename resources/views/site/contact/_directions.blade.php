@@ -12,5 +12,5 @@
 	<x-slot:aside>
 		<h2>Anreise Auto</h2>
 	</x-slot:aside>
-	<p>Wir haben keine eigenen Parkplätze. Die nächste Möglichkeit ist das kostenpflichtige Parkhaus KVZ.</p>
+	<p class="text-pretty">Wir haben keine eigenen Parkplätze. Die nächste Möglichkeit ist das kostenpflichtige Parkhaus KVZ.</p>
 </x-card.text>
