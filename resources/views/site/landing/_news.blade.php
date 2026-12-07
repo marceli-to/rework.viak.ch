@@ -24,7 +24,14 @@
 			<li class="border-t border-black py-8 sm:py-12">
 				<{{ $url ? 'a' : 'div' }} @if ($url) href="{{ $url }}" @endif class="group flex items-start gap-16 lg:gap-24">
 					@if ($image)
-						<x-media.image :media="$image" ratio="3/2" sizes="(min-width: 1132px) 160px, 120px" :max-width="480" class="block w-120 shrink-0 lg:w-160" />
+						{{-- The width sits on a wrapper, not the img: the component
+						     wraps the img in a <picture>, and that is the flex item.
+						     With the width on the img, the picture shrank by as much
+						     as its text needed, so every picture came out a
+						     different size. --}}
+						<span class="block w-120 shrink-0 lg:w-160">
+							<x-media.image :media="$image" ratio="3/2" sizes="(min-width: 1132px) 160px, 120px" :max-width="480" class="block w-full" />
+						</span>
 					@endif
 					<span class="block min-w-0">
 						<span @class(['block font-bold leading-[1.4] sm:text-lg lg:text-xl', 'group-hover:text-teal' => $url])>{{ $item->getTranslation('title', app()->getLocale()) }}</span>
