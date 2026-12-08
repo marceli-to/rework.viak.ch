@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Forms\AboutSchema;
 use App\Forms\HomeAboutSchema;
 use App\Forms\Schema;
+use App\Forms\TrainingSchema;
 use App\Models\Concerns\HasMedia;
 use App\Models\Concerns\HasTestimonials;
 use App\Models\Concerns\HasUuid;
@@ -15,7 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * A fixed page that picks testimonials ([[HasTestimonials]]), carries
  * images ([[HasMedia]]) or editable copy (`content`) without being a course
- * or a software: Firmenschulung; the homepage, whose images are the intro's
+ * or a software: Firmenschulung, its testimonials and its heading and text
+ * ([[TrainingSchema]]); the homepage, whose images are the intro's
  * slider (legacy's `heroes` row `home`); and the homepage's About teaser,
  * its heading, text and image ([[HomeAboutSchema]]); and *Über uns*, its
  * sublead and text ([[AboutSchema]]). Found by its `key` and
@@ -43,6 +45,7 @@ class Page extends Model
 	 */
 	public const FORMS = [
 		'about' => AboutSchema::class,
+		'firmenschulung' => TrainingSchema::class,
 		'home-about' => HomeAboutSchema::class,
 	];
 

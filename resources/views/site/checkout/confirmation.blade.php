@@ -118,10 +118,12 @@
 				</form>
 			@endif
 
+			{{-- *Zu allen Angeboten*, to the overview (Oliver, 2026-12-08):
+			     legacy's *Zum Kursangebot* sent a software buyer to the courses. --}}
 			<p class="mt-16">
-				<a href="{{ \App\Support\SiteUrl::courses() }}" title="Zum Kursangebot"
+				<a href="{{ \App\Support\SiteUrl::offers() }}" title="Zu allen Angeboten"
 					class="underline decoration-1 underline-offset-[3px] hover:no-underline">
-					Zum Kursangebot
+					Zu allen Angeboten
 				</a>
 			</p>
 		</div>

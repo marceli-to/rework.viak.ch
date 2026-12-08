@@ -299,6 +299,13 @@ const routes = [
 		component: () => import('@/views/Page/About.vue'),
 		meta: { title: 'Über uns' },
 	},
+	// *Firmenschulung*: its heading, text and testimonials ([[TrainingSchema]], Oliver 2026-12-08).
+	{
+		path: '/dashboard/firmenschulung',
+		name: 'content.training',
+		component: () => import('@/views/Page/Training.vue'),
+		meta: { title: 'Firmenschulung' },
+	},
 	{
 		path: '/dashboard/seite/:page',
 		name: 'content.page',

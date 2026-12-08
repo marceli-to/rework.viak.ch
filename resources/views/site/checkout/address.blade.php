@@ -56,8 +56,7 @@
 			<div class="sm:grid sm:grid-cols-12 sm:gap-16 lg:gap-40">
 				{{-- *Kursteilnehmer* with a course in the basket; a basket of
 				     licences only has no participant, so it is *Adresse*, as on
-				     the summary. The RAV passage and *entspricht
-				     Teilnehmer-Adresse* below follow it. --}}
+				     the summary. The RAV passage below follows it. --}}
 				<div class="sm:col-span-4"><strong class="font-bold" x-text="$store.basket.items.length ? 'Kursteilnehmer' : 'Adresse'">Kursteilnehmer</strong></div>
 				<div class="sm:col-span-8">
 					{{-- Legacy prints this through `v-html` from an accessor
@@ -88,40 +87,43 @@
 					     checkout and the only one a customer has to act on — it
 					     tells a RAV client whose address to put in — and a
 					     phone is where it is hardest to read. --}}
+					{{-- Shortened to VIAK's wording (Oliver, 2026-12-08); legacy's
+					     passage was twice as long. --}}
 					<p x-show="$store.basket.items.length" class="mt-16 text-md leading-[inherit] lg:text-lg">
-						Sollte Ihre Kursteilnahme vom RAV bezahlt werden, so geben Sie bitte die
-						Adresse des RAVs ein, welche Sie gemeinsam mit dem Entscheid erhalten
-						haben. Sie brauchen die Rechnung weder zu bezahlen noch ans RAV
-						weiterzuleiten. Dies übernehmen alles wir. Sie müssen lediglich die
-						korrekte Rechnungsadresse des RAV erfassen.
+						Falls Ihre Kursteilnahme vom RAV bezahlt wird, erfassen Sie als alternative
+						Rechnungsadresse die des RAVs, welche die Teilnahme übernimmt. Sie müssen
+						die Rechnung nicht bezahlen.
 					</p>
 				</div>
 
 				<div class="sm:col-span-8">
 					{{--
-						**Checked means "same as the participant"**, so the
-						control is inverted: ticking it *hides* the picker.
-						Legacy binds `:checked="hasAdresses ? false : true"`,
-						and most customers never touch it — 126 of 710 bookings
-						use a separate address.
+						**Checked means "a different address"** and starts
+						unticked: *Alternative Rechnungsadresse erfassen* (Oliver,
+						2026-12-08). Legacy's control was inverted, *entspricht
+						Teilnehmer-Adresse* ticked by default, ticking it *hid* the
+						picker. Most customers never touch it either way: 126 of
+						710 bookings use a separate address. The box itself posts
+						nothing the server reads; the picked `invoice_address` is
+						the answer.
 					--}}
 					{{-- 24px above it on a phone, where the RAV passage is
 					     directly overhead rather than in the column beside it
 					     (Marcel, 2026-09-22). At `sm` the two are in different
 					     columns and there is nothing to be spaced from. --}}
 					<div class="mb-12 max-sm:mt-24">
-						<x-form.checkbox id="same_address" name="same_address"
-							x-bind:checked="! separate"
+						<x-form.checkbox id="separate_address" name="separate_address"
+							x-bind:checked="separate"
 							@change="separate = ! separate">
-							<em class="italic" x-text="$store.basket.items.length ? 'entspricht Teilnehmer-Adresse' : 'entspricht obiger Adresse'">entspricht Teilnehmer-Adresse</em>
+							<em class="italic">Alternative Rechnungsadresse erfassen</em>
 						</x-form.checkbox>
 					</div>
 
 					{{--
 						`x-if`, not `x-show`. **A hidden `<select>` still posts
 						its value** — `display: none` is not `disabled` — so
-						ticking *entspricht Teilnehmer-Adresse* after picking an
-						address would have billed the employer anyway. Taking it
+						unticking *Alternative Rechnungsadresse erfassen* after
+						picking an address would have billed the employer anyway. Taking it
 						out of the DOM is the version that cannot be wrong.
 					--}}
 					<template x-if="separate">

@@ -32,18 +32,25 @@ function trainingPayload(array $overrides = []): array
 	];
 }
 
-it('renders at /de/firmenschulung with legacy’s copy, then the enquiry', function () {
+it('renders at /de/firmenschulung with Oliver’s copy, then the enquiry', function () {
 	$this->get('/de/firmenschulung')
 		->assertOk()
 		->assertSee('<title>Firmenschulung • Visualisierungs-Akademie</title>', false)
 		->assertSeeInOrder([
 			'Individualschulungen für Firmen und Einzelpersonen',
-			'Was ist Ihr Thema?<br>Bestimmt finden wir',
+			'Was ist Ihr Thema?<br>Gemeinsam finden wir',
 			'href="tel:+41435014040"',
 			'Anfrage', 'Firmenschulung anfragen',
 			'name="company"', 'name="name"', 'name="email"', 'name="phone"', 'name="message"',
 			'Anfrage senden',
 		], false);
+});
+
+it('shows the heading and text as edited in the dashboard', function () {
+	Page::for('firmenschulung')->update(['content' => ['heading' => 'Für Teams', 'text' => '<p>Neu geschrieben.</p>']]);
+
+	$this->get('/de/firmenschulung')->assertOk()->assertSeeInOrder(['Für Teams', 'Neu geschrieben.'])
+		->assertDontSee('Individualschulungen für Firmen und Einzelpersonen');
 });
 
 it('301s legacy’s indexed url to it, and lists it in the sitemap', function () {

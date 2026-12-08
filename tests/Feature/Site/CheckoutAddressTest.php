@@ -91,8 +91,8 @@ it('names the country only when it is not Switzerland', function () {
 
 /**
  * The common case, and a real answer rather than a missing one: 126 of 710
- * bookings use a separate address, so *entspricht Teilnehmer-Adresse* is what
- * most customers post.
+ * bookings use a separate address, so an unticked *Alternative
+ * Rechnungsadresse erfassen* is what most customers post.
  */
 it('takes an empty answer as “same as the participant”', function () {
 	$user = buyer();

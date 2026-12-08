@@ -44,7 +44,7 @@ final class EditorHtml
 			->allowElement('ul')
 			->allowElement('li')
 			->allowElement('a', ['href', 'target', 'rel'])
-			->allowLinkSchemes(['http', 'https', 'mailto'])
+			->allowLinkSchemes(['http', 'https', 'mailto', 'tel'])
 			->allowRelativeLinks();
 
 		$clean = (new HtmlSanitizer($config))->sanitize($html);

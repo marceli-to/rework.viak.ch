@@ -232,6 +232,15 @@
 				@foreach ($rentals as $item)
 					<x-row.rental :item="$item" />
 				@endforeach
+
+				{{-- The footnote to the `*` after every row's *Gültig bis*
+				     (Oliver, 2026-12-08): the year starts when the manufacturer delivers,
+				     which we do not record. The size of the checkout's RAV
+				     passage, the site's small print. --}}
+				<p class="mt-16 border-t border-black pt-8 text-md sm:mt-32 sm:pt-16 lg:text-lg">
+					* Hinweis: Die effektive Laufzeit weicht möglicherweise ab und ist abhängig
+					vom Zeitpunkt der Lizenzlieferung durch den Hersteller.
+				</p>
 			</x-ui.collapsible>
 		@endif
 

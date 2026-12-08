@@ -44,7 +44,8 @@ final class CheckoutSession
 	private const LICENCE_PAYMENT = 'checkout.licence_payment';
 
 	/**
-	 * The chosen invoice address, or null for *entspricht Teilnehmer-Adresse*.
+	 * The chosen invoice address, or null for an unticked *Alternative
+	 * Rechnungsadresse erfassen*.
 	 *
 	 * Null is a real answer here, not a missing one: legacy's checkbox defaults
 	 * to checked and most bookings are billed to the student themselves — 126 of

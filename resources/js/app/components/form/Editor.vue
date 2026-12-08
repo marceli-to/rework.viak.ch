@@ -94,9 +94,9 @@ function openLink() {
 	linking.value = { href: inLink ? (instance.getAttributes('link').href ?? '') : '', needsText: !inLink && instance.state.selection.empty };
 }
 
-/** Legacy's rule, as the composer applies it: an address becomes `mailto:`, a bare host gets `https://`. */
+/** Legacy's rule, as the composer applies it: an address becomes `mailto:`, a bare host gets `https://`. `tel:` stays (Firmenschulung's *Anruf*). */
 function normalise(value) {
-	if (value === '' || /^(https?:|mailto:|\/)/i.test(value)) return value;
+	if (value === '' || /^(https?:|mailto:|tel:|\/)/i.test(value)) return value;
 	if (/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(value)) return `mailto:${value}`;
 	return `https://${value.replace(/^\/+/, '')}`;
 }

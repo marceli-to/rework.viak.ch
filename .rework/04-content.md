@@ -134,6 +134,17 @@ talked about*, not *disputed*.
 - **Aktuelles depends on the blog question.** `Article` stays in the cost table
   but is not started until #22 is answered.
 
+## Firmenschulung copy editable — 2026-12-08
+
+- Oliver sent a new text and had looked for it in the dashboard. Heading and
+  text now live on `Page::for('firmenschulung')` (`TrainingSchema`, defaults =
+  his text), edited in *Seiteninhalte → Firmenschulung* (`Page/Training.vue`,
+  `/dashboard/firmenschulung`), which also holds the page's testimonials, the
+  way *Startseite* holds its parts. The old `/dashboard/seite/:page` screen
+  is no longer linked.
+- The editor keeps `tel:` links now (`EditorHtml`, `Editor.vue`'s
+  `normalise`), for *Anruf*. The sanitiser writes the `+` as `&#43;`.
+
 ## Über uns — built 2026-10-06
 
 The Team mockup (*build*, markers 1–3), at `/de/ueber-uns`. Marcel's calls, the

@@ -169,8 +169,10 @@ products. Settle with the build: products picked, manufacturer picked, both?
 
 **The steps**: the address step asks *Lizenzen senden an* when there is a
 licence (kept as `users.licence_email`, #46; empty, or the account's own
-address, stores nothing) and says *Adresse* / *entspricht obiger Adresse*
-without the RAV passage when there is no course. The payment step says
+address, stores nothing) and says *Adresse* without the RAV passage when
+there is no course. The invoice address hides behind *Alternative
+Rechnungsadresse erfassen*, unticked (Oliver, 2026-12-08; was the inverted
+*entspricht Teilnehmer-Adresse*). The payment step says
 licences are paid by card after the summary. The summary lists the licence
 rows, *Lizenzen an*, one MWST row for laptops and licences, and, when the
 basket holds both, which part is paid now by card and which by invoice later.

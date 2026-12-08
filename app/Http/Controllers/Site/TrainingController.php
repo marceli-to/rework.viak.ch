@@ -30,6 +30,8 @@ class TrainingController extends Controller
 	public function show(): View
 	{
 		return view('site.training.index', [
+			// The heading and text, edited in *Seiteninhalte → Firmenschulung* ([[TrainingSchema]]).
+			'training' => Page::for('firmenschulung')->copy(),
 			'testimonials' => Page::for('firmenschulung')->testimonials()->published()->get(),
 		]);
 	}

@@ -1,0 +1,1 @@
+import{t as e}from"./client-w6b8jQOo.js";var t=t=>e.get(`/admin/pages/${t}/testimonials`).then(e=>e.data.data),n=(t,n)=>e.put(`/admin/pages/${t}/testimonials`,{testimonials:n}),r=t=>e.get(`/admin/pages/${t}/content`).then(e=>e.data.data),i=(t,n)=>e.put(`/admin/pages/${t}/content`,n).then(e=>e.data.data);export{n as i,t as n,i as r,r as t};

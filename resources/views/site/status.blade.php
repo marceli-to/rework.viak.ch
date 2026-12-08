@@ -10,6 +10,10 @@
 --}}
 @php
 	$review = [
+		['Kasse: Rechnungsadresse', '/de/checkout/address', 'Neu: «Alternative Rechnungsadresse erfassen», standardmässig aus. Der RAV-Hinweis ist auf deinen kürzeren Text gekürzt. Das Formular für RAV-Adressen (Strasse optional, Zusatzzeile, E-Mail) folgt'],
+		['Kasse: Bestellung abgeschlossen', '/de/checkout/confirmation', 'Der Link unten heisst jetzt «Zu allen Angeboten» und führt zur Übersicht'],
+		['Firmenschulung', '/de/firmenschulung', 'Dein neuer Text. Titel und Text kann VIAK jetzt selbst ändern: im Dashboard unter Seiteninhalte, Firmenschulung, zusammen mit den Kundenmeinungen'],
+		['Profil: Mietlizenzen (Hinweis)', '/de/konto', 'Hinter «Gültig bis» ein Stern, unter der Liste der Hinweis zur effektiven Laufzeit'],
 		['Über uns', '/de/ueber-uns', 'Neu: «Seit 20 Jahren dabei und doch brandneu!» steht links unter dem Titel, daneben der Text aus deinem Dokument. Beides kann VIAK jetzt selbst ändern: im Dashboard unter Seiteninhalte, Über uns'],
 		['Kontakt', '/de/kontakt', 'Anreise mit den neuen Texten: Tramhaltestelle «Löwenbräu», Parkhaus KVZ'],
 		['Profil: Mietlizenzen', '/de/konto', 'Neu: jede laufende Jahresmietlizenz der Kund:in mit «Gültig bis» (Bestelldatum plus ein Jahr) und «Verlängern», das zum Produkt im Shop führt. Eine abgelaufene bleibt noch 30 Tage mit «Abgelaufen» stehen. Die Liste erscheint nur bei Kund:innen mit einer Mietlizenz. Gekaufte Lizenzen laufen nicht ab und stehen wie bisher unter Bestellungen'],
@@ -55,7 +59,7 @@
 	<x-layout.article>
 		<x-slot:aside>
 			<h1 class="hidden font-bold text-teal sm:block">Projektstand</h1>
-			<div class="mt-8 text-gray-600">Stand 3. Dezember 2026</div>
+			<div class="mt-8 text-gray-600">Stand 8. Dezember 2026</div>
 		</x-slot:aside>
 
 		<p>Die neue Website ist fast fertig. Hier steht, was noch offen ist: was wir anschauen möchten, auf welche Antworten wir warten, was noch nicht gebaut ist und was vor dem Go-live zu tun bleibt.</p>

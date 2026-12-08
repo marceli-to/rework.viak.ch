@@ -9,9 +9,9 @@ import Loading from '@/components/ui/Loading.vue';
 import TestimonialPicker from '@/components/testimonial/TestimonialPicker.vue';
 
 /**
- * *Seiteninhalte → Firmenschulung* ([[07-dashboard]]): the testimonials the
- * page shows under *Kundenmeinungen*, picked and ordered ([[Page]]). The copy
- * is the page's own, in Blade, so this is all there is to edit.
+ * A fixed page's testimonials under *Kundenmeinungen*, picked and ordered
+ * ([[Page]]). Firmenschulung had this screen until it got its own with its
+ * text (`Page/Training.vue`, 2026-12-08); nothing links here now.
  */
 const route = useRoute();
 const key = computed(() => route.params.page);

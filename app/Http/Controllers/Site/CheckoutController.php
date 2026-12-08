@@ -55,8 +55,8 @@ class CheckoutController extends Controller
 	/**
 	 * And the answer.
 	 *
-	 * An empty `invoice_address` is *entspricht Teilnehmer-Adresse*, which is
-	 * the common case and a real answer. A uuid has to be one of the
+	 * An empty `invoice_address` is an unticked *Alternative
+	 * Rechnungsadresse erfassen*, which is the common case and a real answer. A uuid has to be one of the
 	 * customer's own — `exists` on the table alone would let a guessed uuid
 	 * bill someone else's employer.
 	 */

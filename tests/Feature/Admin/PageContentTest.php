@@ -41,7 +41,7 @@ it('asks for both', function () {
 });
 
 it('has no copy to edit on a page without a form', function () {
-	$this->actingAs($this->admin)->getJson('/api/admin/pages/firmenschulung/content')->assertNotFound();
+	$this->actingAs($this->admin)->getJson('/api/admin/pages/home/content')->assertNotFound();
 	$this->getJson('/api/admin/pages/nirgends/content')->assertNotFound();
 });
 
@@ -56,4 +56,18 @@ it('edits Über uns: its sublead and text', function () {
 
 	$this->actingAs($this->admin)->putJson('/api/admin/pages/about/content', ['lead' => '', 'text' => ''])
 		->assertUnprocessable()->assertJsonValidationErrors(['lead', 'text']);
+});
+
+it('edits Firmenschulung: its heading and text, a phone link kept', function () {
+	$this->actingAs($this->admin)->getJson('/api/admin/pages/firmenschulung/content')->assertOk()
+		->assertJsonPath('data.label', 'Firmenschulung')
+		->assertJsonPath('data.heading', 'Individualschulungen für Firmen und Einzelpersonen');
+
+	$this->actingAs($this->admin)->putJson('/api/admin/pages/firmenschulung/content', [
+		'heading' => 'Neu',
+		'text' => '<p>Ihr <a href="tel:+41435014040">Anruf</a>.</p>',
+	])->assertOk();
+
+	// The sanitiser writes the `+` as `&#43;`, which the browser reads back as `+`.
+	expect(Page::for('firmenschulung')->copy())->toEqual(['heading' => 'Neu', 'text' => '<p>Ihr <a href="tel:&#43;41435014040">Anruf</a>.</p>']);
 });

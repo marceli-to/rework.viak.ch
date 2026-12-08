@@ -64,7 +64,7 @@ const overflow = [
 			{ label: 'Über uns', to: { name: 'content.about' } },
 			{ label: 'Vorhaben', to: { name: 'content.projects' } },
 			{ label: 'Team', to: { name: 'content.team' } },
-			{ label: 'Firmenschulung', to: { name: 'content.page', params: { page: 'firmenschulung' } } },
+			{ label: 'Firmenschulung', to: { name: 'content.training' } },
 			{ label: 'News', to: { name: 'content.news' } },
 		],
 	},
