@@ -1,0 +1,66 @@
+# Software Ops (`swops`)
+
+Software Ops automates the software sales of 3d-software.ch: order to ComLine, delivery to the customer, ComLine invoice to RMA. It is a self-contained module: `app/Swops`, `config/swops.php`, the `swops_*` tables and `tests/{Unit,Feature}/Swops`. Its design and contract live in viak-docs, `automation/sales-hub` (`operations.md`, `contract.md`, `flow-map.html`). The reference code is the Python harness in `automation/agent-test`; each class names its Python counterpart.
+
+## Phase 1: shadow
+
+Phase 1 runs in shadow mode only (`config('swops.mode')` is `shadow`). The intake takes the app's payment and dispatch events and the VIAK mailbox, the processor runs the five ComLine rules and the daily deadline check, and every decision and every would-be mail is recorded in the `swops_*` tables.
+
+**Nothing leaves Software Ops in shadow mode.** No mail is sent, no Gmail label is set, nothing goes to Slack, no RMA call is made, and no app table is written.
+
+## Settings (`.env`)
+
+| Key | Default | Meaning |
+|---|---|---|
+| `SWOPS_ENABLED` | `false` | Off: the observers and the listener record nothing, and nothing is scheduled. |
+| `SWOPS_MANAGED_SINCE` | none | Orders placed in the app at or after this time are managed, and only mails dated at or after it carry events (older mails are stored as context only). None: no order is managed and no mail carries an event. Orders imported from the shop are never managed. Format `YYYY-MM-DD HH:MM:SS`, read in app time (Europe/Zurich). |
+| `SWOPS_REQUIRE_DKIM` | `true` | ComLine's machine mails must carry `dkim=pass`. |
+| `SWOPS_MAX_ORDER_CHF` | none | Rule 1 hands on an order above this total (`above_limit`). None: no limit. |
+| `SWOPS_SIGNATURE` | `Visualisierungs-Akademie` | The signature line of every mail Software Ops writes (`{{signature}}` in `Templates/`). **Set it in production.** |
+| `SWOPS_GMAIL_CLIENT_ID`, `SWOPS_GMAIL_CLIENT_SECRET`, `SWOPS_GMAIL_REFRESH_TOKEN` | none | The Gmail sign-in for the read-only fetch. |
+| `SWOPS_GMAIL_MAILBOX` | none | The mailbox the fetch reads; the token must belong to it. **Required:** there is no default, and the fetch fails while it is unset. |
+
+## Commands
+
+| Command | What it does | Schedule (when enabled) |
+|---|---|---|
+| `swops:import-articles {path}` | Imports the SKU to ComLine article no. map (`comline_articles.json`). | by hand |
+| `swops:fetch-mail` | Fetches new ComLine-related mails of the mailbox (from, to or cc a ComLine domain; never spam, trash or drafts), read-only, into `swops_mails` and the inbox. | every 5 minutes |
+| `swops:process` | Feeds the pending inbox events to the engine in time order. Fails when an event failed. | every minute |
+| `swops:daily` | Queues the daily deadline check. | 08:00 |
+
+The scheduled commands run in the background, and every Gmail request has a 30 s timeout (10 s to connect).
+
+## Going live (shadow)
+
+1. Set `SWOPS_SIGNATURE`, `SWOPS_GMAIL_MAILBOX` and `SWOPS_MANAGED_SINCE` (for example `2027-01-04 00:00:00`, read in Europe/Zurich).
+2. Create the Gmail refresh token for the mailbox with the `https://www.googleapis.com/auth/gmail.readonly` scope only, and set the three `SWOPS_GMAIL_*` sign-in keys.
+3. Run `swops:import-articles {path}` once, before enabling, so the order mails to ComLine carry ComLine's article numbers.
+4. Set `SWOPS_ENABLED=true`. The scheduler then runs the three commands above.
+
+**What the fetch reads.** Only mail from, to or copied to `comline-shop.de` or `comline.de`. Other mail of the mailbox is never fetched, and a draft is never stored.
+
+**Reading the shadow results.**
+- `swops_outcomes`: one row per decision of the engine (event, rule, `act` or `hand_on`, reason, route, order).
+- `swops_actions`: every step Software Ops would have taken, with `mode = shadow`: would-be mails (`kind` `supplier` or `delivery`, with recipients, subject and body), supplier updates, shipped marks, labels, hand-ons and invoice uploads.
+- `swops_history`: the timeline per order, as a person would read it.
+
+**Failed events.** An event the processor could not run gets `failed_at` and `error` in `swops_events`, is reported through the app's exception handler to its configured log channel (`LOG_CHANNEL`, by default the `stack`) as `EventFailed` with the event id and type, and makes `swops:process` fail. It is not taken again. After the cause is fixed, reset it so the next run takes it:
+
+```sql
+UPDATE swops_events SET failed_at = NULL, error = NULL WHERE event_id = '<event id>';
+```
+
+## Tests
+
+```
+herd php artisan test --compact tests/Unit/Swops tests/Feature/Swops
+```
+
+`tests/Feature/Swops/ReplayParityTest.php` is acceptance set 1 of `contract.md`. It seeds a trace of the reference replay into the test database (`Replay/TraceSeeder`), drives its events through the intake, the inbox and the processor (`Replay/TraceDriver`), and compares the outcome rows with the trace's `expected.csv` (`Replay/Parity`). The synthetic trace in `fixtures/trace-synthetic` always runs. A real trace (from `python -m flow.trace` in `automation/agent-test`) holds customer data and stays outside the repo. Run it with its folder:
+
+```
+$env:SWOPS_REPLAY_TRACE='<trace folder>'; herd php artisan test --compact tests/Feature/Swops/ReplayParityTest.php; Remove-Item Env:SWOPS_REPLAY_TRACE
+```
+
+Differences go to `storage/app/private/swops/replay-diff.txt` (git-ignored). Never commit it or anything from a real trace.

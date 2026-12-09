@@ -1,0 +1,112 @@
+[
+  {
+    "uuid": "o-91001",
+    "number": "91001",
+    "date": "2026-11-16T10:00:00+01:00",
+    "customer": {
+      "uuid": "c-91001",
+      "name": "Muster AG",
+      "city": null,
+      "email": "kunde91001@example.test"
+    },
+    "delivery_email": "kunde91001@example.test",
+    "entered_by": "Shop",
+    "payment": "open",
+    "invoice": {
+      "uuid": "i-91001",
+      "number": "R91001",
+      "status": "OPEN",
+      "grand_total": "1065.00",
+      "document": null
+    },
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "refund": null,
+    "items": [
+      {
+        "uuid": "u-91001",
+        "title": "MXO-1 Jahresmietlizenz",
+        "sku": "MXO-1",
+        "host": null,
+        "quantity": 1,
+        "price": "985.20",
+        "net": "985.20",
+        "free_line": false,
+        "dispatched_at": null,
+        "dispatched_by": null,
+        "automation": {
+          "supplier_path": "comline",
+          "supplier_article_no": "MXO-Y",
+          "supplier_order_no": null,
+          "licence_id": null,
+          "licence_end": null,
+          "licence_end_estimated": false,
+          "supplier_ordered_at": null,
+          "confirmed_at": null,
+          "issued_at": null,
+          "renews_end": null
+        }
+      }
+    ],
+    "automation": {
+      "paid_at": null,
+      "frozen": false,
+      "history": []
+    }
+  },
+  {
+    "uuid": "o-91002",
+    "number": "91002",
+    "date": "2026-11-16T10:00:00+01:00",
+    "customer": {
+      "uuid": "c-91002",
+      "name": "Muster AG",
+      "city": null,
+      "email": "kunde91002@example.test"
+    },
+    "delivery_email": "kunde91002@example.test",
+    "entered_by": "Shop",
+    "payment": "open",
+    "invoice": {
+      "uuid": "i-91002",
+      "number": "R91002",
+      "status": "OPEN",
+      "grand_total": "1065.00",
+      "document": null
+    },
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "refund": null,
+    "items": [
+      {
+        "uuid": "u-91002",
+        "title": "MXO-1 Jahresmietlizenz",
+        "sku": "MXO-1",
+        "host": null,
+        "quantity": 1,
+        "price": "985.20",
+        "net": "985.20",
+        "free_line": false,
+        "dispatched_at": null,
+        "dispatched_by": null,
+        "automation": {
+          "supplier_path": "comline",
+          "supplier_article_no": "MXO-Y",
+          "supplier_order_no": null,
+          "licence_id": null,
+          "licence_end": null,
+          "licence_end_estimated": false,
+          "supplier_ordered_at": null,
+          "confirmed_at": null,
+          "issued_at": null,
+          "renews_end": null
+        }
+      }
+    ],
+    "automation": {
+      "paid_at": null,
+      "frozen": false,
+      "history": []
+    }
+  }
+]
