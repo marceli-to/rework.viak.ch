@@ -9,20 +9,21 @@
 	in the sitemap, `noindex`. Remove it before the launch.
 --}}
 @php
-	$review = [
-		['Kasse: Rechnungsadresse', '/de/checkout/address', 'Neu: «Alternative Rechnungsadresse erfassen», standardmässig aus. Der RAV-Hinweis ist auf deinen kürzeren Text gekürzt. Das Formular für RAV-Adressen (Strasse optional, Zusatzzeile, E-Mail) folgt'],
-		['Kasse: Bestellung abgeschlossen', '/de/checkout/confirmation', 'Der Link unten heisst jetzt «Zu allen Angeboten» und führt zur Übersicht'],
-		['Firmenschulung', '/de/firmenschulung', 'Dein neuer Text. Titel und Text kann VIAK jetzt selbst ändern: im Dashboard unter Seiteninhalte, Firmenschulung, zusammen mit den Kundenmeinungen'],
-		['Profil: Mietlizenzen (Hinweis)', '/de/konto', 'Hinter «Gültig bis» ein Stern, unter der Liste der Hinweis zur effektiven Laufzeit'],
-		['Über uns', '/de/ueber-uns', 'Neu: «Seit 20 Jahren dabei und doch brandneu!» steht links unter dem Titel, daneben der Text aus deinem Dokument. Beides kann VIAK jetzt selbst ändern: im Dashboard unter Seiteninhalte, Über uns'],
-		['Kontakt', '/de/kontakt', 'Anreise mit den neuen Texten: Tramhaltestelle «Löwenbräu», Parkhaus KVZ'],
-		['Profil: Mietlizenzen', '/de/konto', 'Neu: jede laufende Jahresmietlizenz der Kund:in mit «Gültig bis» (Bestelldatum plus ein Jahr) und «Verlängern», das zum Produkt im Shop führt. Eine abgelaufene bleibt noch 30 Tage mit «Abgelaufen» stehen. Die Liste erscheint nur bei Kund:innen mit einer Mietlizenz. Gekaufte Lizenzen laufen nicht ab und stehen wie bisher unter Bestellungen'],
-		['Vorhaben: Firmenschulung', '/dashboard/vorhaben', 'Neu im Vorhaben-Formular: «Firmenschulung-Teaser». Angekreuzt endet die Seite mit dem Firmenschulung-Block der Startseite und seinem Button «Firmenschulung anfragen». Bei Teams & Unternehmen ankreuzen, der Link im Text kann dann weg'],
-		['Startseite: Aktuell', '/de', 'Zeigt jetzt drei News statt zwei'],
-		['Das könnte dich auch interessieren', '/de/angebote/adobe-after-effects', 'Auf Angebots- und Kursseiten ein Slider mit Punkten darunter, wenn mehr Empfehlungen gewählt sind als in eine Zeile passen. Ein Kurs, der auf der Angebotsseite schon unter Kurse steht, wird dort nicht noch einmal empfohlen'],
-	];
+	// Empty: VIAK approved everything on 2026-12-09. The section hides while
+	// there is nothing in it.
+	$review = [];
 
 	$questions = [
+		[
+			'title' => 'RAV-Rechnung: Kursteilnehmer:in',
+			'text' => 'In deinen zwei Beispielrechnungen fehlt der Block «Kursteilnehmer:in». Mit ihm sieht die Kasse, wessen Kurs sie bezahlt.',
+			'decides' => 'Ob der Block auf RAV-Rechnungen bleibt.',
+		],
+		[
+			'title' => 'RAV-Rechnung: E-Mail',
+			'text' => 'Das neue Adressfeld E-Mail steht auf der Rechnung unter der Adresse.',
+			'decides' => 'Ob die Rechnung zusätzlich an diese E-Mail geht.',
+		],
 		[
 			'title' => 'KI-Zugang zu den Daten',
 			'text' => 'Die Website hat einen Zugang für KI-Assistenten (MCP-Server), heute nur lesend: Kurstermine, Buchungen, offene Rechnungen, offene Lizenzbestellungen. Die Anmeldung für Claude ist gebaut: Christoph kann den Zugang in Claude für die ganze Firma hinzufügen und auf Staging schon ausprobieren. Jede Person meldet sich dann einmal mit ihrem eigenen VIAK-Konto an, Claude arbeitet in ihrem Namen, und jeder Aufruf wird protokolliert. Zugang haben, wie vorgeschlagen, nur Admins. Was soll der Zugang können? Welche Fragen soll er beantworten, und darf er auch etwas ändern (z.B. eine Lizenz als versendet markieren, eine Buchung erfassen)? Am einfachsten eine Liste mit Beispielen aus dem Alltag im Büro. Die Antwort folgt von Günes.',
@@ -37,6 +38,7 @@
 	];
 
 	$unbuilt = [
+		['Formular für RAV-Adressen', 'Strasse optional, eine Zusatzzeile (Postfach, Scancenter) und eine E-Mail, auf der Rechnung und im Einzahlungsschein wie in deinen Beispielen. Wartet auf die zwei RAV-Fragen oben.', 'Offen', false],
 		['Tracking: Buchungen als Conversion', 'Damit Google Ads nur echte Käufe mit ihrem Betrag zählt statt jedes Formular pauschal mit CHF 100, meldet die Bestätigungsseite den Kauf an den Tag Manager. Kommt nach dem Go-live.', 'Zurückgestellt', false],
 		['Tracking: Herkunft der Kund:innen', 'Für VIAK gibt es hier nichts zu tun. Wir halten bei jeder Buchung fest, über welchen Werbelink sie kam, damit Google Analytics zeigt, welche Werbung zu Käufen führt. Dazu im Dashboard eine Übersicht der Antworten auf «Wie bist Du auf uns aufmerksam geworden?».', 'Offen', false],
 		['Gutscheincodes für Software', 'Je Code wählt VIAK, ob er für Kurse, für Software oder für beides gilt. Neu (VIAK, 3. Dezember): ein Code kann auf bestimmte Produkte oder auf die Produkte eines Herstellers beschränkt werden. Der Rabatt wird vom Preis exkl. MWST abgezogen und steht auf der Rechnung, die Kreditkarte wird um denselben Betrag weniger belastet. Ein Code zählt pro Bestellung einmal. Die bestehenden Codes gelten weiter nur für Kurse.', 'Offen', false],
@@ -59,7 +61,7 @@
 	<x-layout.article>
 		<x-slot:aside>
 			<h1 class="hidden font-bold text-teal sm:block">Projektstand</h1>
-			<div class="mt-8 text-gray-600">Stand 8. Dezember 2026</div>
+			<div class="mt-8 text-gray-600">Stand 9. Dezember 2026</div>
 		</x-slot:aside>
 
 		<p>Die neue Website ist fast fertig. Hier steht, was noch offen ist: was wir anschauen möchten, auf welche Antworten wir warten, was noch nicht gebaut ist und was vor dem Go-live zu tun bleibt.</p>
@@ -73,7 +75,8 @@
 		</div>
 	</x-layout.article>
 
-	{{-- 1. What to look at --}}
+	{{-- 1. What to look at, while there is any --}}
+	@if ($review)
 	<section class="mt-48 lg:mt-64">
 		<header class="mb-8 sm:text-lg lg:text-xl">
 			<h2 class="font-bold">Bitte anschauen</h2>
@@ -91,6 +94,7 @@
 			</div>
 		@endforeach
 	</section>
+	@endif
 
 	{{-- 2. Questions for the client --}}
 	<section class="mt-48 lg:mt-64">
