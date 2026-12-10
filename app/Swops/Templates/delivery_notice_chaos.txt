@@ -1,0 +1,15 @@
+Grüezi {{order.customer_name}}
+
+Ihre Bestellung {{order.number}} wurde ausgeführt: {{item.quantity}} x {{item.title}}.
+
+Die Lizenz wurde dem Chaos-Account mit der E-Mail-Adresse {{order.delivery_email}} zugewiesen. Falls für diese Adresse noch kein Chaos-Account besteht, erhalten Sie von Chaos eine E-Mail mit der Anleitung zur Aktivierung.
+
+{{personal_text}}
+
+Wenn Sie Fragen haben, stehe ich Ihnen gerne zur Verfügung.
+
+Wir bieten auch Kurse für Visualisierungssoftware an. Eine Übersicht finden Sie hier: https://visualisierungs-akademie.ch/de/kurse
+Als Softwarekunde erhalten Sie dafür einen Kursgutschein im Wert von CHF 50. Melden Sie sich einfach bei uns.
+
+Freundliche Grüsse
+{{signature}}

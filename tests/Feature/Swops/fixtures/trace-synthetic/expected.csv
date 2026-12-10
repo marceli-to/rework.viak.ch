@@ -1,0 +1,14 @@
+time,event_type,rule,kind,reason,route,order_number,event_id,detail
+2026-11-17T08:00:00+01:00,person_ordered,,act,,,91002,person_ordered:91002,
+2026-11-17T09:00:00+01:00,paid,1,act,,,91001,pay:91001,
+2026-11-17T10:00:00+01:00,person_ordered,,done,,,91001,person_ordered:91001,
+2026-11-17T12:00:00+01:00,mail,2,act,,,91002,c2,
+2026-11-18T09:00:00+01:00,mail,2,act,,,91001,c1,
+2026-11-18T09:00:00+01:00,mail,3,act,,,91002,s2,waiting for payment
+2026-11-19T07:00:00+01:00,mail,5,act,,,,n1,
+2026-11-19T09:00:00+01:00,mail,3,act,,,91001,s1,
+2026-11-19T15:00:00+01:00,mail,,ai,human_mail,ai,,p1,
+2026-11-20T10:00:00+01:00,person_delivered,,done,,,91001,person_delivered:91001,
+2026-11-20T11:00:00+01:00,mail,4,act,,,91001,i1,
+2026-11-21T09:00:00+01:00,paid,1,act,,,91002,pay:91002,delivered on payment
+2026-11-21T14:00:00+01:00,person_delivered,,done,,,91002,person_delivered:91002,
