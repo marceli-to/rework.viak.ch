@@ -8,6 +8,8 @@ Phase 1 runs in shadow mode only (`config('swops.mode')` is `shadow`). The intak
 
 **Nothing leaves Software Ops in shadow mode.** No mail is sent, no Gmail label is set, nothing goes to Slack, no RMA call is made, and no app table is written.
 
+**The shadow run follows reality.** Software Ops' own actions (the order mail to ComLine, the delivery mail, the shipped mark) are recorded with the moment of the decision, but they do not move a line's status, because nobody acted on them. Only real facts do: the payment, a person's order mail to ComLine, ComLine's confirmations and Lieferstatus mails, and the "Versendet" tick in the app. So the deadline alerts run on the real timeline. The engine's and the tools' lookups in `swops_actions`, `swops_alerts` and the order history that decide something stay inside their mode (two exceptions: `swops_orders.other_handed_at`, once per order and without a mode, and the own-mail detection in `SwopsMail`, which a shadow Message-ID never matches); the tests and the replay run in `simulate`, where the own actions move the status as in the Python reference.
+
 ## Settings (`.env`)
 
 | Key | Default | Meaning |
@@ -28,28 +30,36 @@ Phase 1 runs in shadow mode only (`config('swops.mode')` is `shadow`). The intak
 | `swops:fetch-mail` | Fetches new ComLine-related mails of the mailbox (from, to or cc a ComLine domain; never spam, trash or drafts), read-only, into `swops_mails` and the inbox. | every 5 minutes |
 | `swops:process` | Feeds the pending inbox events to the engine in time order. Fails when an event failed. | every minute |
 | `swops:daily` | Queues the daily deadline check. | 08:00 |
+| `swops:report {--since=} {--until=} {--json}` | Reports what Software Ops decided in a period (`--since` default: 7 days ago; a date alone in `--until` means the end of that day, default now) per rule and per order line and step, next to the real step, plus the "Late by hand" lines (paid lines on eLIS, Epic, Avangate or direct paths not ticked "Versendet" within `swops.by_hand_deadlines`, evaluated at `--until`) and the failed events. Readable, or one JSON object with `--json`. It prints customer data (mail texts), so run it only over SSH, by the people who review the shadow run. | by hand |
 
-The scheduled commands run in the background, and every Gmail request has a 30 s timeout (10 s to connect).
+The scheduled commands run in the background (`swops:process` and `swops:fetch-mail` do not overlap; a lock lasts 10 minutes at most, and `php artisan schedule:clear-cache` clears a stuck one), and every Gmail request has a 30 s timeout (10 s to connect).
+
+Events wait for the mail fetch: `swops:process` handles only events up to the start of the last successful `swops:fetch-mail` (minus a minute for Gmail's search lag), so an app event never overtakes a mail that was already in the mailbox. Until a fetch has succeeded nothing is handled, and a missing or stale fetch (older than 30 minutes) is reported to the log every 30 minutes.
 
 ## Going live (shadow)
 
 1. Set `SWOPS_SIGNATURE`, `SWOPS_GMAIL_MAILBOX` and `SWOPS_MANAGED_SINCE` (for example `2027-01-04 00:00:00`, read in Europe/Zurich).
-2. Create the Gmail refresh token for the mailbox with the `https://www.googleapis.com/auth/gmail.readonly` scope only, and set the three `SWOPS_GMAIL_*` sign-in keys.
+2. Create the Gmail refresh token for the mailbox with the `https://www.googleapis.com/auth/gmail.modify` scope only, and set the three `SWOPS_GMAIL_*` sign-in keys. One token serves the shadow run and the later phases, which set labels and send mail; in shadow mode the code only lists and reads.
 3. Run `swops:import-articles {path}` once, before enabling, so the order mails to ComLine carry ComLine's article numbers.
 4. Set `SWOPS_ENABLED=true`. The scheduler then runs the three commands above.
+5. Right after step 4 (with the Gmail settings from step 2 in place), run `php artisan swops:fetch-mail` once by hand. It checks the Gmail sign-in and the mailbox and records the first fetch, so the processor starts at once instead of reporting `MailFetchStale` until the first scheduled fetch.
 
 **What the fetch reads.** Only mail from, to or copied to `comline-shop.de` or `comline.de`. Other mail of the mailbox is never fetched, and a draft is never stored.
 
 **Reading the shadow results.**
 - `swops_outcomes`: one row per decision of the engine (event, rule, `act` or `hand_on`, reason, route, order).
-- `swops_actions`: every step Software Ops would have taken, with `mode = shadow`: would-be mails (`kind` `supplier` or `delivery`, with recipients, subject and body), supplier updates, shipped marks, labels, hand-ons and invoice uploads.
-- `swops_history`: the timeline per order, as a person would read it.
+- `swops_actions`: every step Software Ops would have taken, with `mode = shadow` and the moment of the decision (`occurred_at`): would-be mails (`kind` `supplier` or `delivery`, with recipients, subject and body), supplier updates, shipped marks, labels, hand-ons and invoice uploads.
+- `swops_history`: the timeline per order, as a person would read it. `mode` is empty for a real fact (a person's step, ComLine's report) and `shadow` for Software Ops' own decision or action.
 
 **Failed events.** An event the processor could not run gets `failed_at` and `error` in `swops_events`, is reported through the app's exception handler to its configured log channel (`LOG_CHANNEL`, by default the `stack`) as `EventFailed` with the event id and type, and makes `swops:process` fail. It is not taken again. After the cause is fixed, reset it so the next run takes it:
 
 ```sql
 UPDATE swops_events SET failed_at = NULL, error = NULL WHERE event_id = '<event id>';
 ```
+
+## Reading orders
+
+Only the processor creates `swops_orders` / `swops_lines` rows, on an order's first load. Everything that only reads (the report, `HandLines`, `Decisions` and the dashboard) goes through `Orders::readOnly()`, which treats a missing row as an unsaved default and writes nothing. So a page view or a report never races the processor for a row.
 
 ## Tests
 

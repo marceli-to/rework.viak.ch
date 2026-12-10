@@ -13,6 +13,7 @@ use App\Swops\Intake\Processor;
 use App\Swops\Models\SwopsEvent;
 use App\Swops\Models\SwopsMail;
 use App\Swops\Models\SwopsOutcome;
+use App\Swops\Support\State;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
@@ -60,6 +61,7 @@ final class TraceDriver
 				}
 				app(MailIntake::class)->storeMany($due);
 				$this->step((string) $event['kind'], $event, $time);
+				State::put(State::MAIL_FETCH, $time->addSeconds((int) config('swops.gmail.lag_seconds')));    // the replay's fetch has seen every mail up to the event
 				app(Processor::class)->run();
 			}
 		} finally {

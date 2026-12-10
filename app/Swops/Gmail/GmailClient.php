@@ -11,7 +11,8 @@ use RuntimeException;
 
 /**
  * Read-only access to the VIAK mailbox through the Gmail REST API (Laravel HTTP client). It only
- * lists and gets messages: no labels, no modify scope. Counterpart of the `list_ids` and
+ * lists and gets messages and sets no labels, although the token's `gmail.modify` scope (kept for
+ * the later phases) would allow more. Counterpart of the `list_ids` and
  * `get_message` calls of `mailbox-mcp/gmail_reader.py`, which uses the Google client library and a
  * token file; here the access token comes from the refresh token in `config('swops.gmail')`.
  */

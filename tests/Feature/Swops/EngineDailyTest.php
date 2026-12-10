@@ -28,7 +28,7 @@ use Tests\Feature\Swops\Support\Fixtures;
 // - The order number in outcomes and German texts is the app's six digits (091001 for 91001).
 // - Phase 1 has no ask_supplier_status tool. `ask()` inserts the swops_actions row the reference's
 //   tool records: kind supplier_query with the order and item ids, `data` keys as the Python entry
-//   (tool, kind, order_number, item_uuid, status, at), mode shadow, created_at at the query moment.
+//   (tool, kind, order_number, item_uuid, status, at), the run's mode, created_at at the query moment.
 //   It refuses as the tool would for a line not waiting for ComLine.
 // - Datetimes in `detail` read back from the database are written in the timezone of `now` (UTC here,
 //   as in the reference).
@@ -77,7 +77,7 @@ $ask = function (CarbonImmutable $when, string $uuid = 'u-mxo', string $n = '910
 		'subject' => "Nachfrage zu Bestellung {$order->number()}",
 		'data' => ['tool' => 'ask_supplier_status', 'kind' => 'supplier_query', 'order_number' => $order->number(),
 			'item_uuid' => $uuid, 'status' => $status, 'at' => $when->toIso8601String()],
-		'mode' => 'shadow',
+		'mode' => config('swops.mode'),
 		'created_at' => $moment,
 		'updated_at' => $moment,
 	]);

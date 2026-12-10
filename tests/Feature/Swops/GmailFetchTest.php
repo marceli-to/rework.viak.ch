@@ -8,6 +8,8 @@ use App\Swops\Gmail\GmailMessageMapper;
 use App\Swops\Models\SwopsEvent;
 use App\Swops\Models\SwopsMail;
 use App\Swops\Models\SwopsOutcome;
+use App\Swops\Support\State;
+use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
@@ -129,6 +131,15 @@ it('refuses a token of another mailbox', function () use ($fakeGmail) {
 	$fakeGmail([], null, 'other@example.test');
 	expect(fn () => $this->artisan('swops:fetch-mail')->run())->toThrow(RuntimeException::class);
 	Http::assertNotSent(fn (Request $r) => str_contains($r->url(), '/users/me/messages'));
+	expect(State::get(State::MAIL_FETCH))->toBeNull();    // a failed fetch moves nothing
+});
+
+it('remembers when the last successful fetch started', function () use ($fakeGmail, $comline) {
+	Carbon::setTestNow(CarbonImmutable::parse('2026-11-16T10:30:00+00:00'));
+	$fakeGmail([$comline('c1', '2026-11-16T10:00:00+00:00', '<c1@comline-shop.de>')]);
+	$this->artisan('swops:fetch-mail')->assertSuccessful();
+	expect(State::get(State::MAIL_FETCH)?->getTimestamp())->toBe(CarbonImmutable::parse('2026-11-16T10:30:00+00:00')->getTimestamp());
+	Carbon::setTestNow();
 });
 
 it('stores a fetched batch oldest first', function () use ($fakeGmail, $comline, $message) {
@@ -217,6 +228,7 @@ it('threads by references, not by Gmail thread', function () use ($fakeGmail, $c
 it('does not fetch known mails twice', function () use ($fakeGmail, $comline) {
 	$mails = [$comline('c1', '2026-11-16T10:00:00+00:00', '<c1@comline-shop.de>'), $comline('c2', '2026-11-16T10:05:00+00:00', '<c2@comline-shop.de>')];
 	$fakeGmail($mails);
+	Carbon::setTestNow(CarbonImmutable::parse('2026-11-16T10:30:00+00:00'));
 
 	$this->artisan('swops:fetch-mail')->expectsOutput('2 new mails')->assertSuccessful();
 	// first run: managed_since (2000-01-01 Zurich) minus 7 days, only ComLine-related mail, no drafts
@@ -228,10 +240,11 @@ it('does not fetch known mails twice', function () use ($fakeGmail, $comline) {
 	expect($gets())->toBe(2);
 
 	$this->artisan('swops:fetch-mail')->expectsOutput('0 new mails')->assertSuccessful();
-	// second run: newest stored mail (10:05 UTC) minus overlap_days (2)
-	$second = CarbonImmutable::parse('2026-11-16T10:05:00+00:00')->subDays(2)->getTimestamp();
+	// second run: start of the last successful fetch minus overlap_days (2)
+	$second = CarbonImmutable::parse('2026-11-16T10:30:00+00:00')->subDays(2)->getTimestamp();
 	Http::assertSent(fn (Request $r) => str_contains($r->url(), 'q='.rawurlencode("{$comlineOnly} after:{$second} -in:spam -in:trash -in:draft")));
 	expect($gets())->toBe(2)->and(SwopsMail::count())->toBe(2);
+	Carbon::setTestNow();
 });
 
 it('never stores a draft', function () use ($fakeGmail, $comline, $message) {

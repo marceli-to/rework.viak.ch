@@ -21,6 +21,7 @@ use App\Swops\Models\SwopsLine;
 use App\Swops\Models\SwopsMail;
 use App\Swops\Orders\Orders;
 use App\Swops\Support\AppTime;
+use App\Swops\Support\State;
 use App\Swops\Tools\ToolDispatcher;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -241,7 +242,7 @@ final class Fixtures
 	 */
 	public static function fresh(): void
 	{
-		foreach (['swops_outcomes', 'swops_events', 'swops_actions', 'swops_alerts', 'swops_mails', 'licence_orders', 'invoices'] as $table) {
+		foreach (['swops_outcomes', 'swops_events', 'swops_actions', 'swops_alerts', 'swops_state', 'swops_mails', 'licence_orders', 'invoices'] as $table) {
 			DB::table($table)->delete();
 		}
 		DB::table('users')->where('email', '')->delete();
@@ -255,7 +256,17 @@ final class Fixtures
 
 	public static function manage(): void
 	{
-		config(['swops.managed_since' => '2000-01-01', 'swops.enabled' => true]);
+		config([
+			'swops.managed_since' => '2000-01-01',
+			'swops.enabled' => true,
+			'swops.mode' => 'simulate',    // the ported reference tests expect the reference behaviour
+		]);
+	}
+
+	/** A fetch just covered everything up to now: the processor handles every event up to now. */
+	public static function fetched(): void
+	{
+		State::put(State::MAIL_FETCH, CarbonImmutable::now()->addSeconds((int) config('swops.gmail.lag_seconds')));
 	}
 
 	/** Day 0 is Monday 16.11.2026, in UTC as in the reference tests. */

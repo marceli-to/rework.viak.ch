@@ -129,7 +129,8 @@ final class OrderView
 		return SwopsHistory::where('licence_order_id', $this->order->id)->orderBy('occurred_at')->orderBy('id')->get();
 	}
 
-	public function addHistory(CarbonImmutable $at, string $actor, string $kind, string $text): void
+	/** A history row; `$mode` is null for a real fact, else the mode of Software Ops' own decision or action. */
+	public function addHistory(CarbonImmutable $at, string $actor, string $kind, string $text, ?string $mode = null): void
 	{
 		SwopsHistory::create([
 			'licence_order_id' => $this->order->id,
@@ -137,6 +138,7 @@ final class OrderView
 			'actor' => $actor,
 			'kind' => $kind,
 			'text' => $text,
+			'mode' => $mode,
 		]);
 	}
 }

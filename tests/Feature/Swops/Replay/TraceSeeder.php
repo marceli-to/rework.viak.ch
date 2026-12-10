@@ -55,6 +55,7 @@ final class TraceSeeder
 			'swops.enabled' => true,    // the observers turn the driver's payments into events
 			'swops.managed_since' => $earliest?->format('Y-m-d H:i:s'),    // app time, as the column stores it
 			'swops.require_dkim' => false,    // the export has no DKIM result
+			'swops.mode' => 'simulate',    // the replay plays Software Ops alone, as the Python reference does
 		]);
 	}
 

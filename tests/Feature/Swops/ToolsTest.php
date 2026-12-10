@@ -314,7 +314,7 @@ it('renders the ComLine order word for word', function () use ($run) {
 		))
 		->and($e->body)->toEndWith("Danke & freundliche Grüsse\nTeam Muster\n")    // the signature comes from SWOPS_SIGNATURE
 		->and($e->message_id)->toMatch('/\A<swops-[0-9a-f-]{36}@viak\.ch>\z/')
-		->and($e->mode)->toBe('shadow')
+		->and($e->mode)->toBe('simulate')    // the session's mode (Fixtures::manage)
 		->and($e->data)->toEqual(['tool' => 'send_supplier_order', 'kind' => 'supplier', 'order_number' => '091001'])
 		->and(SwopsHistory::sole()->text)->toBe('supplier mail an wiesbaden@comline-shop.de: Bestellung 091001')
 		->and(SwopsHistory::sole()->actor)->toBe('rule:1');

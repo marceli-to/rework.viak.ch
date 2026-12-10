@@ -10,6 +10,7 @@ use App\Swops\Models\SwopsLine;
 use App\Swops\Models\SwopsOrder;
 use App\Swops\Orders\Orders;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Tests\Feature\Swops\Support\Fixtures;
 
 beforeEach(function () {
@@ -113,6 +114,42 @@ it('creates the swops rows on first load and reuses them', function () {
 	(new Orders)->find('91001');
 
 	expect(SwopsOrder::count())->toBe(1)->and(SwopsLine::count())->toBe(2);
+});
+
+it('creates no swops rows when read only', function () {
+	Fixtures::order(lines: [Fixtures::MXO, Fixtures::CHAOS]);
+	$read = Orders::readOnly();
+
+	expect($read->find('91001')->lines())->toHaveCount(2)
+		->and($read->find('91001')->frozen())->toBeFalse()
+		->and($read->managedOutstanding())->toHaveCount(1)
+		->and($read->managed())->toHaveCount(1)
+		->and(SwopsOrder::count() + SwopsLine::count())->toBe(0);
+});
+
+it('reads the swops rows of a list with two queries, also when they are missing', function () {
+	Fixtures::order('91001', [['u-1', 'MXO-1', 'MXO-Y', 1]]);
+	Fixtures::order('91002', [Fixtures::MXO, Fixtures::CHAOS]);
+	DB::enableQueryLog();
+
+	Orders::readOnly()->managed();
+
+	expect(collect(DB::getQueryLog())->filter(fn (array $q) => str_contains($q['query'], 'swops_'))->count())->toBe(2);
+});
+
+it('lists every managed order that is not cancelled, newest first, with its saved rows', function () {
+	Fixtures::order('91001', [['u-1', 'MXO-1', 'MXO-Y', 1]]);
+	Fixtures::order('91002', [['u-2', 'MXO-1', 'MXO-Y', 1]])->items->first()->update(['dispatched_at' => now()]);
+	Fixtures::order('91003', [['u-3', 'MXO-1', 'MXO-Y', 1]])->update(['cancelled_at' => now()]);
+	$shop = Fixtures::order('91004', [['u-4', 'MXO-1', 'MXO-Y', 1]]);
+	$shop->forceFill(['shop_order_id' => str_repeat('b', 32)])->save();
+	(new Orders)->find('91001')->state()->update(['frozen' => true]);
+
+	$views = Orders::readOnly()->managed();
+
+	expect(array_map(fn ($v) => $v->number(), $views))->toBe(['091002', '091001'])
+		->and($views[1]->frozen())->toBeTrue()                  // read from the saved row, frozen orders included
+		->and(SwopsOrder::count())->toBe(1)->and(SwopsLine::count())->toBe(1);
 });
 
 it('lists the open managed orders with an undelivered comline line', function () {

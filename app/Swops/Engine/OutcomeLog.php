@@ -28,6 +28,7 @@ final class OutcomeLog
 			'order_number' => $o->orderNumber,
 			'event_id' => $o->eventId,
 			'item_uuids' => $o->itemUuids,
+			'mode' => (string) config('swops.mode'),
 		];
 		$cases = self::routed($o);
 		$own = null;

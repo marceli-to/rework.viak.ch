@@ -14,6 +14,7 @@ use App\Swops\Models\SwopsLine;
 use App\Swops\Models\SwopsMail;
 use App\Swops\Models\SwopsOrder;
 use App\Swops\Models\SwopsOutcome;
+use App\Swops\Orders\Orders;
 use App\Swops\Tools\Session;
 use App\Swops\Tools\ToolDispatcher;
 use Carbon\CarbonImmutable;
@@ -28,7 +29,11 @@ use Tests\Feature\Swops\Support\Fixtures;
 // Includes the intent of `test_duplicate_events` in flow/tests/test_engine.py: the inbox drops a
 // repeated event, so it reaches the engine once.
 
-$process = fn (): int => app(Processor::class)->run();
+$process = function (): int {
+	Fixtures::fetched();
+
+	return app(Processor::class)->run();
+};
 $eventIds = fn (): array => SwopsEvent::orderBy('id')->pluck('event_id')->all();
 $row = fn (SwopsOutcome $o): array => [$o->event_type, $o->rule, $o->kind, $o->reason, $o->order_number, $o->event_id];
 $swopsEvents = function (): array {
@@ -95,14 +100,15 @@ it('pays a free order when placed', function () use ($process, $eventIds, $row) 
 		->and(SwopsOutcome::all()->map($row)->all())->toBe([['paid', 1, 'act', null, '091001', 'pay:091001']]);
 });
 
-it('records a Versendet tick as a person delivery', function () use ($process, $eventIds) {
+it('records a Versendet tick as a person delivery', function () use ($process) {
 	$order = Fixtures::order();
 	$item = $order->items->first();
+	$tick = now()->getTimestamp();
 	$item->forceFill(['dispatched_at' => now()])->save();    // the app's tick (LicenceOrderController::dispatch)
 
 	$event = SwopsEvent::sole();
 	expect($event->only(['event_id', 'type', 'priority']))
-		->toBe(['event_id' => 'person_delivered:091001:u-mxo', 'type' => 'person_delivered', 'priority' => 1])
+		->toBe(['event_id' => "person_delivered:091001:u-mxo:{$tick}", 'type' => 'person_delivered', 'priority' => 1])
 		->and($event->payload)->toEqual(['order_number' => '091001', 'item_uuid' => 'u-mxo']);    // MySQL orders JSON keys
 
 	expect($process())->toBe(1);
@@ -110,11 +116,28 @@ it('records a Versendet tick as a person delivery', function () use ($process, $
 	expect([$outcome->event_type, $outcome->rule, $outcome->kind, $outcome->order_number, $outcome->item_uuids])
 		->toBe(['person_delivered', null, 'act', '091001', ['u-mxo']])
 		->and(SwopsLine::where('licence_order_item_id', $item->id)->value('delivered_at'))->not->toBeNull();
+});
 
-	// taken off by mistake and set again: the same tick, nothing new
-	$item->forceFill(['dispatched_at' => null])->save();
+it('reopens the line when the Versendet tick is taken off, and closes it when it is set again', function () use ($process, $eventIds) {
+	$order = Fixtures::order();
+	$item = $order->items->first();
+	$delivered = fn () => SwopsLine::where('licence_order_item_id', $item->id)->value('delivered_at');
 	$item->forceFill(['dispatched_at' => now()])->save();
-	expect($eventIds())->toBe(['person_delivered:091001:u-mxo']);
+	$process();
+
+	$this->travel(1)->minutes();
+	$off = now()->getTimestamp();
+	$item->forceFill(['dispatched_at' => null])->save();    // taken off by mistake
+	expect($process())->toBe(1)
+		->and($delivered())->toBeNull()
+		->and(Orders::readOnly()->find('91001')->line('u-mxo')->dispatchedAt())->toBeNull();
+
+	$this->travel(1)->minutes();
+	$on = now()->getTimestamp();
+	$item->forceFill(['dispatched_at' => now()])->save();    // and set again
+	expect($process())->toBe(1)
+		->and($delivered())->not->toBeNull()
+		->and(array_slice($eventIds(), 1))->toBe(["person_undelivered:091001:u-mxo:{$off}", "person_delivered:091001:u-mxo:{$on}"]);
 });
 
 it('records nothing for a Versendet tick on a line ComLine does not supply', function () use ($eventIds) {
@@ -282,6 +305,8 @@ it('keeps going after a failing event', function () use ($process) {
 	app(Inbox::class)->record('person_ordered:099999', 'person_ordered', Fixtures::at(0, 11), ['order_number' => '099999']);
 
 	Exceptions::fake();
+	$this->travelTo(Fixtures::at(0, 12));    // the fetch covers every event above
+	Fixtures::fetched();
 	$processor = app(Processor::class);
 	expect($processor->run())->toBe(1)->and($processor->failed())->toBe(2);
 	// each failure is reported, named by its event
@@ -304,6 +329,7 @@ it('keeps going after a failing event', function () use ($process) {
 
 	// from the console, a run with a failed event says so and fails
 	app(Inbox::class)->record('person_ordered:099998', 'person_ordered', Fixtures::at(0, 12), ['order_number' => '099998']);
+	Fixtures::fetched();
 	$this->artisan('swops:process')->expectsOutput('0 processed, 1 failed')->assertFailed();
 });
 
@@ -317,6 +343,7 @@ it('queues the daily check and processes the inbox from the console', function (
 		->and($event->only(['type', 'priority']))->toBe(['type' => 'daily', 'priority' => 3])
 		->and($event->occurred_at->getTimestamp())->toBe(Fixtures::at(0, 7)->getTimestamp());
 
+	Fixtures::fetched();
 	$this->artisan('swops:process')->expectsOutput('1 processed, 0 failed')->assertSuccessful();
 	expect($event->refresh()->processed_at)->not->toBeNull();
 });

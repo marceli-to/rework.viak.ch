@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
 it('creates every swops table', function () {
 	foreach ([
 		'swops_orders', 'swops_lines', 'swops_events', 'swops_outcomes', 'swops_history',
-		'swops_mails', 'swops_actions', 'swops_alerts', 'swops_supplier_articles',
+		'swops_mails', 'swops_actions', 'swops_alerts', 'swops_supplier_articles', 'swops_state',
 	] as $table) {
 		expect(Schema::hasTable($table))->toBeTrue($table);
 	}

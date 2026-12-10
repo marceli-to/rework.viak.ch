@@ -20,7 +20,7 @@ use InvalidArgumentException;
 class Inbox
 {
 	/** `PRIORITY`: ties at the same moment. */
-	public const PRIORITY = ['paid' => 0, 'person_ordered' => 1, 'person_delivered' => 1, 'mail' => 2, 'daily' => 3];
+	public const PRIORITY = ['paid' => 0, 'person_ordered' => 1, 'person_delivered' => 1, 'person_undelivered' => 1, 'mail' => 2, 'daily' => 3];
 
 	/**
 	 * Records an event, false when its id is already in the inbox.

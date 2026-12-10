@@ -10,6 +10,7 @@ use App\Swops\Engine\OutcomeLog;
 use App\Swops\Models\SwopsEvent;
 use App\Swops\Models\SwopsMail;
 use App\Swops\Support\AppTime;
+use App\Swops\Support\State;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +25,10 @@ use Throwable;
  * it is then marked `failed_at` with its error, reported (`EventFailed`, with the event id) and the
  * run goes on with the next event. A failed event is not taken again. One run at a time
  * (`Cache::lock`).
+ *
+ * Only events up to the start of the last successful mail fetch (minus `gmail.lag_seconds`) are handled:
+ * a mail reaches Software Ops only at the next fetch, so an app event must not overtake a mail that was
+ * already in the mailbox. Without a fetch yet, nothing is handled.
  */
 final class Processor
 {
@@ -39,9 +44,15 @@ final class Processor
 			return 0;
 		}
 		try {
+			$fetched = State::get(State::MAIL_FETCH);
+			$this->warnIfStale($fetched);
+			if ($fetched === null) {
+				return 0;
+			}
 			$engine = Engine::fromConfig();
 			$processed = 0;
 			$pending = SwopsEvent::whereNull('processed_at')->whereNull('failed_at')
+				->where('occurred_at', '<=', AppTime::of($fetched->subSeconds((int) config('swops.gmail.lag_seconds'))))
 				->orderBy('occurred_at')->orderBy('priority')->orderBy('id')->get();
 			foreach ($pending as $event) {
 				try {
@@ -69,6 +80,16 @@ final class Processor
 		return $this->failed;
 	}
 
+	/** Reports a missing or old fetch, but at most once per `stale_minutes`. */
+	private function warnIfStale(?CarbonImmutable $fetched): void
+	{
+		$minutes = (int) config('swops.gmail.stale_minutes');
+		if (($fetched === null || $fetched->lessThan(CarbonImmutable::now()->subMinutes($minutes)))
+			&& Cache::add('swops:mail-fetch-stale', true, now()->addMinutes($minutes))) {
+			report(new MailFetchStale($fetched));
+		}
+	}
+
 	private function process(Engine $engine, SwopsEvent $event): void
 	{
 		$at = CarbonImmutable::instance($event->occurred_at);
@@ -76,6 +97,9 @@ final class Processor
 			OutcomeLog::write($outcome, $event->type, $at, $event->id);
 		}
 		SwopsEvent::whereKey($event->id)->update(['processed_at' => AppTime::of(CarbonImmutable::now())]);
+		if ($event->type === 'daily') {
+			State::put(State::DAILY_CHECK, CarbonImmutable::now());
+		}
 	}
 
 	/**
@@ -90,7 +114,7 @@ final class Processor
 		return match ($event->type) {
 			'paid' => [$engine->onPaid((string) $payload['order_number'], $event->event_id, $at)],
 			'mail' => [$engine->onMail(SwopsMail::findOrFail($payload['swops_mail_id']), $at)],
-			'person_ordered', 'person_delivered' => [$engine->onPerson($event->type, (string) $payload['order_number'],
+			'person_ordered', 'person_delivered', 'person_undelivered' => [$engine->onPerson($event->type, (string) $payload['order_number'],
 				isset($payload['item_uuid']) ? (string) $payload['item_uuid'] : null, $event->event_id, $at)],
 			'daily' => $engine->dailyCheck($at),
 			default => throw new InvalidArgumentException("unknown event type: {$event->type}"),

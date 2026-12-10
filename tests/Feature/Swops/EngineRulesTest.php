@@ -1028,3 +1028,22 @@ it('records a person order and delivery as the replay does', function () use ($a
 		['person_delivered', 'done: 0 of 1 lines'],
 	])->and($ts($person[0]->occurred_at))->toBe($at(1)->getTimestamp());
 });
+
+it('reopens a line whose Versendet tick is taken off, keeping a licence ComLine reported', function () use ($at, $state, $ts, $status) {
+	Fixtures::order(lines: [Fixtures::MXO, Fixtures::CHAOS]);
+	$engine = Fixtures::engine();
+	$state('u-chaos')->update(['issued_at' => AppTime::of($at(1))]);    // ComLine's Lieferstatus
+	$engine->onPerson('person_delivered', '91001', 'u-chaos', 'd:chaos', $at(3));
+	$engine->onPerson('person_delivered', '91001', 'u-mxo', 'd:mxo', $at(3));
+
+	$r = $engine->onPerson('person_undelivered', '91001', 'u-chaos', 'u:chaos', $at(4));
+	$engine->onPerson('person_undelivered', '91001', 'u-mxo', 'u:mxo', $at(4));
+
+	expect([$r->kind, $r->itemUuids])->toBe(['act', ['u-chaos']])
+		->and($state('u-chaos')->delivered_at)->toBeNull()
+		->and($ts($state('u-chaos')->issued_at))->toBe($at(1)->getTimestamp())    // ComLine's report stays
+		->and($state('u-mxo')->delivered_at)->toBeNull()
+		->and($state('u-mxo')->issued_at)->toBeNull()                               // only the tick had set it
+		->and([$status('u-chaos'), $status('u-mxo')])->toBe(['issued', 'open'])
+		->and($engine->onPerson('person_undelivered', '91001', 'u-mxo', 'u:mxo-2', $at(5))->kind)->toBe('done');
+});

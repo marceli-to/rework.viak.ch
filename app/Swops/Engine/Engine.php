@@ -39,7 +39,11 @@ use RuntimeException;
  * keeps no memory of its own: what Python held in the engine is in the database (`_other_handed` is
  * `swops_orders.other_handed_at`; `_alerted`, `_escalated` and `_no_action` are `swops_alerts` rows
  * of stage `alert`, `no_answer` and `no_action`), and the `recorded` reads are `swops_actions`
- * queries. Repeated events are dropped by the inbox, not here. Deviation from the reference: an app
+ * queries. The engine's and the tools' lookups in `swops_actions`, `swops_alerts` and the order
+ * history that decide something stay inside the session's mode, so a shadow run never counts a
+ * simulated action and the other way round. Two exceptions: `swops_orders.other_handed_at` (once
+ * per order, no mode) and the own-mail detection in `SwopsMail`, which a shadow Message-ID never matches.
+ * Repeated events are dropped by the inbox, not here. Deviation from the reference: an app
  * order outside the managed scope hands on `order_not_managed` (to a person) in rules 1 to 3, and is
  * uploaded without an order link by rule 4.
  */
@@ -181,7 +185,7 @@ final class Engine
 			if (self::given($o->followUp)) {
 				$text .= " (follow-up {$o->followUp}, ".self::TO[Routing::route($o->rule, $o->followUp)].')';
 			}
-			$order->addHistory($this->session->moment, "rule:{$o->rule}", 'rule', $text);
+			$order->addHistory($this->session->moment, "rule:{$o->rule}", 'rule', $text, mode: $this->session->mode);
 		}
 
 		return $o;
@@ -456,7 +460,8 @@ final class Engine
 		if ($order->frozen()) {
 			return $this->finish($out->with(followUp: 'frozen'));
 		}
-		$uploaded = SwopsAction::where('kind', 'invoice_upload')->where('licence_order_id', $order->order()->id)->count();
+		$uploaded = SwopsAction::where('kind', 'invoice_upload')->where('licence_order_id', $order->order()->id)
+			->where('mode', $this->session->mode)->count();
 		$numbers = array_filter(array_map(fn (LineView $l) => $l->state()->supplier_order_no, $order->comlineLines()), self::given(...));
 		$allowed = max(1, count(array_unique($numbers)));
 		if ($uploaded > $allowed) {
@@ -645,7 +650,7 @@ final class Engine
 	private function queries(): array
 	{
 		$latest = [];
-		foreach (SwopsAction::where('kind', 'supplier_query')->orderBy('id')->get() as $e) {
+		foreach (SwopsAction::where('kind', 'supplier_query')->where('mode', $this->session->mode)->orderBy('id')->get() as $e) {
 			if (! self::given($e->data['at'] ?? null)) {
 				continue;
 			}
@@ -712,7 +717,7 @@ final class Engine
 					|| Routing::route(0, "deadline_{$status}") !== 'ai') {
 					continue;
 				}
-				if (isset($queries["{$line->item()->id}|{$status}"]) || self::handedOver($order, $alerted)
+				if (isset($queries["{$line->item()->id}|{$status}"]) || $this->handedOver($order, $alerted)
 					|| ! Deadlines::passed($alerted, $now, $this->noAnswer)) {
 					continue;
 				}
@@ -732,14 +737,15 @@ final class Engine
 	/**
 	 * `_handed_over`: a person has the order since `$after` (at or after it: the AI's session for an
 	 * alert runs at the alert's time or later): a `refer_to_person` history row, or (R119) a rule's
-	 * hand-on to a person, "hand_on: … (to person)", from any rule including the daily check. One
-	 * matter, one person case.
+	 * hand-on to a person, "hand_on: … (to person)", from any rule including the daily check, in the
+	 * session's mode. One matter, one person case.
 	 */
-	private static function handedOver(OrderView $order, CarbonImmutable $after): bool
+	private function handedOver(OrderView $order, CarbonImmutable $after): bool
 	{
 		$mark = '('.self::TO['person'].')';
 
-		return $order->history()->contains(fn (SwopsHistory $e) => CarbonImmutable::instance($e->occurred_at)->greaterThanOrEqualTo($after)
+		return $order->history()->contains(fn (SwopsHistory $e) => $e->mode === $this->session->mode
+			&& CarbonImmutable::instance($e->occurred_at)->greaterThanOrEqualTo($after)
 			&& ($e->kind === 'refer_to_person' || ($e->kind === 'rule' && str_starts_with($e->text, 'hand_on') && str_contains($e->text, $mark))));
 	}
 
@@ -754,18 +760,20 @@ final class Engine
 			'reason' => $reason, 'order_number' => $order->number(), 'summary' => $summary, 'suggested_next_step' => $nextStep]);
 	}
 
-	/** The time of the alert of `$stage` already given for the line in `$status` (Python's `_alerted`, `_escalated`, `_no_action`). */
+	/** The time of the alert of `$stage` already given for the line in `$status`, in the session's mode (Python's `_alerted`, `_escalated`, `_no_action`). */
 	private function alertedAt(LineView $line, string $status, string $stage): ?CarbonImmutable
 	{
-		$alert = SwopsAlert::where('licence_order_item_id', $line->item()->id)->where('status', $status)->where('stage', $stage)->first();
+		$alert = SwopsAlert::where('licence_order_item_id', $line->item()->id)->where('status', $status)->where('stage', $stage)
+			->where('mode', $this->session->mode)->first();
 
 		return $alert === null ? null : CarbonImmutable::instance($alert->at);
 	}
 
-	/** Records that the alert of `$stage` was given at `$now` for the line in `$status`. */
+	/** Records that the alert of `$stage` was given at `$now` for the line in `$status`, in the session's mode. */
 	private function remember(LineView $line, string $status, string $stage, CarbonImmutable $now): void
 	{
-		SwopsAlert::create(['licence_order_item_id' => $line->item()->id, 'status' => $status, 'stage' => $stage, 'at' => AppTime::of($now)]);
+		SwopsAlert::create(['licence_order_item_id' => $line->item()->id, 'status' => $status, 'stage' => $stage,
+			'at' => AppTime::of($now), 'mode' => $this->session->mode]);
 	}
 
 	// --- person events (flow/replay.py `_person`) ------------------------------------
@@ -775,7 +783,9 @@ final class Engine
 	 * With `$itemUuid` only that line (the live "Versendet" tick), without it every ComLine line (the
 	 * replay). A person's delivery is Software Ops' shipped mark (`swops_lines.delivered_at`, and
 	 * `issued_at` when null); no app table is written. Live, the app's tick is the event itself, so
-	 * the line's own `dispatched_at` does not count as a delivery before it.
+	 * the line's own `dispatched_at` does not count as a delivery before it. `person_undelivered` (the
+	 * tick taken off again; no Python counterpart) clears that mark, and `issued_at` too when the tick
+	 * had set it, so the line is open again and its deadlines run.
 	 */
 	public function onPerson(string $type, string $number, ?string $itemUuid, string $eventId, CarbonImmutable $at): Outcome
 	{
@@ -801,6 +811,15 @@ final class Engine
 				if ($l->state()->issued_at === null) {
 					$l->state()->issued_at = $moment;
 				}
+				$l->state()->save();
+			}
+		} elseif ($type === 'person_undelivered') {    // the tick taken off again: the line is open again
+			$todo = array_values(array_filter($lines, fn (LineView $l) => $l->state()->delivered_at !== null));
+			foreach ($todo as $l) {
+				if ($l->state()->issued_at?->equalTo($l->state()->delivered_at)) {    // set by the tick above, not by ComLine
+					$l->state()->issued_at = null;
+				}
+				$l->state()->delivered_at = null;
 				$l->state()->save();
 			}
 		} else {

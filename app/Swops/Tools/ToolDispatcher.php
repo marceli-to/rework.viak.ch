@@ -100,9 +100,11 @@ class ToolDispatcher
 		$body = str_replace('{{comline.items}}', $items, Templates::get('comline_order'));
 		$result = $this->send($s, 'send_supplier_order', 'supplier', [(string) config('swops.supplier_address')],
 			'Bestellung {{order.number}}', $body, $order, 'supplier');
-		foreach ($lines as $line) {
-			$line->state()->supplier_ordered_at = AppTime::of($s->moment);
-			$line->state()->save();
+		if ($s->movesStatus()) {
+			foreach ($lines as $line) {
+				$line->state()->supplier_ordered_at = AppTime::of($s->moment);
+				$line->state()->save();
+			}
 		}
 
 		return $result;
@@ -191,7 +193,7 @@ class ToolDispatcher
 		$this->requireNotFrozen($order);
 		$this->requirePaid($order);
 		$line = $this->item($order, $a['item_uuid']);
-		if ($line->dispatchedAt() !== null || $this->deliveryRecorded($order, $line)) {
+		if ($line->dispatchedAt() !== null || $this->deliveryRecorded($s, $order, $line)) {
 			throw new RuleViolation('already_delivered', 'the delivery mail for this item was already sent');
 		}
 		// R79: licence data alone can be the licence a renewal line renews; it must be recorded as issued
@@ -217,12 +219,14 @@ class ToolDispatcher
 		$this->requireNotFrozen($order);
 		$this->requirePaid($order);
 		$line = $this->item($order, $a['item_uuid']);
-		if (! $this->deliveryRecorded($order, $line)) {
+		if (! $this->deliveryRecorded($s, $order, $line)) {
 			throw new RuleViolation('delivery_not_sent', 'no delivery mail was sent for this item');
 		}
-		// shadow: Software Ops' own shipped mark; the app's dispatched_at is never touched
-		$line->state()->delivered_at = AppTime::of($s->moment);
-		$line->state()->save();
+		// Software Ops' own shipped mark; the app's dispatched_at is never touched
+		if ($s->movesStatus()) {
+			$line->state()->delivered_at = AppTime::of($s->moment);
+			$line->state()->save();
+		}
 		$this->record($s, ['tool' => 'mark_line_shipped', 'kind' => 'shipped', 'order_number' => $order->number(),
 			'item_uuid' => $line->uuid()], $order);
 		$this->event($s, $order, 'mark_line_shipped', "Position versendet: {$line->title()}");
@@ -277,7 +281,7 @@ class ToolDispatcher
 	private function uploadSupplierInvoice(Session $s, array $a): array
 	{
 		$number = (string) $a['invoice_no'];
-		if (SwopsAction::where('kind', 'invoice_upload')->where('key', $number)->exists()) {
+		if (SwopsAction::where('kind', 'invoice_upload')->where('key', $number)->where('mode', $s->mode)->exists()) {
 			return ['status' => 'done'];
 		}
 		$given = $a['order_number'] ?? null;
@@ -331,6 +335,7 @@ class ToolDispatcher
 			'body' => $entry['body'] ?? null,
 			'data' => Arr::except($entry, ['to', 'subject', 'body']),
 			'mode' => $s->mode,
+			'occurred_at' => AppTime::of($s->moment),
 		]);
 		if ($mail) {
 			$s->counters['mails'] = ($s->counters['mails'] ?? 0) + 1;
@@ -343,13 +348,15 @@ class ToolDispatcher
 	/** Port of `_event`: a history row of the order, dated with the session's moment. */
 	private function event(Session $s, ?OrderView $order, string $tool, string $text): void
 	{
-		$order?->addHistory($s->moment, $s->actor, $tool, $text);
+		// ComLine's report is a real fact; everything else is Software Ops' own action
+		$order?->addHistory($s->moment, $s->actor, $tool, $text, mode: $tool === 'record_supplier_update' ? null : $s->mode);
 	}
 
-	private function deliveryRecorded(OrderView $order, LineView $line): bool
+	/** Whether the delivery mail for the line was recorded in the session's mode. */
+	private function deliveryRecorded(Session $s, OrderView $order, LineView $line): bool
 	{
 		return SwopsAction::where('kind', 'delivery')->where('licence_order_id', $order->order()->id)
-			->where('licence_order_item_id', $line->item()->id)->exists();
+			->where('licence_order_item_id', $line->item()->id)->where('mode', $s->mode)->exists();
 	}
 
 	/** Phase 1 takes no free text: `note` and `personal_text` must be absent or empty. */

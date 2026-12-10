@@ -13,11 +13,13 @@ use Throwable;
 
 /**
  * The app's "Versendet" tick on a ComLine line of a managed order is a person's delivery,
- * `person_delivered:{number}:{item uuid}`. Counterpart of the `person_delivered` events of `_events`
- * in `flow/replay.py` (`real_deliveries`), per line; like `_person`, only ComLine lines that are not
- * free lines count, so other lines record nothing. Taking the tick off and setting it again is the
- * same event. Runs after the commit and only records an inbox row; any failure is reported and
- * never reaches the app's save. Does nothing while Software Ops is disabled.
+ * `person_delivered:{number}:{item uuid}:{unix time}`. Counterpart of the `person_delivered` events
+ * of `_events` in `flow/replay.py` (`real_deliveries`), per line; like `_person`, only ComLine lines
+ * that are not free lines count, so other lines record nothing. Taking the tick off again is
+ * `person_undelivered:…` (no Python counterpart), which opens the line again; the time in the id
+ * makes a tick set again after that a new event. Runs after the commit and only records an inbox
+ * row; any failure is reported and never reaches the app's save. Does nothing while Software Ops is
+ * disabled.
  */
 final class LicenceOrderItemObserver
 {
@@ -31,9 +33,10 @@ final class LicenceOrderItemObserver
 		try {
 			// `getPrevious()`, not `getOriginal()`: after the commit the original is already the new value
 			$previous = $item->getPrevious();
-			if (! array_key_exists('dispatched_at', $previous) || $previous['dispatched_at'] !== null || $item->dispatched_at === null) {
-				return;
+			if (! array_key_exists('dispatched_at', $previous) || ($previous['dispatched_at'] === null) === ($item->dispatched_at === null)) {
+				return;    // the tick neither set nor taken off
 			}
+			$type = $item->dispatched_at === null ? 'person_undelivered' : 'person_delivered';
 			$order = $item->order;
 			if ($order === null || ! ManagedScope::isManaged($order)) {
 				return;
@@ -42,7 +45,8 @@ final class LicenceOrderItemObserver
 			if ($line->supplierPath() !== 'comline' || $line->freeLine()) {
 				return;
 			}
-			app(Inbox::class)->record("person_delivered:{$order->number}:{$item->uuid}", 'person_delivered', CarbonImmutable::now(),
+			$now = CarbonImmutable::now();
+			app(Inbox::class)->record("{$type}:{$order->number}:{$item->uuid}:{$now->getTimestamp()}", $type, $now,
 				['order_number' => (string) $order->number, 'item_uuid' => (string) $item->uuid]);
 		} catch (Throwable $e) {
 			report($e);

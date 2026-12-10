@@ -20,6 +20,7 @@ final class SwopsAction extends Model
 		return [
 			'created_at' => 'datetime',
 			'updated_at' => 'datetime',
+			'occurred_at' => 'datetime',
 			'to' => 'array',
 			'data' => 'array',
 		];

@@ -10,14 +10,15 @@ use App\Swops\Gmail\GmailMessageMapper;
 use App\Swops\Intake\MailIntake;
 use App\Swops\Models\SwopsMail;
 use App\Swops\Orders\ManagedScope;
+use App\Swops\Support\State;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 
 /**
  * `swops:fetch-mail`: reads the VIAK mailbox (read-only) and stores the ComLine-related mails
  * Software Ops does not know yet through `MailIntake::storeMany`; drafts are never stored. The search
- * starts `overlap_days` before the newest stored mail, or 7 days before `managed_since` on an empty
- * store. Counterpart of the export loop of `mailbox-mcp/gmail_reader.py`, which writes a file instead.
+ * starts `overlap_days` before the start of the last successful fetch (`State::MAIL_FETCH`, which the
+ * processor waits for), or 7 days before `managed_since` before the first one. Counterpart of the export loop of `mailbox-mcp/gmail_reader.py`, which writes a file instead.
  */
 final class FetchMail extends Command
 {
@@ -35,6 +36,7 @@ final class FetchMail extends Command
 			return self::FAILURE;
 		}
 
+		$started = CarbonImmutable::now();    // the mails stored below were all in the mailbox by now
 		$ids = $gmail->listIds(self::query($start));
 		$known = SwopsMail::whereIn('gmail_id', $ids)->pluck('gmail_id')->all();
 		$mails = [];
@@ -46,6 +48,7 @@ final class FetchMail extends Command
 			$mails[] = GmailMessageMapper::toMail($message);
 		}
 		$intake->storeMany($mails);
+		State::put(State::MAIL_FETCH, $started);    // only after a complete fetch; a failure stores nothing
 		$this->line(count($mails).' new mails');
 
 		return self::SUCCESS;
@@ -69,9 +72,9 @@ final class FetchMail extends Command
 
 	private function start(): ?CarbonImmutable
 	{
-		$newest = SwopsMail::max('sent_at');    // app time
-		if ($newest !== null) {
-			return CarbonImmutable::parse((string) $newest, config('app.timezone'))->subDays((int) config('swops.gmail.overlap_days', 2));
+		$last = State::get(State::MAIL_FETCH);
+		if ($last !== null) {
+			return $last->subDays((int) config('swops.gmail.overlap_days', 2));
 		}
 
 		return ManagedScope::since()?->subDays(7);

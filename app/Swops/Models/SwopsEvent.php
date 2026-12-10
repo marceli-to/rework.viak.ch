@@ -7,7 +7,7 @@ namespace App\Swops\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * One row of the inbox (paid, person_ordered, person_delivered, mail, daily) that the processor feeds to the engine in time order. Closest Python counterpart is the event list built by `_events` in `flow/replay.py`.
+ * One row of the inbox (paid, person_ordered, person_delivered, person_undelivered, mail, daily) that the processor feeds to the engine in time order. Closest Python counterpart is the event list built by `_events` in `flow/replay.py`.
  */
 final class SwopsEvent extends Model
 {

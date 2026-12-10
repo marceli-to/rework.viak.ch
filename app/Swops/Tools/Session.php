@@ -27,4 +27,13 @@ final class Session
 	{
 		return new self($moment, $actor, (string) config('swops.mode'), [], new Orders);
 	}
+
+	/**
+	 * Whether Software Ops' own actions (order mail, delivery mark) move a line's status. In shadow
+	 * only real facts do: the payment, a person's order mail, ComLine's mails, the Versendet tick.
+	 */
+	public function movesStatus(): bool
+	{
+		return $this->mode !== 'shadow';
+	}
 }
