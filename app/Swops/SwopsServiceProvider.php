@@ -21,7 +21,7 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * Wires Software Ops (`swops`) into the app: merges `config/swops.php`, registers the commands (`swops:report` included),
- * the two observers and the listener, and adds the schedule. The observers and the listener are
+ * the two observers and the listener, the dashboard's routes and views (`swops::`), and adds the schedule. The observers and the listener are
  * always registered and check `swops.enabled` when they run; the schedule is added only when
  * Software Ops is enabled at the moment the schedule is resolved, and its commands run in the
  * background. No Python counterpart; the reference harness has no application container.
@@ -39,6 +39,9 @@ final class SwopsServiceProvider extends ServiceProvider
 		Invoice::observe(InvoiceObserver::class);
 		LicenceOrderItem::observe(LicenceOrderItemObserver::class);
 		Event::listen(LicenceOrderPlaced::class, RecordFreeOrderPayment::class);
+		// the dashboard is read-only, so it is there whether or not Software Ops is enabled
+		$this->loadRoutesFrom(__DIR__.'/Dashboard/routes.php');
+		$this->loadViewsFrom(__DIR__.'/Dashboard/views', 'swops');
 
 		$this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
 			if (! config('swops.enabled')) {
