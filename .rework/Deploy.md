@@ -92,7 +92,11 @@ production domain to 8.3 in Plesk, and its crontab to
 socket, which the jail cannot see (`SQLSTATE[HY000] [2002] No such file or
 directory`). The same for `LEGACY_DB_HOST` and `SHOP_DB_HOST`. Put passwords
 in single quotes: in `.env` a `#` starts a comment and a `$` is expanded,
-which shows as `[1045] Access denied`.
+which shows as `[1045] Access denied`. **Paths are the jail's**:
+`LEGACY_STORAGE_PATH=/httpdocs/viak-legacy-storage-<date>`, not
+`/home/httpd/vhosts/3d-software.ch/httpdocs/…`, which does not exist inside the
+jail (the ports then stop with *No legacy storage snapshot*). `pwd` in the
+folder gives the right one.
 
 ## Staging (since 2026-10-30)
 
