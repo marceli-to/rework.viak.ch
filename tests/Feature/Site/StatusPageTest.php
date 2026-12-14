@@ -12,7 +12,7 @@ it('lists what is open, and keeps itself out of search engines', function () {
 		->assertSee('Projektstand')
 		->assertSee('Fragen an VIAK')
 		->assertSee('Noch nicht gebaut')
-		->assertSee('Vor dem Go-live')
+		->assertSee('Nach dem Go-live')
 		->assertSee('<meta name="robots" content="noindex, nofollow">', false)
 		->assertDontSee('—');
 });
