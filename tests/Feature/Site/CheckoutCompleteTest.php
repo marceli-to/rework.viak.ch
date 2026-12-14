@@ -256,3 +256,52 @@ it('keeps every checkout step behind the same guards', function (string $url) {
 	'/de/checkout/summary',
 	'/de/checkout/confirmation',
 ]);
+
+/**
+ * The `purchase` event ([[PurchaseEvent]], [[11-tracking]] step 2): the sale
+ * at its net value, once. Until now Google Ads counted every form at CHF 100.
+ */
+it('pushes the sale to the dataLayer once, net and without VAT', function () {
+	$user = purchaser();
+	$event = sellableEvent('499.00');
+
+	$this->actingAs($user)
+		->post('/de/checkout/summary', [
+			'items' => [['event' => $event->uuid, 'rental' => 1]],
+			'total_shown' => '585.48',
+		])
+		->assertRedirect('/de/checkout/confirmation');
+
+	$page = $this->actingAs($user)->get('/de/checkout/confirmation')->assertOk();
+	$purchase = $page->viewData('purchase');
+
+	expect($purchase['event'])->toBe('purchase')
+		->and($purchase['ecommerce']['transaction_id'])->toBe(Checkout::query()->sole()->uuid)
+		->and($purchase['ecommerce']['value'])->toEqual(579)
+		->and($purchase['ecommerce']['currency'])->toBe('CHF')
+		->and(array_column($purchase['ecommerce']['items'], 'item_id'))->toBe([$event->number(), 'laptop']);
+
+	$page->assertSee('dataLayer.push({ ecommerce: null })', false);
+
+	// A reload is not a second sale.
+	$again = $this->actingAs($user)->get('/de/checkout/confirmation')->assertOk();
+	expect($again->viewData('purchase'))->toBeNull();
+	$again->assertDontSee('dataLayer.push({ ecommerce: null })', false);
+});
+
+it('takes the code off the purchase value and names it', function () {
+	$user = purchaser();
+	$event = sellableEvent('499.00');
+	DiscountCode::factory()->create(['code' => 'WINTER']);
+
+	$this->actingAs($user)->post('/de/checkout/summary', [
+		'items' => [['event' => $event->uuid]],
+		'code' => 'WINTER',
+		'total_shown' => '449.00',
+	])->assertSessionHasNoErrors();
+
+	$purchase = $this->actingAs($user)->get('/de/checkout/confirmation')->viewData('purchase');
+
+	expect($purchase['ecommerce']['value'])->toEqual(449)
+		->and($purchase['ecommerce']['coupon'])->toBe('WINTER');
+});

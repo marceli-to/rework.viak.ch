@@ -17,6 +17,7 @@ use App\Http\Requests\Site\StoreHeardFromRequest;
 use App\Models\Country;
 use App\Support\CheckoutSession;
 use App\Support\Payments\PaymentGateway;
+use App\Support\PurchaseEvent;
 use App\Support\SiteUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -206,6 +207,7 @@ class CheckoutController extends Controller
 
 		CheckoutSession::clear();
 		CheckoutSession::setOutcome($basket->hasCourses(), $order, $payment);
+		CheckoutSession::setPurchase(PurchaseEvent::from($basket, $record, $order));
 
 		// Read back, not taken from the order: a fresh invoice carries its
 		// status as the database defaulted it, not as a model attribute.
@@ -255,6 +257,8 @@ class CheckoutController extends Controller
 			// Once per customer ([[11-tracking]] step 4): gone once answered.
 			'askHeardFrom' => $user->heard_from === null,
 			'heardFromOptions' => config('tracking.heard_from'),
+			// Once per order ([[PurchaseEvent]]): a reload pushes nothing.
+			'purchase' => CheckoutSession::pullPurchase(),
 		]);
 	}
 

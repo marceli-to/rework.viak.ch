@@ -210,3 +210,28 @@ it('offers card and invoice on the payment step', function () {
 		->assertSee('Per Kreditkarte')
 		->assertSee('Per Rechnung');
 });
+
+/**
+ * Licences count as a sale too ([[PurchaseEvent]]): net, without VAT, under
+ * the order's uuid when no course came with them. A free demo is not a sale.
+ */
+it('pushes a licence order as a purchase, and a free one not at all', function () {
+	$back = $this->actingAs($this->buyer)
+		->post('/de/checkout/summary', ['licences' => [vrayLine(2)], 'total_shown' => '974.09'])
+		->headers->get('Location');
+
+	$session = basename(parse_url($back, PHP_URL_PATH));
+	$confirmation = $this->post(route('dev.payment.update', $session), ['action' => 'pay'])->headers->get('Location');
+
+	$purchase = $this->get($confirmation)->assertOk()->viewData('purchase');
+
+	expect($purchase['ecommerce']['transaction_id'])->toBe(LicenceOrder::query()->sole()->uuid)
+		->and($purchase['ecommerce']['value'])->toEqual(901.1)
+		->and($purchase['ecommerce']['items'][0])->toMatchArray(['item_id' => 'VRY-1001', 'item_name' => 'V-Ray Solo', 'item_category' => 'Lizenz', 'quantity' => 2]);
+
+	$this->actingAs($this->buyer)
+		->post('/de/checkout/summary', ['licences' => [['variant' => $this->demo->uuid, 'quantity' => 1]], 'total_shown' => '0.00'])
+		->assertRedirect('/de/checkout/confirmation');
+
+	expect($this->get('/de/checkout/confirmation')->viewData('purchase'))->toBeNull();
+});

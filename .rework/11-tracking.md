@@ -233,6 +233,14 @@ still cannot tell a sale from a login. **Decided 2026-11-02 (Marcel): not
 implemented right now.** The plan is written down here so it is picked up
 later.
 
+**Part 1 built 2026-12-14** (after go-live, [[PurchaseEvent]]): as below, with
+three choices made on the way. A licence-only basket uses the licence order's
+uuid as `transaction_id`; a basket worth nothing (a free demo licence) pushes
+nothing; the item prices are list prices, the code is in `value` and named in
+`coupon`, and a laptop is an item of its own (`item_id` `laptop`). A licence
+paid by card counts when the customer is back from Stripe, paid or not: the
+courses beside it are booked either way. What is left is Part 2, VIAK's.
+
 **Part 1, the app (no client input needed).** The confirmation page
 (`CheckoutController::confirmation`, `site/checkout/confirmation.blade.php`)
 renders the sale, once:
@@ -379,8 +387,8 @@ step 3 records them.
 
 1. Step 1 (parity, built) and step 3 (attribution capture): no client input
    needed except the GTM access question (#29, answered: VIAK's).
-2. Step 2's `purchase` event, then the container changes by whoever holds the
-   account, prepared unpublished.
+2. Step 2's `purchase` event (**built 2026-12-14**), then the container changes by whoever holds the
+   account (Part 2, VIAK's).
 3. Step 4: built; the client's list in since 2026-11-30.
 4. ~~Step 5~~ dropped (2026-11-26): a count of the *aufmerksam* answers in
    the dashboard instead; GA4 does the rest. **Built 2026-12-14**: see

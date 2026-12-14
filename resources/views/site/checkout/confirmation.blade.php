@@ -38,6 +38,16 @@
 			old data records that two bookings were one purchase, which is what
 			[[Checkout]] exists to fix ([[06-bookings]]).
 		--}}
+		{{-- The sale, once, for Google ([[PurchaseEvent]], [[11-tracking]] step 2).
+		     Pushed whatever the banner says; Consent Mode decides what Google
+		     may do with it. `dataLayer` exists on every page (`tracking/head`). --}}
+		@if ($purchase)
+			<script>
+				window.dataLayer.push({ ecommerce: null });
+				window.dataLayer.push(@js($purchase));
+			</script>
+		@endif
+
 		<div x-data x-init="$store.basket.clear()">
 			@if ($booked)
 				<p>Vielen Dank für Deine Buchung. Du erhältst in den nächsten Minuten eine

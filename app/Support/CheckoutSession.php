@@ -43,6 +43,8 @@ final class CheckoutSession
 
 	private const LICENCE_PAYMENT = 'checkout.licence_payment';
 
+	private const PURCHASE = 'checkout.purchase';
+
 	/**
 	 * The chosen invoice address, or null for an unticked *Alternative
 	 * Rechnungsadresse erfassen*.
@@ -85,6 +87,26 @@ final class CheckoutSession
 		Session::put(self::BOOKED, $booked);
 		$order === null ? Session::forget(self::LICENCE_ORDER) : Session::put(self::LICENCE_ORDER, $order->uuid);
 		Session::put(self::LICENCE_PAYMENT, $payment->value);
+	}
+
+	/**
+	 * The sale for Google's dataLayer ([[PurchaseEvent]]). **Taken, not read**:
+	 * the first confirmation page pushes it and a reload, or a second return
+	 * from Stripe, finds nothing, so one order is one conversion.
+	 *
+	 * @param  array<string, mixed>|null  $event
+	 */
+	public static function setPurchase(?array $event): void
+	{
+		$event === null ? Session::forget(self::PURCHASE) : Session::put(self::PURCHASE, $event);
+	}
+
+	/** @return array<string, mixed>|null */
+	public static function pullPurchase(): ?array
+	{
+		$event = Session::pull(self::PURCHASE);
+
+		return is_array($event) ? $event : null;
 	}
 
 	/** How the last checkout's licences were to be paid ([[LicencePayment]]). */
