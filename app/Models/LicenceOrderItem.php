@@ -20,13 +20,14 @@ class LicenceOrderItem extends Model
 	use HasFactory;
 	use HasUuid;
 
-	protected $fillable = ['licence_order_id', 'licence_variant_id', 'title', 'sku', 'host', 'price', 'quantity', 'position', 'dispatched_at', 'dispatched_by', 'reminded_at', 'reminded_by'];
+	protected $fillable = ['licence_order_id', 'licence_variant_id', 'title', 'sku', 'host', 'price', 'quantity', 'discount', 'position', 'dispatched_at', 'dispatched_by', 'reminded_at', 'reminded_by'];
 
 	protected function casts(): array
 	{
 		return [
 			'price' => 'decimal:2',
 			'quantity' => 'integer',
+			'discount' => 'decimal:2',
 			'position' => 'integer',
 			'dispatched_at' => 'datetime',
 			'reminded_at' => 'datetime',

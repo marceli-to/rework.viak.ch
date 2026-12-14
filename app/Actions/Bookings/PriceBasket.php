@@ -34,6 +34,9 @@ use App\Support\BasketLicence;
  * number as the rate applied per course and summed, which is exactly why the
  * fixed-amount bug stayed invisible for three years.
  *
+ * **Since 2026-12-14 a code can cover software too** ([[DiscountScope]]):
+ * see [[discountLicences]]. A course code is exactly what it was.
+ *
  * ## And it cannot exceed what it discounts
  *
  * Clamped to the course total here, and clamped again per invoice when the
@@ -73,7 +76,76 @@ class PriceBasket
 			return $basket;
 		}
 
-		return Basket::of($items, $discountCode, $this->discountFor($discountCode, $basket->courseNet()), $licences);
+		[$licences, $left] = $this->discountLicences($discountCode, $licences);
+		$courseDiscount = $discountCode->applies_to->coversCourses()
+			? $this->discountFor($discountCode, $basket->courseNet(), $left)
+			: '0.00';
+
+		$priced = Basket::of($items, $discountCode, $courseDiscount, $licences);
+
+		/*
+		 * A code that takes nothing off this basket is said, like an expired
+		 * one, rather than accepted at 0.00: a software code beside courses
+		 * only, or a code limited to a product that is not in it.
+		 */
+		if (! $this->applies($discountCode, $basket, $licences)) {
+			throw new DiscountCodeNotRedeemable((string) $code);
+		}
+
+		return $priced;
+	}
+
+	/**
+	 * A software code's share of each licence line it covers
+	 * ([[13-checkout]], *Software codes*), off the net price (#3).
+	 *
+	 * - **Percent**: each line by the rate, rounded per line, as its VAT is.
+	 * - **Fixed**: drawn down line by line in basket order, each line capped
+	 *   at its net, so no split and no rounding. **The software goes first**
+	 *   and what is left goes to the courses: the licence invoice is raised
+	 *   now, a course's only at confirmation, so the customer sees the whole
+	 *   amount at once (decided 2026-11-25, [[06-bookings]]).
+	 *
+	 * @param  array<int, BasketLicence>  $licences
+	 * @return array{0: array<int, BasketLicence>, 1: string} the lines, and a fixed amount still unspent
+	 */
+	private function discountLicences(DiscountCode $code, array $licences): array
+	{
+		$left = $code->type === DiscountType::Fixed ? (string) $code->amount : '0.00';
+		$code->loadMissing('products', 'manufacturers');
+
+		$lines = array_map(function (BasketLicence $line) use ($code, &$left): BasketLicence {
+			if (! $code->covers($line->variant)) {
+				return $line;
+			}
+
+			if ($code->type === DiscountType::Percent) {
+				return $line->discounted($code->amountOff($line->net));
+			}
+
+			$share = bccomp($left, $line->net, 2) > 0 ? $line->net : $left;
+			$left = bcsub($left, $share, 2);
+
+			return $line->discounted($share);
+		}, $licences);
+
+		return [$lines, $left];
+	}
+
+	/** Whether there is anything in the basket the code is for. */
+	private function applies(DiscountCode $code, Basket $basket, array $licences): bool
+	{
+		if ($code->applies_to->coversCourses() && $basket->hasCourses()) {
+			return true;
+		}
+
+		foreach ($licences as $line) {
+			if ($code->covers($line->variant)) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private function item(Event $event, bool $rental, ?User $for): BasketItem
@@ -135,12 +207,12 @@ class PriceBasket
 		return $discountCode;
 	}
 
-	/** Never more than the courses are worth. */
-	private function discountFor(DiscountCode $code, string $courseNet): string
+	/** Never more than the courses are worth. A fixed amount is what the licences left of it. */
+	private function discountFor(DiscountCode $code, string $courseNet, string $left): string
 	{
 		$discount = $code->type === DiscountType::Percent
 			? $code->amountOff($courseNet)
-			: (string) $code->amount;
+			: $left;
 
 		return bccomp($discount, $courseNet, 2) > 0 ? $courseNet : $discount;
 	}

@@ -12,6 +12,7 @@
 	// The section hides while there is nothing in it.
 	$review = [
 		['Rechnungsadresse für das RAV', '/de/konto', 'Unter «Rechnungsadressen» (und in der Kasse unter «Adresse erfassen») ist die Strasse jetzt optional, neu sind «Zusatz» (Postfach, Scancenter) und «E-Mail». Auf der Rechnung steht die E-Mail mit einer Leerzeile unter der Adresse, der Block «Kursteilnehmer:in» bleibt. Im Einzahlungsschein steht das RAV als «Zahlbar durch», ohne Strasse mit der Zusatzzeile an ihrer Stelle. Die Rechnung geht weiterhin nur an die Kund:in'],
+		['Gutscheincodes für Software', '/dashboard/rabatt-codes', 'Neu im Rabatt-Code-Formular: «Gilt für» Kurse, Software oder beides. Ein Software-Code kann auf bestimmte Produkte und/oder auf die Produkte bestimmter Hersteller beschränkt werden, ohne Auswahl gilt er für alle Software. Der Rabatt wird vom Preis exkl. MWST abgezogen und steht auf der Rechnung. Ein Fixbetrag geht zuerst auf die Software, der Rest auf die Kurse. Die Kasse fragt jetzt bei jedem Warenkorb nach dem Code. Die bestehenden Codes gelten weiter nur für Kurse'],
 		['Kunden: Aufmerksam geworden durch', '/dashboard/kunden', 'Neu unter den Kundenlisten: wie viele Kund:innen welche Antwort auf «Wie bist Du auf uns aufmerksam geworden?» gewählt haben, unter «Andere» die eingetippten Texte'],
 	];
 
@@ -32,7 +33,6 @@
 	$unbuilt = [
 		['Tracking: Buchungen als Conversion', 'Damit Google Ads nur echte Käufe mit ihrem Betrag zählt statt jedes Formular pauschal mit CHF 100, meldet die Bestätigungsseite den Kauf an den Tag Manager. Kommt nach dem Go-live.', 'Zurückgestellt', false],
 		['Tracking: Herkunft der Kund:innen', 'Für VIAK gibt es hier nichts zu tun. Wir halten bei jeder Buchung fest, über welchen Werbelink sie kam, damit Google Analytics zeigt, welche Werbung zu Käufen führt.', 'Offen', false],
-		['Gutscheincodes für Software', 'Je Code wählt VIAK, ob er für Kurse, für Software oder für beides gilt. Neu (VIAK, 3. Dezember): ein Code kann auf bestimmte Produkte oder auf die Produkte eines Herstellers beschränkt werden. Der Rabatt wird vom Preis exkl. MWST abgezogen und steht auf der Rechnung, die Kreditkarte wird um denselben Betrag weniger belastet. Ein Code zählt pro Bestellung einmal. Die bestehenden Codes gelten weiter nur für Kurse.', 'Offen', false],
 	];
 
 	$launch = [

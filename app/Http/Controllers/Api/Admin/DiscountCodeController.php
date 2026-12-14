@@ -23,7 +23,7 @@ class DiscountCodeController extends Controller
 	/** Newest first: the code just made is the one being looked for. */
 	public function index(): AnonymousResourceCollection
 	{
-		return DiscountCodeFormResource::collection(DiscountCode::query()->withUsage()->latest('id')->get());
+		return DiscountCodeFormResource::collection(DiscountCode::query()->withUsage()->with('products', 'manufacturers')->latest('id')->get());
 	}
 
 	public function show(DiscountCode $discountCode): DiscountCodeFormResource
@@ -33,7 +33,10 @@ class DiscountCodeController extends Controller
 
 	public function store(SaveDiscountCodeRequest $request): JsonResponse
 	{
-		return (new DiscountCodeFormResource(DiscountCode::create($request->codeAttributes())))->response()->setStatusCode(201);
+		$code = DiscountCode::create($request->codeAttributes());
+		$this->limit($code, $request);
+
+		return (new DiscountCodeFormResource($code))->response()->setStatusCode(201);
 	}
 
 	/**
@@ -43,6 +46,7 @@ class DiscountCodeController extends Controller
 	public function update(SaveDiscountCodeRequest $request, DiscountCode $discountCode): DiscountCodeFormResource
 	{
 		$discountCode->update($request->codeAttributes());
+		$this->limit($discountCode, $request);
 
 		return new DiscountCodeFormResource($discountCode);
 	}
@@ -56,5 +60,12 @@ class DiscountCodeController extends Controller
 		$discountCode->delete();
 
 		return response()->json(status: 204);
+	}
+
+	/** The product and manufacturer limits of a software code. */
+	private function limit(DiscountCode $code, SaveDiscountCodeRequest $request): void
+	{
+		$code->products()->sync($request->productIds());
+		$code->manufacturers()->sync($request->manufacturerIds());
 	}
 }

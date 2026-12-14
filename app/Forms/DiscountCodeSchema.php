@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Forms;
 
+use App\Enums\DiscountScope;
 use App\Enums\DiscountType;
+use App\Models\LicenceProduct;
+use App\Models\Manufacturer;
 use App\Support\DiscountCodeGenerator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
@@ -35,6 +38,20 @@ final class DiscountCodeSchema extends Schema
 					DiscountType::Percent->value => 'Prozent',
 				])->label('Art')->required(),
 			])->with(['columns' => 2]),
+			/*
+			 * Software codes (2026-12-14, [[13-checkout]]): what the code is
+			 * for, and for software optionally which products or which
+			 * manufacturers' products. A licence counts if either list has it;
+			 * both empty is all software. The lists say nothing to a course code.
+			 */
+			Field::select('applies_to', collect(DiscountScope::cases())->mapWithKeys(fn (DiscountScope $scope) => [$scope->value => $scope->label()])->all())
+				->label('Gilt für')->required(),
+			Field::checkboxes('products', fn () => LicenceProduct::query()->orderBy('title->de')->get()
+				->mapWithKeys(fn (LicenceProduct $product) => [$product->uuid => $product->getTranslation('title', 'de')])->all())
+				->label('Nur für diese Produkte')->with(['columns' => 2, 'hint' => 'Nur Software. Ohne Auswahl hier und bei den Herstellern gilt der Code für alle Software.']),
+			Field::checkboxes('manufacturers', fn () => Manufacturer::query()->orderBy('title->de')->get()
+				->mapWithKeys(fn (Manufacturer $manufacturer) => [$manufacturer->uuid => $manufacturer->getTranslation('title', 'de')])->all())
+				->label('Nur für Produkte dieser Hersteller')->with(['columns' => 2]),
 			Field::row([
 				Field::date('valid_from')->label('Gültig ab')
 					->message('date_format', 'Bitte als TT.MM.JJJJ erfassen, mit vierstelligem Jahr.'),
@@ -54,6 +71,9 @@ final class DiscountCodeSchema extends Schema
 			'code' => app(DiscountCodeGenerator::class)->next(),
 			'amount' => '',
 			'type' => DiscountType::Fixed->value,
+			'applies_to' => DiscountScope::Courses->value,
+			'products' => [],
+			'manufacturers' => [],
 			'valid_from' => '',
 			'valid_to' => '',
 			'usage_limit' => 1,

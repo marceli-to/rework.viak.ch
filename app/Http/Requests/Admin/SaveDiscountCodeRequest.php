@@ -6,6 +6,8 @@ namespace App\Http\Requests\Admin;
 
 use App\Enums\DiscountType;
 use App\Forms\DiscountCodeSchema;
+use App\Models\LicenceProduct;
+use App\Models\Manufacturer;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -49,6 +51,18 @@ class SaveDiscountCodeRequest extends FormRequest
 	}
 
 	/** @return array<string, mixed> */
+	/** The picked products' ids, for the pivot. @return array<int, int> */
+	public function productIds(): array
+	{
+		return LicenceProduct::query()->whereIn('uuid', $this->validated('products') ?? [])->pluck('id')->all();
+	}
+
+	/** @return array<int, int> */
+	public function manufacturerIds(): array
+	{
+		return Manufacturer::query()->whereIn('uuid', $this->validated('manufacturers') ?? [])->pluck('id')->all();
+	}
+
 	public function codeAttributes(): array
 	{
 		$data = $this->validated();
@@ -58,6 +72,7 @@ class SaveDiscountCodeRequest extends FormRequest
 			'code' => $data['code'],
 			'amount' => $data['amount'],
 			'type' => $data['type'],
+			'applies_to' => $data['applies_to'],
 			'valid_from' => $optional('valid_from'),
 			'valid_to' => $optional('valid_to'),
 			'usage_limit' => $optional('usage_limit'),

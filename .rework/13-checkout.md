@@ -160,12 +160,25 @@ again with the licence still in the shop ([[PriceBasketRequest]]); a line that
 fails is dropped from the basket with the message as a toast, so one stale
 licence cannot block the whole basket. Each line is priced with **its VAT per
 line, as the invoice will be** ([[BasketLicence]]): a summed VAT could differ
-from the invoice by a centime, and Stripe's amount check would refuse it. A
-discount code touches courses only (#3), so the payment step asks for one
-only when there is a course. **Software codes are not built** (Projektstand:
-per code *Kurse / Software / beide*, off the net price). **2026-12-03, VIAK
-adds**: a code can be limited to given products, or to one manufacturer's
-products. Settle with the build: products picked, manufacturer picked, both?
+from the invoice by a centime, and Stripe's amount check would refuse it. 
+
+**Software codes, built 2026-12-14** (Oliver asked for them «bis Montag»).
+A code has *Gilt für*: *Kurse* (every code before), *Software* or *Kurse und
+Software* ([[DiscountScope]], `discount_codes.applies_to`). A software code
+may be limited to **products and/or manufacturers**, both picked in the form
+(VIAK, 2026-12-03); a licence qualifies if its product **or** its
+manufacturer is picked, neither picked is all software
+([[DiscountCode::covers]]). Pricing ([[PriceBasket::discountLicences]]):
+off the net (#3), each licence line carries its share and its VAT is on what
+is left, exactly as the invoice line computes it, so Stripe's amount matches;
+**percent** per line, **fixed** drawn line by line in basket order, then the
+remainder to the courses (software first, as decided 2026-11-25). A code that
+fits nothing in the basket is refused like an expired one. The payment step
+asks every basket for a code now. The order keeps `discount_code_id`, each
+line its `discount`, and in a mixed basket `checkout_id`, so a use counts once
+([[DiscountCode::timesUsed]]). A fully discounted licence order is paid with
+no invoice, like a free one. Shown on the dashboard order (*Rabatt-Code …*)
+and in the code list (*Gilt für*, «beschränkt»).
 
 **The steps**: the address step asks *Lizenzen senden an* when there is a
 licence (kept as `users.licence_email`, #46; empty, or the account's own

@@ -108,6 +108,8 @@ async function dispatch(item, dispatched) {
 					<span v-else-if="order.invoice"><a v-if="order.invoice.document" :href="order.invoice.document" class="hover:text-teal">{{ order.invoice.number }}</a><template v-else>{{ order.invoice.number }}</template>, <span class="tabular-nums">{{ chf(order.invoice.grand_total) }}</span></span>
 					<PaymentBadge :payment="order.payment" />
 				</div>
+				<!-- A software code from the checkout, off the net (2026-12-14). -->
+				<div v-if="order.discount_code" class="mt-4">Rabatt-Code {{ order.discount_code }}, <span class="tabular-nums">− {{ chf(order.discount) }}</span></div>
 			</div>
 		</div>
 

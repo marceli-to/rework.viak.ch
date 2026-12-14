@@ -93,9 +93,10 @@
 			</div>
 		</div>
 
-		{{-- A code discounts courses only ([[PriceBasket]], #3), so a basket of
-		     licences is not asked for one. --}}
-		<div x-show="$store.basket.items.length" class="mt-16 border-t border-black pt-8 leading-[1.5] sm:mt-32 sm:pt-16 sm:text-lg sm:leading-[1.4] lg:text-xl">
+		{{-- Every basket is asked: since 2026-12-14 a code can cover courses,
+		     software or both ([[PriceBasket]]), and one that fits nothing in
+		     the basket says so like an expired one. --}}
+		<div class="mt-16 border-t border-black pt-8 leading-[1.5] sm:mt-32 sm:pt-16 sm:text-lg sm:leading-[1.4] lg:text-xl">
 			<div class="sm:grid sm:grid-cols-12 sm:gap-16 lg:gap-40">
 				{{-- The label **is** the error: legacy swaps the heading for a
 				     red *Gutschein-Code ist ungültig!* rather than putting a

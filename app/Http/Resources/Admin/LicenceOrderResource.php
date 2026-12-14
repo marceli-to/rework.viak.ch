@@ -45,6 +45,9 @@ class LicenceOrderResource extends JsonResource
 			// From 3d-software.ch ([[PortShop]]): the shop's total and the customer's note.
 			'shop' => $this->isFromShop() ? ['total' => (string) $this->total] : null,
 			'comment' => $this->comment,
+			// A software code from the checkout ([[PriceBasket]]) and what it took off the lines.
+			'discount_code' => $this->discountCode?->code,
+			'discount' => $this->discount(),
 			'invoice' => $this->invoice ? [
 				'uuid' => $this->invoice->uuid,
 				'number' => $this->invoice->number,

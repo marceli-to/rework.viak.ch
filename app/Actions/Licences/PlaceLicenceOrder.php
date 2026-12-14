@@ -7,6 +7,8 @@ namespace App\Actions\Licences;
 use App\Actions\Documents\InvoiceDocument;
 use App\Actions\Invoices\IssueInvoice;
 use App\Enums\InvoiceItemType;
+use App\Models\Checkout;
+use App\Models\DiscountCode;
 use App\Models\LicenceOrder;
 use App\Models\LicenceOrderItem;
 use App\Models\LicenceVariant;
@@ -55,18 +57,24 @@ class PlaceLicenceOrder
 		?array $invoiceAddress = null,
 		?string $deliveryEmail = null,
 		?User $enteredBy = null,
+		?DiscountCode $discountCode = null,
+		?Checkout $checkout = null,
 	): LicenceOrder {
 		if ($lines === []) {
 			throw new InvalidArgumentException('An order with no lines orders nothing.');
 		}
 
-		$order = DB::transaction(function () use ($user, $lines, $invoiceAddress, $deliveryEmail, $enteredBy): LicenceOrder {
+		$order = DB::transaction(function () use ($user, $lines, $invoiceAddress, $deliveryEmail, $enteredBy, $discountCode, $checkout): LicenceOrder {
 			$order = LicenceOrder::create([
 				'number' => $this->numbers->nextInTransaction(),
 				'user_id' => $user->id,
 				'invoice_address' => $invoiceAddress,
 				'delivery_email' => $deliveryEmail ?: null,
 				'entered_by' => $enteredBy?->id,
+				// The code, and the checkout its courses went into, so one
+				// use is counted once ([[DiscountCode::timesUsed]]).
+				'discount_code_id' => $discountCode?->id,
+				'checkout_id' => $checkout?->id,
 			]);
 
 			foreach (array_values($lines) as $index => $line) {
@@ -78,7 +86,8 @@ class PlaceLicenceOrder
 
 		$order->load('items');
 
-		if (bccomp($order->net(), '0.00', 2) === 0) {
+		// Nothing to pay, whether free or fully discounted: paid, no invoice.
+		if (bccomp(bcsub($order->net(), $order->discount(), 2), '0.00', 2) === 0) {
 			$order->forceFill(['paid_at' => now()])->save();
 
 			return $order;
@@ -90,6 +99,7 @@ class PlaceLicenceOrder
 				type: InvoiceItemType::Licence,
 				description: $item->description(),
 				net: $item->net(),
+				discount: (string) $item->discount,
 				reference: $item->sku,
 				itemable: $item,
 			))->all(),
@@ -128,6 +138,7 @@ class PlaceLicenceOrder
 			'host' => ($line['host'] ?? null) ?: null,
 			'price' => (string) $variant->price,
 			'quantity' => $quantity,
+			'discount' => $line['discount'] ?? '0.00',
 		];
 	}
 }

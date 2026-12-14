@@ -23,6 +23,9 @@ class DiscountCodeFormResource extends JsonResource
 			'code' => $this->code,
 			'amount' => (string) $this->amount,
 			'type' => $this->type->value,
+			'applies_to' => $this->applies_to->value,
+			'products' => $this->products->pluck('uuid')->all(),
+			'manufacturers' => $this->manufacturers->pluck('uuid')->all(),
 			'valid_from' => $this->valid_from?->toDateString() ?? '',
 			'valid_to' => $this->valid_to?->toDateString() ?? '',
 			'usage_limit' => $this->usage_limit ?? '',
@@ -31,6 +34,7 @@ class DiscountCodeFormResource extends JsonResource
 			// Read, never sent ([[useResourceForm]]).
 			'times_used' => $this->timesUsed(),
 			'redeemable' => $this->isRedeemableOn(today()),
+			'scope' => $this->applies_to->label(),
 		];
 	}
 }

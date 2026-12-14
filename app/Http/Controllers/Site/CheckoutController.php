@@ -177,8 +177,10 @@ class CheckoutController extends Controller
 		$basket = $price->execute($request->selections(), $request->code(), $user, $request->licences());
 		$basket->assertShown($request->totalShown());
 
+		$record = null;
+
 		if ($basket->hasCourses()) {
-			$checkout->execute(
+			$record = $checkout->execute(
 				user: $user,
 				basket: $basket,
 				invoiceAddress: $address?->toSnapshot(),
@@ -193,6 +195,8 @@ class CheckoutController extends Controller
 				lines: array_map(fn ($line) => $line->line(), $basket->licences),
 				invoiceAddress: $address?->toSnapshot(),
 				deliveryEmail: $user->licence_email,
+				discountCode: $basket->discountCode,
+				checkout: $record,
 			);
 
 			LicenceOrderPlaced::dispatch($order);

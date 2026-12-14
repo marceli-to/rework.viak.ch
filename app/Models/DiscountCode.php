@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\DiscountScope;
 use App\Enums\DiscountType;
 use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -19,12 +21,13 @@ class DiscountCode extends Model
 	use HasUuid;
 	use SoftDeletes;
 
-	protected $fillable = ['code', 'type', 'amount', 'usage_limit', 'valid_from', 'valid_to', 'remarks', 'booking_id'];
+	protected $fillable = ['code', 'type', 'applies_to', 'amount', 'usage_limit', 'valid_from', 'valid_to', 'remarks', 'booking_id'];
 
 	protected function casts(): array
 	{
 		return [
 			'type' => DiscountType::class,
+			'applies_to' => DiscountScope::class,
 			'amount' => 'decimal:2',
 			'usage_limit' => 'integer',
 			'valid_from' => 'date',
@@ -48,6 +51,49 @@ class DiscountCode extends Model
 		return $this->hasMany(Checkout::class);
 	}
 
+	/** Licence orders placed with the code ([[PlaceLicenceOrder]]). */
+	public function licenceOrders(): HasMany
+	{
+		return $this->hasMany(LicenceOrder::class);
+	}
+
+	/** A software code limited to these products… */
+	public function products(): BelongsToMany
+	{
+		return $this->belongsToMany(LicenceProduct::class);
+	}
+
+	/** …or to these manufacturers' products. Neither picked: all software. */
+	public function manufacturers(): BelongsToMany
+	{
+		return $this->belongsToMany(Manufacturer::class);
+	}
+
+	/**
+	 * Whether the code takes money off this licence ([[PriceBasket]]): a
+	 * software code, and either no limit or the product or its manufacturer
+	 * picked. One of the two is enough (VIAK, 2026-12-03: «auf bestimmte
+	 * Produkte oder auf die Produkte eines Herstellers»).
+	 */
+	public function covers(LicenceVariant $variant): bool
+	{
+		if (! $this->applies_to->coversSoftware()) {
+			return false;
+		}
+
+		$products = $this->products->modelKeys();
+		$manufacturers = $this->manufacturers->modelKeys();
+
+		if ($products === [] && $manufacturers === []) {
+			return true;
+		}
+
+		$product = $variant->product;
+
+		return in_array($product?->id, $products, true)
+			|| ($product?->manufacturer_id !== null && in_array($product->manufacturer_id, $manufacturers, true));
+	}
+
 	/**
 	 * How many times this code has been spent.
 	 *
@@ -60,11 +106,14 @@ class DiscountCode extends Model
 	{
 		// Counted in the query already, for a list of them ([[scopeWithUsage]]).
 		if (array_key_exists('checkouts_count', $this->attributes) && array_key_exists('unlinked_bookings_count', $this->attributes)) {
-			return (int) $this->checkouts_count + (int) $this->unlinked_bookings_count;
+			return (int) $this->checkouts_count + (int) $this->unlinked_bookings_count + (int) ($this->attributes['own_licence_orders_count'] ?? 0);
 		}
 
 		return $this->checkouts()->count()
-			+ $this->bookings()->whereNull('checkout_id')->count();
+			+ $this->bookings()->whereNull('checkout_id')->count()
+			// A licence order counts on its own only without courses beside
+			// it: in a mixed basket its checkout already counted the use.
+			+ $this->licenceOrders()->whereNull('checkout_id')->count();
 	}
 
 	/** [[timesUsed]] counted in the query, so a list of codes asks once. */
@@ -73,6 +122,7 @@ class DiscountCode extends Model
 		$query->withCount([
 			'checkouts',
 			'bookings as unlinked_bookings_count' => fn (Builder $q) => $q->whereNull('checkout_id'),
+			'licenceOrders as own_licence_orders_count' => fn (Builder $q) => $q->whereNull('checkout_id'),
 		]);
 	}
 

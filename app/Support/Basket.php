@@ -106,10 +106,26 @@ final class Basket
 		return array_reduce($this->licences, fn (string $sum, BasketLicence $line) => bcadd($sum, $line->vat, 2), '0.00');
 	}
 
+	/** A software code's part, summed over the lines it covers. */
+	public function licenceDiscount(): string
+	{
+		return array_reduce($this->licences, fn (string $sum, BasketLicence $line) => bcadd($sum, $line->discount, 2), '0.00');
+	}
+
 	/** What is invoiced, and paid by card, at checkout. */
 	public function licenceTotal(): string
 	{
-		return bcadd($this->licenceNet(), $this->licenceVat(), 2);
+		return bcadd(bcsub($this->licenceNet(), $this->licenceDiscount(), 2), $this->licenceVat(), 2);
+	}
+
+	/**
+	 * Everything the code takes off, courses and licences: the summary's
+	 * *Gutschein-Code* row. `discount` alone is the courses' part, which is
+	 * what the checkout record draws down ([[Checkout]]).
+	 */
+	public function totalDiscount(): string
+	{
+		return bcadd($this->discount, $this->licenceDiscount(), 2);
 	}
 
 	/** What the customer is asked to pay, and the figure the till agrees on: both parts. */

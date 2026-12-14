@@ -54,7 +54,7 @@ class LicenceOrderController extends Controller
 
 	public function show(LicenceOrder $order): LicenceOrderResource
 	{
-		return new LicenceOrderResource($order->load(['user', 'invoice.document', 'items.dispatcher', 'enteredBy', 'canceller']));
+		return new LicenceOrderResource($order->load(['user', 'invoice.document', 'items.dispatcher', 'enteredBy', 'canceller', 'discountCode']));
 	}
 
 	/** *Bestellung stornieren*, while nothing has been sent ([[CancelLicenceOrder]]). */
@@ -136,7 +136,7 @@ class LicenceOrderController extends Controller
 			? ['dispatched_at' => $item->dispatched_at ?? now(), 'dispatched_by' => $item->dispatched_by ?? $request->user()->id]
 			: ['dispatched_at' => null, 'dispatched_by' => null])->save();
 
-		return response()->json(['data' => (new LicenceOrderResource($item->order->load(['user', 'invoice.document', 'items.dispatcher', 'enteredBy', 'canceller'])))->resolve()]);
+		return response()->json(['data' => (new LicenceOrderResource($item->order->load(['user', 'invoice.document', 'items.dispatcher', 'enteredBy', 'canceller', 'discountCode'])))->resolve()]);
 	}
 
 	/** Every word has to match the number, the customer, or a line's title or article number. */

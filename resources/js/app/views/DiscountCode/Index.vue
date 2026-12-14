@@ -88,7 +88,11 @@ onMounted(async () => {
 						<span v-if="dates(code)" class="block">{{ dates(code) }}</span>
 						<div class="mt-8"><Badge>{{ usage(code) }}</Badge></div>
 					</div>
-					<div class="col-span-12 sm:col-span-2">{{ amount(code) }}</div>
+					<!-- What it is for under the amount; a limit to products or manufacturers is said, not listed (2026-12-14). -->
+					<div class="col-span-12 sm:col-span-2">
+						{{ amount(code) }}
+						<span class="block">{{ code.scope }}<template v-if="code.products.length || code.manufacturers.length">, beschränkt</template></span>
+					</div>
 					<div class="col-span-12 pr-40 sm:col-span-6">{{ code.remarks }}</div>
 				</EditableListItem>
 				<NoResults v-if="!group.rows.length">Keine Codes gefunden.</NoResults>

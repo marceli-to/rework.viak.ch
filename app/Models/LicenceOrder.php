@@ -25,7 +25,7 @@ class LicenceOrder extends Model
 	use HasFactory;
 	use HasUuid;
 
-	protected $fillable = ['number', 'user_id', 'invoice_id', 'invoice_address', 'delivery_email', 'entered_by', 'paid_at', 'total', 'comment', 'cancelled_at', 'cancelled_by'];
+	protected $fillable = ['number', 'user_id', 'invoice_id', 'discount_code_id', 'checkout_id', 'invoice_address', 'delivery_email', 'entered_by', 'paid_at', 'total', 'comment', 'cancelled_at', 'cancelled_by'];
 
 	protected function casts(): array
 	{
@@ -117,6 +117,17 @@ class LicenceOrder extends Model
 	public function net(): string
 	{
 		return $this->items->reduce(fn (string $sum, LicenceOrderItem $item) => bcadd($sum, $item->net(), 2), '0.00');
+	}
+
+	/** A discount code's part, summed over the lines ([[PriceBasket]]). */
+	public function discount(): string
+	{
+		return $this->items->reduce(fn (string $sum, LicenceOrderItem $item) => bcadd($sum, (string) $item->discount, 2), '0.00');
+	}
+
+	public function discountCode(): BelongsTo
+	{
+		return $this->belongsTo(DiscountCode::class);
 	}
 
 	/** On the worklist: a line still to send, and not cancelled. */

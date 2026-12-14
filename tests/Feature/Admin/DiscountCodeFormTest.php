@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Enums\DiscountScope;
 use App\Models\Booking;
 use App\Models\Checkout;
 use App\Models\DiscountCode;
+use App\Models\LicenceProduct;
 use App\Models\User;
 use App\Support\DiscountCodeGenerator;
 
@@ -21,6 +23,7 @@ function codePayload(array $overrides = []): array
 		'code' => app(DiscountCodeGenerator::class)->next(),
 		'amount' => '50',
 		'type' => 'fixed',
+		'applies_to' => 'courses',
 		'valid_from' => '',
 		'valid_to' => '',
 		'usage_limit' => 1,
@@ -101,4 +104,33 @@ it('deletes softly, and a deleted code is no longer redeemable', function () {
 
 	expect(DiscountCode::withTrashed()->find($code->id))->trashed()->toBeTrue()
 		->isRedeemableOn(today())->toBeFalse();
+});
+
+/*
+| Software codes (2026-12-14, [[13-checkout]]): what a code is for, and the
+| products or manufacturers a software code is limited to.
+*/
+it('saves what a code is for and the products and manufacturers it is limited to', function () {
+	$product = LicenceProduct::factory()->create(['title' => ['de' => 'V-Ray']]);
+	$other = LicenceProduct::factory()->create(['title' => ['de' => 'Lumion']]);
+
+	$uuid = $this->actingAs($this->admin)
+		->postJson('/api/admin/discount-codes', codePayload([
+			'applies_to' => 'software',
+			'products' => [$product->uuid],
+			'manufacturers' => [$other->manufacturer->uuid],
+		]))
+		->assertCreated()
+		->json('data.uuid');
+
+	$code = DiscountCode::query()->where('uuid', $uuid)->sole();
+
+	expect($code->applies_to)->toBe(DiscountScope::Software)
+		->and($code->products->modelKeys())->toBe([$product->id])
+		->and($code->manufacturers->modelKeys())->toBe([$other->manufacturer_id]);
+
+	$this->putJson("/api/admin/discount-codes/{$uuid}", codePayload(['code' => $code->code, 'applies_to' => 'both', 'products' => [], 'manufacturers' => []]))
+		->assertOk()
+		->assertJsonPath('data.scope', 'Kurse und Software')
+		->assertJsonPath('data.products', []);
 });

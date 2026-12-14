@@ -51,12 +51,17 @@ class BasketResource extends JsonResource
 				'quantity' => $line->quantity,
 				'price' => (string) $line->variant->price,
 				'net' => $line->net,
+				// A software code's share of this line ([[PriceBasket]]).
+				'discount' => $line->discount,
 			])->all(),
 			'discount_code' => $this->basket->discountCode?->code,
 			'course_net' => $this->basket->courseNet(),
 			'rental_net' => $this->basket->rentalNet(),
 			'net' => $this->basket->net(),
-			'discount' => $this->basket->discount,
+			// Courses and licences together: the summary's one code row.
+			'discount' => $this->basket->totalDiscount(),
+			'course_discount' => $this->basket->discount,
+			'licence_discount' => $this->basket->licenceDiscount(),
 
 			// Courses are VAT-exempt, so this is VAT on the laptop rentals and
 			// nothing else. Do not "fix" the zero ([[InvoiceItemType]]).
