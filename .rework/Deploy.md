@@ -311,6 +311,31 @@ locally: export on staging (phpMyAdmin is fine), copy `storage/app/public`
 (gitignored), back up the local database, import, `migrate`,
 `search:rebuild`.
 
+## Production (since 2026-12-14)
+
+The app lives in **`httpdocs/production.viak.ch`**, in the same vhost as
+staging (the 3d-software.ch subscription, under `viak.ch`). Three hosts point
+at its `public/`: `visualisierungs-akademie.ch`, `3d-software.ch` (every path
+301s, [[ShopRedirects]]), and the subdomain `production.viak.ch`, which was the
+app's own host before the switch.
+
+- **Never delete the subdomain `production.viak.ch` in Plesk**: removing a
+  subdomain can remove its document root folder, and that folder is the live
+  site. The name is historical; moving the app to another folder means
+  repointing both domains' document roots, the crontab line, `storage:link`
+  (the symlink is absolute) and `optimize`.
+- **production.viak.ch redirects**, so the site is not indexed twice (robots
+  allow crawling in production). Its document root is a folder of its own,
+  `httpdocs/production.viak.ch-redirect/`, holding one `.htaccess`:
+  `RedirectMatch 301 ^/(.*)$ https://visualisierungs-akademie.ch/$1`.
+  Changing a document root leaves the old folder's files alone. Check:
+  `curl -sI https://production.viak.ch/de` answers 301 to
+  `https://visualisierungs-akademie.ch/de`.
+- **The old app** stays in the visualisierungs-akademie.ch subscription as the
+  rollback for a few weeks after the cutover. Then: a dump of its database and
+  a zip of its storage kept, the folder and database removed, with the shop
+  database and the old `viak_staging`.
+
 ## The cutover (once)
 
 1. **A fresh production dump and storage snapshot**, taken at the same
