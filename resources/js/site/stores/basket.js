@@ -239,10 +239,29 @@ export default {
 				return;
 			}
 
+			/*
+			 * A code that will not apply is shown, never swallowed. Legacy's
+			 * `Discount::apply()` returned FALSE, which became a 0 discount,
+			 * so the customer saw a discounted basket and paid full price.
+			 *
+			 * **But it does not take the basket with it** (2026-12-14): a
+			 * code kept in the basket can stop applying (expired, used up,
+			 * the course it was for removed), and the basket then showed
+			 * nothing but the message. The code goes, the basket is priced
+			 * without it, and the message stays: the payment step reads it
+			 * as *Gutschein-Code ist ungültig!* and does not move on.
+			 */
+			if (response.status === 422 && body.errors?.code && this.code) {
+				const message = body.errors.code[0];
+				this.code = null;
+				this.persist();
+
+				await this.price();
+				this.error = message;
+				return;
+			}
+
 			if (!response.ok) {
-				// A code that will not apply is shown, never swallowed. Legacy's
-				// `Discount::apply()` returned FALSE, which became a 0 discount,
-				// so the customer saw a discounted basket and paid full price.
 				this.error = body.message ?? 'Der Warenkorb konnte nicht berechnet werden.';
 				this.pricing = null;
 				return;

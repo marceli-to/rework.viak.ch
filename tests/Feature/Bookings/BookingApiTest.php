@@ -46,7 +46,7 @@ it('tells the customer when a code will not apply', function () {
 			'code' => $code->code,
 		])
 		->assertStatus(422)
-		->assertJsonPath('errors.code.0', fn (string $m) => str_contains($m, 'not valid'));
+		->assertJsonPath('errors.code.0', fn (string $m) => str_contains($m, 'ist ungültig, abgelaufen oder bereits eingelöst'));
 });
 
 it('completes a checkout and returns the bookings it made', function () {

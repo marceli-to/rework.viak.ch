@@ -80,8 +80,12 @@ it('refuses a course code on a basket of licences only, and a software code on c
 	softwareCode();
 	$event = Event::factory()->for(Course::factory()->create(['fee' => '499.00']))->create(['max_participants' => 10]);
 
+	// In German, because the customer reads it (2026-12-14).
 	$this->postJson('/api/basket/price', ['licences' => [vray(1)], 'code' => 'VIAK-KURS-0001'])
-		->assertStatus(422)->assertJsonValidationErrors('code');
+		->assertStatus(422)->assertJsonValidationErrors(['code' => 'Der Gutschein-Code VIAK-KURS-0001 gilt für keinen Artikel im Warenkorb.']);
+
+	$this->postJson('/api/basket/price', ['licences' => [vray(1)], 'code' => 'VIAK-0000-0000'])
+		->assertStatus(422)->assertJsonValidationErrors(['code' => 'Der Gutschein-Code VIAK-0000-0000 ist ungültig, abgelaufen oder bereits eingelöst.']);
 
 	$this->postJson('/api/basket/price', ['items' => [['event' => $event->uuid, 'rental' => 0]], 'code' => 'VIAK-SOFT-0001'])
 		->assertStatus(422)->assertJsonValidationErrors('code');

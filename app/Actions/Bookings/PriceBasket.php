@@ -89,7 +89,7 @@ class PriceBasket
 		 * only, or a code limited to a product that is not in it.
 		 */
 		if (! $this->applies($discountCode, $basket, $licences)) {
-			throw new DiscountCodeNotRedeemable((string) $code);
+			throw DiscountCodeNotRedeemable::nothingCovered((string) $code);
 		}
 
 		return $priced;

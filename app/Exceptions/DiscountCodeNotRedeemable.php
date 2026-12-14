@@ -17,8 +17,16 @@ use RuntimeException;
 class DiscountCodeNotRedeemable extends RuntimeException
 {
 	// Not `$code`: Exception already has one, and it is an int.
-	public function __construct(public readonly string $discountCode)
+	// German, because the customer reads it: the basket and the payment step
+	// show it as it comes (it was English until 2026-12-14).
+	public function __construct(public readonly string $discountCode, ?string $message = null)
 	{
-		parent::__construct("The discount code {$discountCode} is not valid, has expired, or has already been used.");
+		parent::__construct($message ?? "Der Gutschein-Code {$discountCode} ist ungültig, abgelaufen oder bereits eingelöst.");
+	}
+
+	/** A valid code with nothing in the basket it is for ([[PriceBasket]]). */
+	public static function nothingCovered(string $discountCode): self
+	{
+		return new self($discountCode, "Der Gutschein-Code {$discountCode} gilt für keinen Artikel im Warenkorb.");
 	}
 }
