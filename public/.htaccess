@@ -14,6 +14,13 @@
 
     RewriteEngine On
 
+    # production.viak.ch was the app's own host before the switch (2026-12-14)
+    # and still points here: send it to the live domain, path kept, so the
+    # site is not indexed twice. The subdomain stays in Plesk (Deploy.md,
+    # Production): removing it could remove this folder.
+    RewriteCond %{HTTP_HOST} ^production\.viak\.ch$ [NC]
+    RewriteRule ^ https://visualisierungs-akademie.ch%{REQUEST_URI} [R=301,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

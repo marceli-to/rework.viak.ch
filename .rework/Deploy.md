@@ -325,12 +325,11 @@ app's own host before the switch.
   repointing both domains' document roots, the crontab line, `storage:link`
   (the symlink is absolute) and `optimize`.
 - **production.viak.ch redirects**, so the site is not indexed twice (robots
-  allow crawling in production). Its document root is a folder of its own,
-  `httpdocs/production.viak.ch-redirect/`, holding one `.htaccess`:
-  `RedirectMatch 301 ^/(.*)$ https://visualisierungs-akademie.ch/$1`.
-  Changing a document root leaves the old folder's files alone. Check:
-  `curl -sI https://production.viak.ch/de` answers 301 to
-  `https://visualisierungs-akademie.ch/de`.
+  allow crawling in production): a host rule at the top of `public/.htaccess`
+  sends every path to `https://visualisierungs-akademie.ch`, path and query
+  kept. Nothing to set in Plesk; the subdomain keeps the app's `public/` as
+  its document root. Check: `curl -sI https://production.viak.ch/de` answers
+  301 to `https://visualisierungs-akademie.ch/de`.
 - **The old app** stays in the visualisierungs-akademie.ch subscription as the
   rollback for a few weeks after the cutover. Then: a dump of its database and
   a zip of its storage kept, the folder and database removed, with the shop
