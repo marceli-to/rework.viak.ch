@@ -24,8 +24,12 @@ class StripeGateway implements PaymentGateway
 {
 	private readonly StripeClient $stripe;
 
-	public function __construct(string $secret, private readonly string $webhookSecret)
-	{
+	/** @param  array<int, string>  $methods */
+	public function __construct(
+		string $secret,
+		private readonly string $webhookSecret,
+		private readonly array $methods = ['card', 'twint'],
+	) {
 		$this->stripe = new StripeClient($secret);
 	}
 
@@ -38,8 +42,9 @@ class StripeGateway implements PaymentGateway
 			'submit_type' => 'pay',
 			// Card or TWINT, as the site offers them (Marcel, 2026-11-25). The
 			// API of 2026-09-30 (stripe-php 22) dropped `payment_method_types`.
-			// TWINT must also be switched on in the Stripe account.
-			'allowed_payment_method_types' => ['card', 'twint'],
+			// From STRIPE_PAYMENT_METHODS: a method not yet active in the
+			// account makes Stripe refuse the session outright.
+			'allowed_payment_method_types' => $this->methods,
 			'locale' => 'de',
 			'customer_email' => $invoice->user?->email,
 			'client_reference_id' => $invoice->uuid,

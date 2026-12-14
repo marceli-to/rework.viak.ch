@@ -73,6 +73,10 @@ return [
 	'stripe' => [
 		'secret' => env('STRIPE_SECRET', ''),
 		'webhook_secret' => env('STRIPE_WEBHOOK_SECRET', ''),
+		// What Stripe's page offers. Every one must be active in the account:
+		// Stripe refuses the whole session for one still pending, card
+		// included (TWINT awaited approval at the cutover, 2026-12-14).
+		'payment_methods' => array_values(array_filter(array_map('trim', explode(',', (string) env('STRIPE_PAYMENT_METHODS', 'card,twint'))))),
 	],
 
 	/*

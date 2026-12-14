@@ -127,7 +127,11 @@ class AppServiceProvider extends ServiceProvider
 				throw new RuntimeException('Only a Stripe test key (sk_test_…) may be used outside production.');
 			}
 
-			return new StripeGateway($secret, (string) config('services.stripe.webhook_secret'));
+			return new StripeGateway(
+				$secret,
+				(string) config('services.stripe.webhook_secret'),
+				(array) config('services.stripe.payment_methods') ?: ['card'],
+			);
 		});
 	}
 
