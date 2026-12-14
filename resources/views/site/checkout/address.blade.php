@@ -3,7 +3,7 @@
 	   invalid — otherwise the redirect lands on a closed dialog with the errors
 	   hidden behind it. Keyed on the form's own fields, so an `invoice_address`
 	   error from the step itself does not open it. */
-	$addressFields = ['first_name', 'last_name', 'company', 'street', 'street_no', 'zip', 'city', 'country_code'];
+	$addressFields = ['first_name', 'last_name', 'company', 'extra_line', 'street', 'street_no', 'zip', 'city', 'country_code', 'email'];
 	$formFailed = $errors->hasAny($addressFields);
 @endphp
 
@@ -258,8 +258,15 @@
 				{{-- Strasse/Nr. and PLZ/Ort are `span-6` with **no breakpoint**
 				     in legacy, so they sit side by side on a phone too — unlike
 				     Vorname/Nachname above, which are `sm:span-6`. --}}
+				{{-- Zusatz and E-Mail are for a RAV's address, which has a
+				     Postfach or Scancenter where a street would be, and whose
+				     e-mail is printed on the invoice (Oliver, 2026-12-08). Not in
+				     legacy; the street is optional since. --}}
+				<x-form.field name="extra_line" label="Zusatz" maxlength="70"
+					hint="Zum Beispiel Postfach oder Scancenter." />
+
 				<div class="grid grid-cols-12 gap-16 lg:gap-40">
-					<div class="col-span-6"><x-form.field name="street" label="Strasse" required /></div>
+					<div class="col-span-6"><x-form.field name="street" label="Strasse" /></div>
 					<div class="col-span-6"><x-form.field name="street_no" label="Nr." maxlength="5" /></div>
 				</div>
 
@@ -272,6 +279,9 @@
 					:value="old('country_code', 'ch')"
 					:options="$countries->mapWithKeys(fn ($country) => [$country->code => $country->name])->all()"
 				/>
+
+				<x-form.field name="email" type="email" label="E-Mail"
+					hint="Steht auf der Rechnung unter der Adresse." />
 
 				{{--
 					`form-group` with `flex direction-column items-center`.

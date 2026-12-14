@@ -126,6 +126,32 @@ it('leaves the debtor box empty for a legacy address it cannot split', function 
 	expect($invoice->billingLines())->toBe(['viscom, viscampus', 'Karin Buschor', 'Weihermattstrasse 94', '5000 Aarau']);
 });
 
+/**
+ * A RAV's address (Oliver, 2026-12-08): no street, a Postfach or Scancenter
+ * line, an e-mail printed under it. The line stands in for the street on the
+ * slip, as VIAK typed it into the street before there was a field for it.
+ */
+it('uses the Zusatz as the street on the slip when there is no street', function () {
+	$invoice = invoiceFor(invoiceCustomer(), [
+		'invoice_address' => [
+			'company' => 'Arbeitslosenkasse Kanton Zürich', 'extra_line' => 'Scancenter',
+			'zip' => '8401', 'city' => 'Winterthur', 'country_code' => 'ch', 'email' => 'alk@vd.zh.ch',
+		],
+	]);
+
+	expect(app(QrBill::class)->html($invoice))->toContain('Arbeitslosenkasse Kanton Zürich')->toContain('Scancenter')
+		->and($invoice->billingLines())->toBe(['Arbeitslosenkasse Kanton Zürich', 'Scancenter', '8401 Winterthur'])
+		->and($invoice->billingEmail())->toBe('alk@vd.zh.ch');
+});
+
+it('still names the debtor with neither a street nor a Zusatz', function () {
+	$invoice = invoiceFor(invoiceCustomer(), [
+		'invoice_address' => ['company' => 'Arbeitslosenkasse Kanton Zürich', 'zip' => '8401', 'city' => 'Winterthur', 'country_code' => 'ch'],
+	]);
+
+	expect(app(QrBill::class)->html($invoice))->toContain('Arbeitslosenkasse Kanton Zürich');
+});
+
 it('refuses to render a bill it knows a bank would reject', function () {
 	config()->set('documents.qr_iban', 'CH00 0000 0000 0000 0000 0');
 
@@ -230,6 +256,30 @@ it('prints one VAT row per rate, where legacy hardcoded the label', function () 
 	expect($html)->toContain('MWST (0%)')
 		->and($html)->toContain('MWST (8.1%)')
 		->and($html)->toContain('Laptopmiete');
+});
+
+/**
+ * Oliver, 2026-12-14: the participant stays on a RAV invoice, so the
+ * Arbeitslosenkasse sees whose course it pays; the e-mail is printed only.
+ */
+it('prints a RAV address with its e-mail under it and the participant beside it', function () {
+	$invoice = invoiceFor(invoiceCustomer(), [
+		'invoice_address' => [
+			'company' => 'Öffentliche Arbeitslosenkasse des Kantons Aargau', 'extra_line' => 'Postfach 2533',
+			'zip' => '5001', 'city' => 'Aarau 1', 'country_code' => 'ch', 'email' => 'alk19@ag.ch',
+		],
+	]);
+	InvoiceItem::factory()->create(['invoice_id' => $invoice->id]);
+
+	$html = view('documents.invoice', [
+		'invoice' => $invoice->fresh()->load('items.itemable', 'user'),
+		'qrBill' => '',
+	])->render();
+
+	expect($html)->toContain('Postfach 2533')
+		->toContain('<br><br>alk19@ag.ch')
+		->toContain('Kursteilnehmer:in')
+		->toContain('Antonia Haller');
 });
 
 it('names the booking the invoice covers', function () {

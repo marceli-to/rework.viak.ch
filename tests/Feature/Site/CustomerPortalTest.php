@@ -779,6 +779,42 @@ it('refuses neither, and says the rule rather than the branch that fired', funct
 		->assertSessionHasErrors(['company' => 'Bitte Vor- und Nachname oder eine Firma angeben.']);
 });
 
+/**
+ * Oliver, 2026-12-08: a RAV's address has a Postfach or Scancenter where a
+ * street would be, and an e-mail that is printed on the invoice.
+ */
+it('accepts a RAV address with a Zusatz, an e-mail and no street', function () {
+	$user = portalStudent();
+
+	$this->actingAs($user)
+		->post('/de/konto/adresse', [
+			'company' => 'Öffentliche Arbeitslosenkasse des Kantons Aargau',
+			'extra_line' => 'Postfach 2533',
+			'zip' => '5001',
+			'city' => 'Aarau 1',
+			'country_code' => 'ch',
+			'email' => 'alk19@ag.ch',
+		])
+		->assertSessionHasNoErrors();
+
+	$address = $user->addresses()->sole();
+
+	expect($address->lines())->toBe(['Öffentliche Arbeitslosenkasse des Kantons Aargau', 'Postfach 2533', '5001 Aarau 1'])
+		->and($address->toSnapshot()['email'])->toBe('alk19@ag.ch');
+});
+
+it('refuses an e-mail that is not one', function () {
+	$this->actingAs(portalStudent())
+		->post('/de/konto/adresse', [
+			'company' => 'Arbeitslosenkasse Kanton Zürich',
+			'zip' => '8401',
+			'city' => 'Winterthur',
+			'country_code' => 'ch',
+			'email' => 'alk at vd.zh.ch',
+		])
+		->assertSessionHasErrors('email');
+});
+
 /*
 |--------------------------------------------------------------------------
 | The two form details the screenshots caught

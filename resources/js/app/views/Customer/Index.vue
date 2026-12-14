@@ -5,6 +5,7 @@ import { fetchCustomers } from '@/api/customers';
 import Button from '@/components/ui/Button.vue';
 import Collapsible from '@/components/ui/Collapsible.vue';
 import EditableListItem from '@/components/list/EditableListItem.vue';
+import HeardFrom from '@/components/customer/HeardFrom.vue';
 import ListHeader from '@/components/list/ListHeader.vue';
 import Loading from '@/components/ui/Loading.vue';
 import SearchField from '@/components/list/SearchField.vue';
@@ -20,6 +21,9 @@ import NoResults from '@/components/ui/NoResults.vue';
  *
  * *Deaktivierte Kunden* below, closed unless a search finds someone in it
  * — the accounts that are switched off instead of deleted (#16).
+ *
+ * *Aufmerksam geworden durch* last, closed: the answers to the confirmation
+ * page's question, counted ([[HeardFrom]]).
  */
 const route = useRoute();
 const router = useRouter();
@@ -130,6 +134,8 @@ watch(search, load, { immediate: true });
 					<div class="col-span-12 pr-40 sm:col-span-4">{{ customer.phone }}</div>
 				</EditableListItem>
 			</Collapsible>
+
+			<HeardFrom />
 		</div>
 	</section>
 </template>

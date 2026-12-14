@@ -156,12 +156,26 @@ class Invoice extends Model
 		return array_values(array_filter([
 			$address['company'] ?? null,
 			$name,
+			$address['extra_line'] ?? null,
 			trim(($address['street'] ?? '').' '.($address['street_no'] ?? '')),
 			trim(($address['zip'] ?? '').' '.($address['city'] ?? '')),
 			// The country only where it is not Switzerland, as everywhere else
 			// on the site ([[UserAddress::lines]]).
 			($address['country_code'] ?? 'ch') === 'ch' ? null : strtoupper((string) $address['country_code']),
 		], 'filled'));
+	}
+
+	/**
+	 * The e-mail printed under the billing address, after a blank line: a
+	 * RAV's, so the Arbeitslosenkasse is reachable from the invoice VIAK's
+	 * customer hands in. **Printed only**: the invoice mail still goes to the
+	 * customer (Oliver, 2026-12-14).
+	 */
+	public function billingEmail(): ?string
+	{
+		$email = $this->invoice_address['email'] ?? null;
+
+		return filled($email) && ! isset($this->invoice_address['lines']) ? (string) $email : null;
 	}
 
 	public function isPaid(): bool

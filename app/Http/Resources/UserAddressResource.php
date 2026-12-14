@@ -19,11 +19,13 @@ class UserAddressResource extends JsonResource
 			'first_name' => $this->first_name,
 			'last_name' => $this->last_name,
 			'company' => $this->company,
+			'extra_line' => $this->extra_line,
 			'street' => $this->street,
 			'street_no' => $this->street_no,
 			'zip' => $this->zip,
 			'city' => $this->city,
 			'country_code' => $this->country_code,
+			'email' => $this->email,
 		];
 	}
 }

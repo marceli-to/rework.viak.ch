@@ -39,11 +39,13 @@ class SaveCustomerRequest extends SavePersonRequest
 			'first_name' => $optional($row, 'first_name'),
 			'last_name' => $optional($row, 'last_name'),
 			'company' => $optional($row, 'company'),
-			'street' => $row['street'],
+			'extra_line' => $optional($row, 'extra_line'),
+			'street' => $optional($row, 'street'),
 			'street_no' => $optional($row, 'street_no'),
 			'zip' => $row['zip'],
 			'city' => $row['city'],
 			'country_code' => $row['country'],
+			'email' => $optional($row, 'email'),
 		])->all();
 	}
 }

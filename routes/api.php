@@ -195,6 +195,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])
 		Route::patch('experts/{expert}/media/order', [Admin\MediaController::class, 'expertOrder']);
 
 		Route::get('customers', [Admin\CustomerController::class, 'index']);
+		Route::get('customers/heard-from', [Admin\HeardFromController::class, 'index']);
 		Route::post('customers', [Admin\CustomerController::class, 'store']);
 		Route::get('customers/{customer}', [Admin\CustomerController::class, 'show']);
 		Route::put('customers/{customer}', [Admin\CustomerController::class, 'update']);

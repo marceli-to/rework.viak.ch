@@ -16,7 +16,7 @@ of our own adds only the buyers GA4 never sees and the *aufmerksam* answers,
 which does not justify a screen at VIAK's size. Next in tracking: **step 2,
 then step 3** (cheap, and attribution not recorded from go-live is lost); in
 place of step 5 a small count of the *aufmerksam* answers in the dashboard
-(*Step 5*, below). **Scoped 2026-09-29** from the client's input (below) and a read of
+(*Step 5*, below), **built 2026-12-14** (Oliver asked for it). **Scoped 2026-09-29** from the client's input (below) and a read of
 what the live site sends today. Nothing in the rework tracks anything yet, and
 **that is a parity gap**, not a neutral starting point: the live site runs a
 Google Tag Manager container and a cookie banner, and the rework's layout
@@ -349,6 +349,14 @@ dashboard, since nothing else shows them. The full report below is built only
 if VIAK finds GA4 is not enough. Step 3 is built regardless: it is cheap, and
 attribution not recorded from go-live cannot be recovered.
 
+**The count as built (2026-12-14).** *Aufmerksam geworden durch*, a closed
+collapsible at the end of *Kunden* (`components/customer/HeardFrom.vue`,
+`GET /api/admin/customers/heard-from`, [[HeardFromController]]): every option
+of `config/tracking.php` in its order with the number of customers who picked
+it as a badge (zeros shown), the total on the title, and under *Andere* the
+typed texts, trimmed and case-folded into one row each, most frequent first.
+All time, no period: the question is asked once per customer.
+
 The original plan, kept for reference: a dashboard screen (Vue, [[07-dashboard]]) over a date range: checkouts and
 revenue grouped by self-reported source, and by `utm_source` / click-id
 network, side by side, with a CSV export. Without this the data exists and
@@ -375,7 +383,8 @@ step 3 records them.
    account, prepared unpublished.
 3. Step 4: built; the client's list in since 2026-11-30.
 4. ~~Step 5~~ dropped (2026-11-26): a count of the *aufmerksam* answers in
-   the dashboard instead; GA4 does the rest.
+   the dashboard instead; GA4 does the rest. **Built 2026-12-14**: see
+   *The count as built* under step 5.
 5. At cutover: publish the new container version together with the switch.
 
 ## Questions for the client

@@ -1,5 +1,7 @@
 @php
 	$billing = $invoice->billingLines();
+	// A RAV's e-mail, under its address after a blank line (Oliver, 2026-12-08).
+	$billingEmail = $invoice->billingEmail();
 	// A Firmenkurs's invoice has no participant, only the company it bills ([[16-firmenkurse]]).
 	$recipient = $invoice->user?->addressLines() ?? [];
 
@@ -54,6 +56,9 @@
 				@foreach ($billing as $line)
 					{{ $line }}@if (! $loop->last)<br>@endif
 				@endforeach
+				@if ($billingEmail)
+					<br><br>{{ $billingEmail }}
+				@endif
 			</div>
 
 			{{-- Only worth naming the participant when somebody else is paying. --}}
@@ -68,6 +73,9 @@
 				@foreach ($billing ?: $recipient as $line)
 					{{ $line }}@if (! $loop->last)<br>@endif
 				@endforeach
+				@if ($billing && $billingEmail)
+					<br><br>{{ $billingEmail }}
+				@endif
 			</div>
 		@endif
 

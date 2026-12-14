@@ -31,8 +31,9 @@ final class InvoiceSchema extends Schema
 			])->with(['columns' => 2]),
 			Field::text('company')->label('Firma')->rules(['required_without_all:first_name,last_name', 'max:255'])
 				->message('required_without_all', 'Bitte Vor- und Nachname oder eine Firma erfassen.'),
+			Field::text('extra_line')->label('Zusatz')->rules(['max:70']),
 			Field::row([
-				Field::text('street')->label('Strasse')->required()->rules(['max:255']),
+				Field::text('street')->label('Strasse')->rules(['max:255']),
 				Field::text('street_no')->label('Nr.')->rules(['max:15']),
 			])->with(['columns' => 2]),
 			Field::row([
@@ -40,6 +41,7 @@ final class InvoiceSchema extends Schema
 				Field::text('city')->label('Ort')->required()->rules(['max:255']),
 			])->with(['columns' => 2]),
 			Field::select('country', self::countries())->label('Land')->required(),
+			Field::text('email')->label('E-Mail')->rules(['email', 'max:255']),
 		];
 	}
 
@@ -47,8 +49,8 @@ final class InvoiceSchema extends Schema
 	public function defaults(): array
 	{
 		return [
-			'first_name' => '', 'last_name' => '', 'company' => '',
-			'street' => '', 'street_no' => '', 'zip' => '', 'city' => '', 'country' => 'ch',
+			'first_name' => '', 'last_name' => '', 'company' => '', 'extra_line' => '',
+			'street' => '', 'street_no' => '', 'zip' => '', 'city' => '', 'country' => 'ch', 'email' => '',
 		];
 	}
 }

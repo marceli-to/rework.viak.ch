@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Forms;
 
-
 /**
  * *Student hinzufügen* / *bearbeiten* — legacy's `views/student/Form.vue` and
  * its address sub-form ([[07-dashboard]], step 6).
@@ -65,8 +64,10 @@ final class CustomerSchema extends Schema
 					])->with(['columns' => 2]),
 					Field::text('company')->label('Firma')->rules(['required_without_all:addresses.*.first_name,addresses.*.last_name'])
 						->message('required_without_all', 'Bitte Vor- und Nachname oder eine Firma erfassen.'),
+					// A RAV's Postfach or Scancenter, often in place of a street (Oliver, 2026-12-08).
+					Field::text('extra_line')->label('Zusatz')->rules(['max:70']),
 					Field::row([
-						Field::text('street')->label('Strasse')->required(),
+						Field::text('street')->label('Strasse'),
 						Field::text('street_no')->label('Nr.')->rules(['max:15']),
 					])->with(['columns' => 2]),
 					Field::row([
@@ -74,9 +75,11 @@ final class CustomerSchema extends Schema
 						Field::text('city')->label('Ort')->required(),
 					])->with(['columns' => 2]),
 					Field::select('country', self::countries())->label('Land')->required(),
+					// Printed on the invoice under the address; nothing is sent to it.
+					Field::text('email')->label('E-Mail')->rules(['email', 'max:255']),
 				], [
-					'uuid' => null, 'first_name' => '', 'last_name' => '', 'company' => '',
-					'street' => '', 'street_no' => '', 'zip' => '', 'city' => '', 'country' => 'ch',
+					'uuid' => null, 'first_name' => '', 'last_name' => '', 'company' => '', 'extra_line' => '',
+					'street' => '', 'street_no' => '', 'zip' => '', 'city' => '', 'country' => 'ch', 'email' => '',
 				])->with(['add' => 'Adresse hinzufügen']),
 			]),
 		];

@@ -119,8 +119,8 @@ it('changes the address of an owed invoice, and makes its PDF again', function (
 	$invoice->refresh();
 	// `toEqual`: a JSON column hands the keys back in its own order.
 	expect($invoice->invoice_address)->toEqual([
-		'first_name' => null, 'last_name' => null, 'company' => 'Muster AG',
-		'street' => 'Bahnhofstrasse', 'street_no' => '1', 'zip' => '8001', 'city' => 'Zürich', 'country_code' => 'ch',
+		'first_name' => null, 'last_name' => null, 'company' => 'Muster AG', 'extra_line' => null,
+		'street' => 'Bahnhofstrasse', 'street_no' => '1', 'zip' => '8001', 'city' => 'Zürich', 'country_code' => 'ch', 'email' => null,
 	])
 		->and($invoice->billingLines())->toBe(['Muster AG', 'Bahnhofstrasse 1', '8001 Zürich'])
 		->and($invoice->document->is($before))->toBeTrue();

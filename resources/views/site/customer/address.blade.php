@@ -77,9 +77,14 @@
 			<x-form.field name="company" label="Firma" :value="$address?->company"
 				hint="Vor- und Nachname oder Firma angeben." autocomplete="organization" />
 
+			{{-- For a RAV's Postfach or Scancenter, often in place of a street
+			     (Oliver, 2026-12-08); the street is optional since. --}}
+			<x-form.field name="extra_line" label="Zusatz" :value="$address?->extra_line" maxlength="70"
+				hint="Zum Beispiel Postfach oder Scancenter." />
+
 			<div class="sm:grid sm:grid-cols-12 sm:gap-16 lg:gap-40">
 				<div class="sm:col-span-6">
-					<x-form.field name="street" label="Strasse" :value="$address?->street" required autocomplete="address-line1" />
+					<x-form.field name="street" label="Strasse" :value="$address?->street" autocomplete="address-line1" />
 				</div>
 				<div class="sm:col-span-6">
 					<x-form.field name="street_no" label="Nr." :value="$address?->street_no" maxlength="5" />
@@ -97,6 +102,10 @@
 
 			<x-form.select name="country_code" label="Land" :options="$countryOptions"
 				:value="$address?->country_code ?? 'ch'" required />
+
+			{{-- Printed on the invoice under the address; nothing is sent to it. --}}
+			<x-form.field name="email" type="email" label="E-Mail" :value="$address?->email"
+				hint="Steht auf der Rechnung unter der Adresse." />
 
 			{{-- `.form-group` like every field above it — 16px below, 32 from
 			     `lg`. No top margin: the `Land` select above already carries

@@ -50,11 +50,13 @@ class SaveInvoiceAddressRequest extends FormRequest
 			'first_name' => $optional('first_name'),
 			'last_name' => $optional('last_name'),
 			'company' => $optional('company'),
+			'extra_line' => $optional('extra_line'),
 			'street' => $optional('street'),
 			'street_no' => $optional('street_no'),
 			'zip' => $optional('zip'),
 			'city' => $optional('city'),
 			'country_code' => $data['country'],
+			'email' => $optional('email'),
 		];
 	}
 }

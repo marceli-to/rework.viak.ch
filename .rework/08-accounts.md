@@ -25,6 +25,19 @@ surface onto the rework and looking for what has nowhere to land.
 | **The expert portal** | Built 2026-09-22 — five screens at `/de/experte/profil`, see `09-public-site.md` |
 | **Admin user management** | **Not built** |
 
+**RAV invoice addresses (2026-12-14, Oliver's feedback of 8 Dec, answered
+14 Dec).** `user_addresses` has `extra_line` (*Zusatz*: Postfach, Scancenter;
+70 chars, the QR limit) and `email`; the street is optional in every address
+form (checkout dialog, portal, dashboard customer form, *Rechnung bearbeiten*).
+The snapshot carries both. On the invoice the Zusatz is the line above the
+street and the e-mail sits under the address after a blank line
+(`Invoice::billingEmail()`); **the *Kursteilnehmer:in* block stays** so the
+Arbeitslosenkasse sees whose course it pays, and **the e-mail is printed only**:
+the invoice mail still goes to the customer, who hands the invoice in with
+their other papers. On the QR slip the Zusatz stands in for a missing street
+(as 000504 had it typed into the street); with neither, `createWithoutStreet`.
+Run My Accounts gets only a customer number, so no mapping changed.
+
 **Building the student portal turned up six defects**, four of them in code that
 was already built and green, and they are listed in `09-public-site.md` under
 *The student portal*. Two belong here rather than there:

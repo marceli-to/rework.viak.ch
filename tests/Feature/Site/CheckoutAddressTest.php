@@ -180,7 +180,7 @@ it('sends the dialog’s errors back so it can reopen itself', function () {
 
 	$this->actingAs($user)
 		->post('/de/checkout/address/new', ['first_name' => 'Jean'])
-		->assertSessionHasErrors(['street', 'zip', 'city', 'country_code']);
+		->assertSessionHasErrors(['zip', 'city', 'country_code']);
 
 	expect($user->addresses()->count())->toBe(0);
 

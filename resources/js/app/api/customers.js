@@ -14,3 +14,6 @@ export const fetchCustomerPage = (uuid) => client.get(`/admin/customers/${uuid}/
 /** *Annullieren*, with the admin's answer to whether the cost is charged (#14). */
 export const cancelBooking = (booking, chargePenalty) =>
 	client.patch(`/admin/bookings/${booking}/cancel`, { charge_penalty: chargePenalty }).then((r) => r.data.data);
+
+/** *Wie bist du auf uns aufmerksam geworden?*, counted ([[HeardFromController]]). */
+export const fetchHeardFrom = () => client.get('/admin/customers/heard-from').then((r) => r.data.data);

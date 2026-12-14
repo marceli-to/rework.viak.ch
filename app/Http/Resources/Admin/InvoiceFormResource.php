@@ -47,11 +47,13 @@ class InvoiceFormResource extends JsonResource
 			'first_name' => $from['first_name'] ?? '',
 			'last_name' => $from['last_name'] ?? '',
 			'company' => $from['company'] ?? '',
+			'extra_line' => $from['extra_line'] ?? '',
 			'street' => $from['street'] ?? '',
 			'street_no' => $from['street_no'] ?? '',
 			'zip' => $from['zip'] ?? '',
 			'city' => $from['city'] ?? '',
 			'country' => $from['country_code'] ?? 'ch',
+			'email' => $from['email'] ?? '',
 
 			// Read, never sent ([[useResourceForm]]).
 			'number' => $this->number,

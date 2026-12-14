@@ -29,11 +29,13 @@ class CustomerFormResource extends JsonResource
 				'first_name' => $address->first_name ?? '',
 				'last_name' => $address->last_name ?? '',
 				'company' => $address->company ?? '',
+				'extra_line' => $address->extra_line ?? '',
 				'street' => $address->street ?? '',
 				'street_no' => $address->street_no ?? '',
 				'zip' => $address->zip ?? '',
 				'city' => $address->city ?? '',
 				'country' => $address->country_code ?? '',
+				'email' => $address->email ?? '',
 			])->all(),
 
 			// Read, never sent ([[useResourceForm]]).

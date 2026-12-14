@@ -53,11 +53,16 @@ class StoreAddressRequest extends FormRequest
 			'first_name' => ['required_without:company', 'nullable', 'string', 'max:255'],
 			'last_name' => ['required_without:company', 'nullable', 'string', 'max:255'],
 			'company' => ['required_without_all:first_name,last_name', 'nullable', 'string', 'max:255'],
-			'street' => ['required', 'string', 'max:255'],
+			// A RAV's address may have a Postfach or Scancenter line and no
+			// street (Oliver, 2026-12-08), so the street is optional.
+			'extra_line' => ['nullable', 'string', 'max:70'],
+			'street' => ['nullable', 'string', 'max:255'],
 			'street_no' => ['nullable', 'string', 'max:20'],
 			'zip' => ['required', 'string', 'max:20'],
 			'city' => ['required', 'string', 'max:255'],
 			'country_code' => ['required', 'string', 'size:2', 'exists:countries,code'],
+			// Printed on the invoice under the address; nothing is sent to it.
+			'email' => ['nullable', 'email', 'max:255'],
 		];
 	}
 

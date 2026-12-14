@@ -179,13 +179,31 @@ final class QrBill
 			return null;
 		}
 
+		/*
+		 * A RAV address often has no street, only *Postfach 2533* or
+		 * *Scancenter*: that line stands in for it, as VIAK typed it into the
+		 * street before there was a field for it (invoice 000504). Neither
+		 * is still a valid debtor, name and town.
+		 */
+		$street = filled($address['street'] ?? null) ? (string) $address['street'] : (string) ($address['extra_line'] ?? '');
+		$country = strtoupper((string) ($address['country_code'] ?? 'CH'));
+
+		if (blank($street)) {
+			return StructuredAddress::createWithoutStreet(
+				$this->clamp($name),
+				(string) $address['zip'],
+				$this->clamp((string) $address['city'], 35),
+				$country,
+			);
+		}
+
 		return StructuredAddress::createWithStreet(
 			$this->clamp($name),
-			$this->clamp((string) ($address['street'] ?? ''), 70),
-			blank($address['street_no'] ?? null) ? null : (string) $address['street_no'],
+			$this->clamp($street, 70),
+			filled($address['street'] ?? null) && filled($address['street_no'] ?? null) ? (string) $address['street_no'] : null,
 			(string) $address['zip'],
 			$this->clamp((string) $address['city'], 35),
-			strtoupper((string) ($address['country_code'] ?? 'CH')),
+			$country,
 		);
 	}
 

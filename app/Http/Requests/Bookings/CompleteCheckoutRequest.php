@@ -48,11 +48,13 @@ class CompleteCheckoutRequest extends PriceBasketRequest
 			'invoice_address.first_name' => ['nullable', 'string', 'max:255'],
 			'invoice_address.last_name' => ['nullable', 'string', 'max:255'],
 			'invoice_address.company' => ['nullable', 'string', 'max:255'],
-			'invoice_address.street' => ['required_with:invoice_address', 'string', 'max:255'],
+			'invoice_address.extra_line' => ['nullable', 'string', 'max:70'],
+			'invoice_address.street' => ['nullable', 'string', 'max:255'],
 			'invoice_address.street_no' => ['nullable', 'string', 'max:20'],
 			'invoice_address.zip' => ['required_with:invoice_address', 'string', 'max:20'],
 			'invoice_address.city' => ['required_with:invoice_address', 'string', 'max:255'],
 			'invoice_address.country_code' => ['required_with:invoice_address', 'string', 'size:2'],
+			'invoice_address.email' => ['nullable', 'email', 'max:255'],
 		];
 	}
 

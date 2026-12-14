@@ -9,21 +9,13 @@
 	in the sitemap, `noindex`. Remove it before the launch.
 --}}
 @php
-	// Empty: VIAK approved everything on 2026-12-09. The section hides while
-	// there is nothing in it.
-	$review = [];
+	// The section hides while there is nothing in it.
+	$review = [
+		['Rechnungsadresse für das RAV', '/de/konto', 'Unter «Rechnungsadressen» (und in der Kasse unter «Adresse erfassen») ist die Strasse jetzt optional, neu sind «Zusatz» (Postfach, Scancenter) und «E-Mail». Auf der Rechnung steht die E-Mail mit einer Leerzeile unter der Adresse, der Block «Kursteilnehmer:in» bleibt. Im Einzahlungsschein steht das RAV als «Zahlbar durch», ohne Strasse mit der Zusatzzeile an ihrer Stelle. Die Rechnung geht weiterhin nur an die Kund:in'],
+		['Kunden: Aufmerksam geworden durch', '/dashboard/kunden', 'Neu unter den Kundenlisten: wie viele Kund:innen welche Antwort auf «Wie bist Du auf uns aufmerksam geworden?» gewählt haben, unter «Andere» die eingetippten Texte'],
+	];
 
 	$questions = [
-		[
-			'title' => 'RAV-Rechnung: Kursteilnehmer:in',
-			'text' => 'In deinen zwei Beispielrechnungen fehlt der Block «Kursteilnehmer:in». Mit ihm sieht die Kasse, wessen Kurs sie bezahlt.',
-			'decides' => 'Ob der Block auf RAV-Rechnungen bleibt.',
-		],
-		[
-			'title' => 'RAV-Rechnung: E-Mail',
-			'text' => 'Das neue Adressfeld E-Mail steht auf der Rechnung unter der Adresse.',
-			'decides' => 'Ob die Rechnung zusätzlich an diese E-Mail geht.',
-		],
 		[
 			'title' => 'KI-Zugang zu den Daten',
 			'text' => 'Die Website hat einen Zugang für KI-Assistenten (MCP-Server), heute nur lesend: Kurstermine, Buchungen, offene Rechnungen, offene Lizenzbestellungen. Die Anmeldung für Claude ist gebaut: Christoph kann den Zugang in Claude für die ganze Firma hinzufügen und auf Staging schon ausprobieren. Jede Person meldet sich dann einmal mit ihrem eigenen VIAK-Konto an, Claude arbeitet in ihrem Namen, und jeder Aufruf wird protokolliert. Zugang haben, wie vorgeschlagen, nur Admins. Was soll der Zugang können? Welche Fragen soll er beantworten, und darf er auch etwas ändern (z.B. eine Lizenz als versendet markieren, eine Buchung erfassen)? Am einfachsten eine Liste mit Beispielen aus dem Alltag im Büro. Die Antwort folgt von Günes.',
@@ -38,9 +30,8 @@
 	];
 
 	$unbuilt = [
-		['Formular für RAV-Adressen', 'Strasse optional, eine Zusatzzeile (Postfach, Scancenter) und eine E-Mail, auf der Rechnung und im Einzahlungsschein wie in deinen Beispielen. Wartet auf die zwei RAV-Fragen oben.', 'Offen', false],
 		['Tracking: Buchungen als Conversion', 'Damit Google Ads nur echte Käufe mit ihrem Betrag zählt statt jedes Formular pauschal mit CHF 100, meldet die Bestätigungsseite den Kauf an den Tag Manager. Kommt nach dem Go-live.', 'Zurückgestellt', false],
-		['Tracking: Herkunft der Kund:innen', 'Für VIAK gibt es hier nichts zu tun. Wir halten bei jeder Buchung fest, über welchen Werbelink sie kam, damit Google Analytics zeigt, welche Werbung zu Käufen führt. Dazu im Dashboard eine Übersicht der Antworten auf «Wie bist Du auf uns aufmerksam geworden?».', 'Offen', false],
+		['Tracking: Herkunft der Kund:innen', 'Für VIAK gibt es hier nichts zu tun. Wir halten bei jeder Buchung fest, über welchen Werbelink sie kam, damit Google Analytics zeigt, welche Werbung zu Käufen führt.', 'Offen', false],
 		['Gutscheincodes für Software', 'Je Code wählt VIAK, ob er für Kurse, für Software oder für beides gilt. Neu (VIAK, 3. Dezember): ein Code kann auf bestimmte Produkte oder auf die Produkte eines Herstellers beschränkt werden. Der Rabatt wird vom Preis exkl. MWST abgezogen und steht auf der Rechnung, die Kreditkarte wird um denselben Betrag weniger belastet. Ein Code zählt pro Bestellung einmal. Die bestehenden Codes gelten weiter nur für Kurse.', 'Offen', false],
 	];
 
@@ -61,7 +52,7 @@
 	<x-layout.article>
 		<x-slot:aside>
 			<h1 class="hidden font-bold text-teal sm:block">Projektstand</h1>
-			<div class="mt-8 text-gray-600">Stand 9. Dezember 2026</div>
+			<div class="mt-8 text-gray-600">Stand 14. Dezember 2026</div>
 		</x-slot:aside>
 
 		<p>Die neue Website ist fast fertig. Hier steht, was noch offen ist: was wir anschauen möchten, auf welche Antworten wir warten, was noch nicht gebaut ist und was vor dem Go-live zu tun bleibt.</p>
