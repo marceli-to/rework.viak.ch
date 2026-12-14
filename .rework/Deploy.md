@@ -87,6 +87,13 @@ production domain to 8.3 in Plesk, and its crontab to
 `/opt/plesk/php/8.3/bin/php`. 8.5 later, once the host has it installed
 (`00-foundation.md`).
 
+**Database host `127.0.0.1`, not `localhost`** (production setup,
+2026-12-14): from the jailed shell `localhost` makes PHP look for MySQL's
+socket, which the jail cannot see (`SQLSTATE[HY000] [2002] No such file or
+directory`). The same for `LEGACY_DB_HOST` and `SHOP_DB_HOST`. Put passwords
+in single quotes: in `.env` a `#` starts a comment and a `$` is expanded,
+which shows as `[1045] Access denied`.
+
 ## Staging (since 2026-10-30)
 
 `https://staging.viak.ch`, on the Plesk host that serves `3d-software.ch`:
