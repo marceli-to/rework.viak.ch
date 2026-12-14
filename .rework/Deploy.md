@@ -390,6 +390,49 @@ locally: export on staging (phpMyAdmin is fine), copy `storage/app/public`
    vhost's folder, with a document root of its own. Check after:
    `curl -sI https://www.3d-software.ch/public/Bongo-2/RHN-1121` must answer
    301 to `https://visualisierungs-akademie.ch/de/angebote/software/bongo-2`.
+   **The product domains, right after that switch** (2026-12-14, the
+   client's SEO check of 3d-software.ch's redirects). Each has a folder of
+   its own in the same vhost, `httpdocs/<domain>/`, whose `.htaccess` holds
+   `Redirect 301 / https://3d-software.ch/public/Shop/Produkte/…/`: after
+   the switch that is two hops (domain, 3d-software.ch, the new page), and
+   `Redirect` appends the path (`3dsoftware.ch` and `sketch-up.ch` even
+   build `https://3d-software.chpublic/…`). Replace the one line in each with
+   a `RedirectMatch`, which sends every path to one page and appends
+   nothing. **Not before the switch**: the targets only exist on the new
+   site. **Keep these folders** when `httpdocs` is tidied: they are the
+   domains' document roots.
+
+   | Folder in `httpdocs/` | `.htaccess` |
+   |---|---|
+   | `3dsoftware.ch` | `RedirectMatch 301 ^ https://visualisierungs-akademie.ch/de/angebote/software` |
+   | `v-ray.ch` | `RedirectMatch 301 ^ https://visualisierungs-akademie.ch/de/angebote/v-ray` |
+   | `rhino-3d.ch` | `RedirectMatch 301 ^ https://visualisierungs-akademie.ch/de/angebote/rhinoceros` |
+   | `cinema-4d.ch` | `RedirectMatch 301 ^ https://visualisierungs-akademie.ch/de/angebote/cinema-4d` |
+   | `zbrush.ch` | `RedirectMatch 301 ^ https://visualisierungs-akademie.ch/de/angebote/zbrush` |
+   | `z-brush.ch` | `RedirectMatch 301 ^ https://visualisierungs-akademie.ch/de/angebote/zbrush` |
+   | `formz.ch` | `RedirectMatch 301 ^ https://visualisierungs-akademie.ch/de/angebote/formz` |
+   | `sketch-up.ch` | `RedirectMatch 301 ^ https://visualisierungs-akademie.ch/de/angebote/sketchup-pro` |
+   | `maxwell-render.ch` | `RedirectMatch 301 ^ https://visualisierungs-akademie.ch/de/angebote/software` |
+
+   The folder names follow `v-ray.ch`'s; a domain's document root in Plesk
+   (Hosting-Einstellungen) says where its file is. sketch-up.ch went to the
+   shop's start page; it now gets SketchUp's Angebot. Maxwell has no page,
+   so its domain gets the software list.
+   **Left out: `vray.ch` and `hdrlightstudio.ch`**, whose DNS is at Hoststar
+   (no access, Marcel). Their A records point at this host and they forward
+   to 3d-software.ch the same way, so they keep working with two hops. If
+   their folders turn up in this Plesk, the same line applies
+   (`…/de/angebote/v-ray`, `…/de/angebote/hdr-light-studio`); DNS need not
+   change. Not on the list at all: `keyshot.ch` and `form-z.ch`, which are
+   not registered (whois, 2026-12-14).
+   Check after, each must answer one 301 to visualisierungs-akademie.ch:
+
+   ```sh
+   for d in 3dsoftware.ch v-ray.ch rhino-3d.ch cinema-4d.ch zbrush.ch z-brush.ch formz.ch sketch-up.ch maxwell-render.ch; do
+     echo "$d: $(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://www.$d/irgendwas)"
+   done
+   ```
+
    **When visualisierungs-akademie.ch moves to cyon** (planned, no date):
    either 3d-software.ch's DNS goes with it and the domain becomes an alias
    there (nothing else changes), or it stays on Metanet and its document
