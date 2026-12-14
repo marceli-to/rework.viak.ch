@@ -376,7 +376,7 @@ locally: export on staging (phpMyAdmin is fine), copy `storage/app/public`
    there (the courses live under `/de/angebote` since 2026-10-29) ([[CheckLegacyUrls]], `Todo.md`, *The
    redirect map*). Under Herd, `/robots.txt` and `/favicon.ico` fail falsely.
    **And `php artisan port:check-shop-urls --base=https://<the new server>`**
-   (2026-11-12): the old shop's 202 paths (`database/data/shop-redirects.json`,
+   (2026-11-12): the old shop's 203 paths (`database/data/shop-redirects.json`,
    from the client's page tree), each resolved and its target asked for. It
    fails when a target is not a page; it lists the paths whose product is
    missing and that land on their Angebot instead ([[CheckShopUrls]]).
@@ -436,7 +436,7 @@ locally: export on staging (phpMyAdmin is fine), copy `storage/app/public`
    **When visualisierungs-akademie.ch moves to cyon** (planned, no date):
    either 3d-software.ch's DNS goes with it and the domain becomes an alias
    there (nothing else changes), or it stays on Metanet and its document
-   root gets an `.htaccess` with the map's 202 rules written out, each a 301
+   root gets an `.htaccess` with the map's 203 rules written out, each a 301
    to the new host. That file is frozen at writing: a product added later
    only catches its old URL once the file is written again. Not built; a
    command that writes it from `ShopRedirects` is a small job.
