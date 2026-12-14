@@ -151,7 +151,7 @@ async function close() {
 					<h2 class="mb-8 font-bold sm:mb-16">Veranstaltung abgeschlossen</h2>
 					<p class="mb-12 lg:mb-16">Diese Veranstaltung wurde am {{ meta.closed_at }} abgeschlossen. Falls das ein Versehen war, lässt sich der Abschluss rückgängig machen. Bereits versandte Teilnahmebestätigungen bleiben gültig.</p>
 					<div class="mt-12 sm:mt-24">
-						<Button variant="gray-outline" class="w-full" :disabled="busy" @click="reopen(meta, patchMeta)">Abschluss rückgängig machen</Button>
+						<Button variant="danger" class="w-full" :disabled="busy" @click="reopen(meta, patchMeta)">Abschluss rückgängig machen</Button>
 					</div>
 				</template>
 				<template v-else>

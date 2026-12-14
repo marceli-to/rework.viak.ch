@@ -1,1 +1,0 @@
-import{E as e,F as t,L as n,T as r,Y as i}from"./app-BndTCR2j.js";var a={key:0},o={__name:`Loading`,setup(o){let s=i(!1),c=setTimeout(()=>s.value=!0,200);return t(()=>clearTimeout(c)),(t,i)=>s.value?(n(),e(`p`,a,`Wird geladen …`)):r(``,!0)}};export{o as t};
