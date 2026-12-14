@@ -378,7 +378,13 @@ locally: export on staging (phpMyAdmin is fine), copy `storage/app/public`
    before the switch. **There is no DNS change** (Marcel, 2026-12-14): the
    domain stays on the Metanet host, and going live is pointing
    visualisierungs-akademie.ch's document root at the production app's
-   `public/` in Plesk, as for 3d-software.ch below. Every URL legacy answers, followed on the rework. It fails
+   `public/` in Plesk, as for 3d-software.ch below. **Plesk's PHP settings
+   belong to the domain, not the folder**: in the same go set
+   visualisierungs-akademie.ch to PHP 8.3, `upload_max_filesize` 32M and
+   `post_max_size` 330M, as on the new app's own host, and its crontab line
+   in, the old app's out (before the switch the new scheduler would double
+   reminders and call Run My Accounts at 01:00). A rollback sets the PHP
+   version back with the document root. Every URL legacy answers, followed on the rework. It fails
    when one does not land on a page, or needs more than one redirect to get
    there (the courses live under `/de/angebote` since 2026-10-29) ([[CheckLegacyUrls]], `Todo.md`, *The
    redirect map*). Under Herd, `/robots.txt` and `/favicon.ico` fail falsely.
