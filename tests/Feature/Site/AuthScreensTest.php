@@ -9,6 +9,7 @@ use App\Models\Country;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Laravel\Fortify\Features;
 
 /**
@@ -256,4 +257,33 @@ it('tells a deactivated address to get in touch instead of registering it again'
 
 	expect(User::where('email', 'ada@example.test')->count())->toBe(1);
 	$this->assertGuest();
+});
+
+/**
+ * Submitting the reset form was a 500 until go-live night (2026-12-14): the
+ * link and the form worked, but no `ResetsUserPasswords` was bound.
+ */
+it('sets a new password from the reset link', function () {
+	$user = User::factory()->create(['email' => 'kundin@example.test', 'password' => Hash::make('the-old-password')]);
+	$token = Password::broker()->createToken($user);
+
+	$this->post('/password/reset', [
+		'token' => $token,
+		'email' => 'kundin@example.test',
+		'password' => 'the-new-password',
+		'password_confirmation' => 'the-new-password',
+	])->assertRedirect()->assertSessionHasNoErrors();
+
+	expect(Hash::check('the-new-password', $user->fresh()->password))->toBeTrue();
+});
+
+it('refuses two different new passwords in German', function () {
+	$user = User::factory()->create(['email' => 'kundin@example.test']);
+
+	$this->post('/password/reset', [
+		'token' => Password::broker()->createToken($user),
+		'email' => 'kundin@example.test',
+		'password' => 'the-new-password',
+		'password_confirmation' => 'another-password',
+	])->assertSessionHasErrors(['password' => 'Die beiden Passwörter stimmen nicht überein.']);
 });

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Actions\Accounts\RegisterUser;
+use App\Actions\Accounts\ResetUserPassword;
 use App\Http\Middleware\SignOutDeactivated;
 use App\Http\Responses\LoginResponse;
 use App\Http\Responses\RegisterResponse;
@@ -43,6 +44,7 @@ class FortifyServiceProvider extends ServiceProvider
 		Fortify::registerView(fn () => view('site.auth.register'));
 
 		Fortify::createUsersUsing(RegisterUser::class);
+		Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
 		/*
 		 * Fortify's own check, plus one: **a deactivated account does not sign
