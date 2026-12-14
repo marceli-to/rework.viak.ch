@@ -16,6 +16,13 @@ return Application::configure(basePath: dirname(__DIR__))
 		api: __DIR__.'/../routes/api.php',
 		commands: __DIR__.'/../routes/console.php',
 		health: '/up',
+		// Local-only screens (the go-live checklist): the file is gitignored,
+		// so no server has it, and it is not loaded outside `local` anyway.
+		then: function (): void {
+			if (app()->environment('local') && is_file($local = base_path('routes/local.php'))) {
+				Illuminate\Support\Facades\Route::middleware('web')->group($local);
+			}
+		},
 	)
 	->withMiddleware(function (Middleware $middleware): void {
 		/*

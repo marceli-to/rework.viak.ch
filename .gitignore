@@ -32,3 +32,7 @@ Thumbs.db
 storage/app/glide-cache
 INSTALL.txt
 /.rework/import-staging
+
+# The go-live checklist: local only, never deployed (Marcel, 2026-12-14)
+/routes/local.php
+/resources/views/local/
