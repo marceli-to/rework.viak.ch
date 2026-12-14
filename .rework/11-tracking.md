@@ -385,7 +385,10 @@ step 3 records them.
 4. ~~Step 5~~ dropped (2026-11-26): a count of the *aufmerksam* answers in
    the dashboard instead; GA4 does the rest. **Built 2026-12-14**: see
    *The count as built* under step 5.
-5. At cutover: publish the new container version together with the switch.
+5. ~~At cutover: publish the new container version together with the switch.~~
+   Nothing to publish at the cutover (2026-12-14): no version was prepared,
+   since the `purchase` event is not built; the new site loads the same
+   container, so VIAK's published tags run on as before.
 
 ## Questions for the client
 
