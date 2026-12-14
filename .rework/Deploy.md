@@ -96,7 +96,13 @@ which shows as `[1045] Access denied`. **Paths are the jail's**:
 `LEGACY_STORAGE_PATH=/httpdocs/viak-legacy-storage-<date>`, not
 `/home/httpd/vhosts/3d-software.ch/httpdocs/…`, which does not exist inside the
 jail (the ports then stop with *No legacy storage snapshot*). `pwd` in the
-folder gives the right one.
+folder gives the right one. **Imagick cannot read JPEG in the jail**
+(`NoDecodeDelegateForThisImageFormat 'JPEG'`, cutover 2026-12-14): the
+extension loads but ImageMagick's delegates are outside the jail, so
+[[NormalizeImage]] fails quietly from artisan and `port:media` reports 0
+rescaled. Those images stay at source size with their crop in source pixels,
+which is consistent; `/img/…` (Glide, the web PHP) resizes and orients them
+on the way out. Image work from SSH does not happen on this host.
 
 ## Staging (since 2026-10-30)
 
