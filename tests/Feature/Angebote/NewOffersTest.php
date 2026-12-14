@@ -9,7 +9,8 @@ use App\Models\Software;
 /**
  * `catalogue:offers` ([[ImportNewOffers]], [[14-angebote]] *The answers of
  * 2026-11-12*): the client's unfinished Angebote and courses, unpublished,
- * from `database/data/offers.json`, and DaVinci's course off the site.
+ * from `database/data/offers.json`. DaVinci's course is left as the live
+ * site has it (2026-12-14).
  */
 beforeEach(function () {
 	foreach (['SketchUp Pro', 'Enscape', 'Veras', 'Adobe Photoshop'] as $title) {
@@ -30,7 +31,7 @@ it('adds the new Angebote and courses unpublished, with the docs\' texts and no 
 
 	$d5 = Course::where('title->de', 'SketchUp & D5 Render')->first();
 
-	expect(Course::where('publish', false)->count())->toBe(6) // the five and DaVinci
+	expect(Course::where('publish', false)->count())->toBe(5) // the five; DaVinci stays published
 		->and($d5->subtitle)->toBe('Vom 3D-Modell zum Hingucker')
 		->and($d5->fee)->toBe('0.00')
 		->and($d5->facts)->toHaveCount(4)
@@ -38,7 +39,7 @@ it('adds the new Angebote and courses unpublished, with the docs\' texts and no 
 		->and($d5->software->pluck('title')->sort()->values()->all())->toBe(['D5 Render', 'SketchUp Pro'])
 		->and($d5->categories->pluck('title')->sort()->values()->all())->toBe(['AI & Neue Workflows', 'Architektur & Interior Design'])
 		->and($d5->getTranslation('information_booking', 'de'))->toContain('<a href="/de/kontakt">Melde dich gerne bei uns.</a>')
-		->and($this->davinci->fresh()->publish)->toBeFalse();
+		->and($this->davinci->fresh()->publish)->toBeTrue();
 });
 
 it('leaves what exists alone on a rerun, and writes nothing on a dry run', function () {

@@ -31,14 +31,16 @@ use Illuminate\Support\Facades\DB;
  *   of the programs under `replaces` (Photoshop, which Oliver hides: its
  *   Angebot then has nothing published and leaves the site); its other
  *   programs stay (KI-Video's course under After Effects and Premiere).
- * - `unpublish`: courses taken off the site. *DaVinci Resolve
- *   Einführungskurs* is the only one: without it DaVinci has nothing to
- *   show and its Angebot leaves the site with it ([[Software::scopeOnSite]]).
+ * - `unpublish`: courses taken off the site against the live data. **Empty
+ *   since 2026-12-14**: it held *DaVinci Resolve Einführungskurs*, but
+ *   nothing on record shows VIAK asked for it, so the course comes across
+ *   as the live site has it and VIAK switches it off in the dashboard if it
+ *   wants (Marcel, after the cutover rehearsal).
  *
  * **Rerunnable**: a software or course that exists by its German title is
  * left alone. The unpublishing is applied on every run, so run this at the
- * cutover (after the ports, which bring the DaVinci course back as legacy
- * has it, and the courses' programs as legacy tags them) and not again once VIAK has decided otherwise.
+ * cutover (after the ports, which bring the courses' programs as legacy
+ * tags them) and not again once VIAK has decided otherwise.
  */
 class ImportNewOffers extends Command
 {
@@ -82,7 +84,7 @@ class ImportNewOffers extends Command
 			$rows[] = ['Thema', $topic['title'], $this->topic($topic)];
 		}
 
-		foreach ($file['unpublish'] as $title) {
+		foreach ($file['unpublish'] ?? [] as $title) {
 			$changed = Course::query()->where('title->de', $title)->where('publish', true)->update(['publish' => false]);
 			$rows[] = ['Kurs', $title, $changed ? 'unpublished' : 'not published already'];
 		}

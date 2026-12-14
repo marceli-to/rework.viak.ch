@@ -190,8 +190,8 @@ update line indexes the new licences.
 **Then, once:** `php artisan catalogue:offers`, `php artisan
 catalogue:categories`, `php artisan catalogue:texts` (each `--dry-run`
 first). The first adds ComfyUI, D5 Render and Figma Weave and five courses,
-all unpublished, and takes the DaVinci course (and with it the DaVinci
-Angebot) off the site; the second gives the three Angebote their
+all unpublished (until 2026-12-14 it also took the DaVinci course off the
+site; it no longer does); the second gives the three Angebote their
 categories; the third their texts and Photoshop's. Photoshop's categories
 changed in `categories.json` too, but only `--sync` applies that to a
 database that has some, and it overwrites VIAK's choices: skip unless
@@ -262,7 +262,7 @@ again after the licence-page fields (every Angebot's `licences_lead` and
 `licences_quote` empty). Run once, in this order, each `--dry-run` first:
 
 ```
-php artisan catalogue:offers        # 3 Angebote, 5 courses unpublished, 3 topics, DaVinci course off
+php artisan catalogue:offers        # 3 Angebote, 5 courses unpublished, 3 topics
 php artisan catalogue:categories    # the 6 new Angebote; 6 software, nothing else
 php artisan catalogue:texts         # empty fields only: Oliver's edits stay
 php artisan catalogue:logos         # the 3 new Angebote
@@ -322,8 +322,8 @@ locally: export on staging (phpMyAdmin is fine), copy `storage/app/public`
    for a fresh setup without staging.
    **The `catalogue:*` steps, only without a staging export:** `php artisan catalogue:offers` (`--dry-run` first, 2026-11-12):
    the Angebote and courses the client is still working on, unpublished
-   (`database/data/offers.json`), and *DaVinci Resolve Einführungskurs*
-   unpublished, which the port brings back as legacy has it. Before
+   (`database/data/offers.json`). *DaVinci Resolve Einführungskurs* stays
+   as the live site has it (2026-12-14). Before
    `catalogue:categories`, which gives the new Angebote their categories.
    **Then `php artisan catalogue:categories`** (`--dry-run` first):
    `port:courses` brings legacy's three categories back, and this puts the

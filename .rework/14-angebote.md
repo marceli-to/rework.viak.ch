@@ -687,7 +687,7 @@ and the questions they leave (#75–79), are in `Open-Questions.md`.
    new *SketchUp + D5 Render* and *Enscape & Veras mit Archicad* courses are
    created unpublished; *Visualisieren mit SketchUp* and *Enscape für
    Archicad* stay online until they replace them (#76). *DaVinci Resolve
-   Einführungskurs* is unpublished, which takes the DaVinci Angebot off the
+   Einführungskurs* is unpublished (**reverted 2026-12-14**, see below), which takes the DaVinci Angebot off the
    site with it: an Angebot without a listed licence shows only while it has
    a published course ([[Software::scopeOnSite]]), the coupling Oliver asked
    for. 3ds Max, Substance 3D, ChatGPT, Perplexity and Midjourney are no
@@ -749,9 +749,12 @@ rerunnable like the other catalogue commands, a cutover step after the ports:
   *Visualisieren mit SketchUp* and *Enscape für Archicad* stay online
   untouched. The Enscape course is named *Enscape & Veras* from the doc's H1
   (#76 asks whether that is the one Oliver meant).
-- **DaVinci Resolve Einführungskurs unpublished**; the DaVinci Angebot left
-  the site with it, no code needed. Legacy has the course published, so the
-  command repeats this after the ports.
+- ~~**DaVinci Resolve Einführungskurs unpublished**~~ **Reverted
+  2026-12-14** (Marcel, after the cutover rehearsal, where its old URL was
+  the one that 404ed): nothing on record shows VIAK asked for it, so the
+  course comes across as the live site has it, published. The DaVinci
+  Angebot stays off anyway: its software is unpublished on staging. VIAK
+  switches the course off in the dashboard if it wants.
 - **Photoshop stays**: the Photoshop-KI doc is the Photoshop Angebot's page,
   now filled (it had no texts), and its new course *Rendering-Finish mit
   Photoshop & KI* is unpublished. Photoshop's three published courses move to

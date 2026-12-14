@@ -120,9 +120,7 @@
 			"information_booking": "<p>Hast du Fragen zum Kurs? <a href=\"/de/kontakt\">Melde dich gerne bei uns.</a></p><p>Möchtest du diese Schulung statt als Gruppenkurs für dich als Einzelschulung oder in deiner Firma als massgeschneiderte Individualschulung? <a href=\"/de/kontakt\">Ruf uns an.</a> Wir finden eine passende Lösung.</p><p>Mehr Informationen zur Software, Demoversion und Lizenzen findest du bei uns im Softwarebereich.</p>"
 		}
 	],
-	"unpublish": [
-		"DaVinci Resolve Einführungskurs"
-	],
+	"unpublish": [],
 	"topics": [
 		{
 			"title": "Architekturvisualisierung",
