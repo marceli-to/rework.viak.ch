@@ -412,7 +412,11 @@ locally: export on staging (phpMyAdmin is fine), copy `storage/app/public`
    301 ([[ShopRedirects]]). Staging is not touched: it only lives in that
    vhost's folder, with a document root of its own. Check after:
    `curl -sI https://www.3d-software.ch/public/Bongo-2/RHN-1121` must answer
-   301 to `https://visualisierungs-akademie.ch/de/angebote/software/bongo-2`.
+   301 to `https://visualisierungs-akademie.ch/de/angebote/software/bongo#bongo-2`
+   (a licence product is a section of its software's licence page, [[SiteUrl]]).
+   Plesk takes a minute after a document root change: the first requests
+   answered Apache's 500 with `AH00124` (internal redirect loop), then it worked
+   untouched (cutover 2026-12-14).
    **The product domains, right after that switch** (2026-12-14, the
    client's SEO check of 3d-software.ch's redirects). Each has a folder of
    its own in the same vhost, `httpdocs/<domain>/`, whose `.htaccess` holds
