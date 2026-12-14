@@ -26,6 +26,7 @@ use App\Models\User;
 use App\Support\DocumentTypes;
 use App\Support\MessageHtml;
 use App\Support\RichText;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -52,7 +53,7 @@ class EventPageController extends Controller
 			'bookings as rentals_taken_count' => fn ($query) => $query->active()->where('has_rental', true),
 		]);
 
-		$participants = $event->bookings()->active()->with('user')->get()
+		$participants = $event->bookings()->active()->with('user')->withExists('participationConfirmation')->get()
 			->sortBy(fn (Booking $booking) => mb_strtolower($booking->user->last_name.' '.$booking->user->first_name))
 			->values()
 			->map(fn (Booking $booking) => [
@@ -65,6 +66,8 @@ class EventPageController extends Controller
 				'email' => $booking->user->email,
 				'has_rental' => $booking->has_rental,
 				'participated' => $booking->hasParticipated(),
+				// Has its *Teilnahmebestätigung*: fixed when the date is closed again.
+				'confirmed' => $booking->participation_confirmation_exists,
 			]);
 
 		return response()->json(['data' => [
@@ -116,7 +119,9 @@ class EventPageController extends Controller
 		abort_if(in_array($event->state, [EventState::Closed, EventState::Cancelled], true), 422, 'Diese Veranstaltung ist bereits abgeschlossen oder abgesagt.');
 		abort_unless($event->date->lt(today()), 422, 'Eine Veranstaltung wird abgeschlossen, wenn sie stattgefunden hat.');
 
-		if ($event->bookings()->active()->exists() && ! $event->bookings()->active()->whereIn('uuid', $attended)->exists()) {
+		// A seat already confirmed (before a reopen) counts as ticked.
+		if ($event->bookings()->active()->exists()
+			&& ! $event->bookings()->active()->where(fn (Builder $seats) => $seats->whereIn('uuid', $attended)->orWhereHas('participationConfirmation'))->exists()) {
 			throw ValidationException::withMessages(['attended' => 'Bitte mindestens einen Teilnehmer auswählen.']);
 		}
 
@@ -124,7 +129,8 @@ class EventPageController extends Controller
 			$seats = $event->bookings()->active();
 
 			(clone $seats)->whereIn('uuid', $attended)->whereNull('participated_at')->update(['participated_at' => now()]);
-			(clone $seats)->whereNotIn('uuid', $attended)->update(['participated_at' => null]);
+			// A seat confirmed before a reopen stays attended: its confirmation is out.
+			(clone $seats)->whereNotIn('uuid', $attended)->doesntHave('participationConfirmation')->update(['participated_at' => null]);
 
 			$setState->execute($event, EventState::Closed);
 		});
@@ -133,6 +139,20 @@ class EventPageController extends Controller
 			'state' => $event->refresh()->state->value,
 			'attended' => $event->bookings()->active()->whereNotNull('participated_at')->count(),
 		]]);
+	}
+
+	/**
+	 * *Abschluss rückgängig machen*, for a date closed by mistake (Oliver,
+	 * 2026-12-14). Back to confirmed or planned ([[SetEventState::reopen]]),
+	 * nothing sent. The confirmations already mailed stand: closing again
+	 * shows those seats ticked and fixed, and mails only the seats ticked
+	 * since ([[SendClosingMails]]).
+	 */
+	public function reopen(Event $event, SetEventState $setState): JsonResponse
+	{
+		abort_unless($event->state === EventState::Closed, 422, 'Diese Veranstaltung ist nicht abgeschlossen.');
+
+		return response()->json(['data' => ['state' => $setState->reopen($event)->state->value]]);
 	}
 
 	/**

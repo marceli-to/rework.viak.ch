@@ -255,6 +255,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])
 		Route::patch('events/{event}/state', [Admin\EventController::class, 'setState']);
 		Route::get('events/{event}/page', [Admin\EventPageController::class, 'show']);
 		Route::post('events/{event}/close', [Admin\EventPageController::class, 'close']);
+		Route::post('events/{event}/reopen', [Admin\EventPageController::class, 'reopen']);
 		Route::post('events/{event}/bookings', [Admin\EventPageController::class, 'book']);
 		Route::post('events/{event}/bookings/{booking:uuid}/confirm', [Admin\EventPageController::class, 'confirm']);
 		Route::get('events/{event}/participants', [Admin\EventPageController::class, 'participants']);

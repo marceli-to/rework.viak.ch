@@ -21,7 +21,8 @@ use RuntimeException;
  * honest without letting it become a second source of truth.
  *
  * Cancelling is terminal: a cancelled event has told its students it is off and
- * may have triggered penalty invoices, so it cannot quietly come back.
+ * may have triggered penalty invoices, so it cannot quietly come back. Closing
+ * is not: it can be undone by [[reopen]], which writes `state` here too.
  *
  * Confirming is where the money starts: it dispatches [[EventConfirmed]], which
  * raises an invoice for every seat ([[03-invoices]]). That is the domain rule,
@@ -81,5 +82,27 @@ class SetEventState
 		}
 
 		return $event;
+	}
+
+	/**
+	 * *Abschluss rückgängig machen*: a date closed by mistake goes back to
+	 * what it was before, confirmed if it ever was, else planned (Oliver,
+	 * 2026-12-14). **Nothing is dispatched**: going back to confirmed must not
+	 * bill the seats a second time ([[EventConfirmed]]), and the confirmations
+	 * closing sent cannot be called back. The attendance stays as ticked;
+	 * closing again asks for it anew ([[EventPageController::close]]).
+	 */
+	public function reopen(Event $event): Event
+	{
+		if ($event->state !== EventState::Closed) {
+			throw new RuntimeException("Event {$event->uuid} is not closed; there is nothing to reopen.");
+		}
+
+		$event->update([
+			'state' => $event->confirmed_at ? EventState::Confirmed : EventState::Planned,
+			'closed_at' => null,
+		]);
+
+		return $event->refresh();
 	}
 }

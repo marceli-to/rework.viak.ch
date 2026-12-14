@@ -897,6 +897,21 @@ the edit form, two screens for one decision):
   the same confirmation closing sends. Only on a closed date, only a live
   seat of that date, and only one not yet attended, so nobody gets a
   second. Checked in the browser on event a85ae67b (Ursula Roth).
+- **A close can be undone** (Oliver, 2026-12-14: a course closed by
+  accident; legacy had no way back either). The closed box has *Abschluss
+  rückgängig machen* behind a confirm: `POST /api/admin/events/{event}/reopen`
+  ([[SetEventState::reopen]]) puts the date back to *confirmed* if it ever
+  was, else *planned*, clears `closed_at`, and **dispatches nothing**, so
+  nobody is billed again and nothing is mailed. The ticks stay.
+  **What was sent stands**: a seat with its *Teilnahmebestätigung*
+  (`Booking::participationConfirmation`, the document, not `participated_at`,
+  which ported seats carry without one) shows ticked and fixed in the
+  closing lightbox, is never unticked by closing again, counts towards the
+  at-least-one rule, and [[SendClosingMails]] skips it. So closing again
+  mails only the seats ticked since. While reopened, a past date behaves
+  like any past date not yet closed (the portal's *Annullieren* included).
+  Checked in the browser on event 94b64b86: reopened, closed again with its
+  three confirmed seats pre-ticked, no job queued.
 
 ## The walkthrough against legacy, 2026-09-30
 

@@ -11,7 +11,8 @@ import { useId } from 'vue';
  */
 const model = defineModel({ type: [Boolean, Array], default: false });
 
-defineProps({ value: { type: [String, Number], default: null } });
+// `disabled`: a tick that is fixed, such as a seat already confirmed when a date is closed again.
+defineProps({ value: { type: [String, Number], default: null }, disabled: { type: Boolean, default: false } });
 
 const id = useId();
 </script>
@@ -23,8 +24,9 @@ const id = useId();
 			v-model="model"
 			type="checkbox"
 			:value="value"
+			:disabled="disabled"
 			class="mt-3 size-12 shrink-0 appearance-none border border-black bg-white outline-hidden checked:border-teal checked:bg-teal focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-teal sm:mt-3 sm:size-14 lg:mt-5"
 		/>
-		<label :for="id" class="ml-8 cursor-pointer text-md leading-[1.3] sm:ml-12 sm:text-lg lg:text-xl"><slot /></label>
+		<label :for="id" class="ml-8 text-md leading-[1.3] sm:ml-12 sm:text-lg lg:text-xl" :class="disabled ? 'cursor-default' : 'cursor-pointer'"><slot /></label>
 	</div>
 </template>

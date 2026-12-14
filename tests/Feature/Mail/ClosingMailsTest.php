@@ -6,10 +6,13 @@ use App\Actions\Bookings\CreateBookingForUser;
 use App\Actions\Documents\RenderParticipationConfirmation;
 use App\Actions\Events\SetEventState;
 use App\Enums\EventState;
+use App\Events\EventClosed;
+use App\Events\EventConfirmed;
 use App\Mail\EventClosedCustomer;
 use App\Models\Course;
 use App\Models\Event;
 use App\Models\User;
+use Illuminate\Support\Facades\Event as Events;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -161,4 +164,50 @@ it('confirms a seat only on a closed date, only its own, and only for admins', f
 
 	expect($missed->refresh()->hasParticipated())->toBeFalse();
 	Mail::assertNothingQueued();
+});
+
+it('undoes a close, back to confirmed, billing and mailing nobody', function () {
+	$this->event->forceFill(['state' => EventState::Confirmed, 'confirmed_at' => now()->subWeek()])->save();
+	$came = $this->came->bookings()->first();
+	$this->actingAs($this->admin)->postJson("/api/admin/events/{$this->event->uuid}/close", ['attended' => [$came->uuid]])->assertOk();
+	Mail::fake();
+	Events::fake([EventConfirmed::class, EventClosed::class]);
+
+	$this->postJson("/api/admin/events/{$this->event->uuid}/reopen")->assertOk()->assertJsonPath('data.state', 'confirmed');
+
+	expect($this->event->refresh()->closed_at)->toBeNull()
+		->and($came->refresh()->hasParticipated())->toBeTrue();
+	Events::assertNotDispatched(EventConfirmed::class);
+	Mail::assertNothingQueued();
+});
+
+it('undoes a close of a date never confirmed back to planned, only once, and only for admins', function () {
+	$this->actingAs($this->admin)->postJson("/api/admin/events/{$this->event->uuid}/reopen")->assertStatus(422);
+
+	$this->postJson("/api/admin/events/{$this->event->uuid}/close", ['attended' => [$this->came->bookings()->first()->uuid]])->assertOk();
+	$this->actingAs($this->came)->postJson("/api/admin/events/{$this->event->uuid}/reopen")->assertForbidden();
+
+	$this->actingAs($this->admin)->postJson("/api/admin/events/{$this->event->uuid}/reopen")->assertJsonPath('data.state', 'planned');
+	$this->postJson("/api/admin/events/{$this->event->uuid}/reopen")->assertStatus(422);
+});
+
+it('closes again mailing only the seats ticked since, keeping the ones confirmed', function () {
+	$came = $this->came->bookings()->first();
+	$missed = $this->missed->bookings()->first();
+	$this->actingAs($this->admin)->postJson("/api/admin/events/{$this->event->uuid}/close", ['attended' => [$came->uuid]])->assertOk();
+	$this->postJson("/api/admin/events/{$this->event->uuid}/reopen")->assertOk();
+
+	$page = $this->getJson("/api/admin/events/{$this->event->uuid}/page")->json('data.participants');
+	expect(collect($page)->firstWhere('uuid', $came->uuid)['confirmed'])->toBeTrue()
+		->and(collect($page)->firstWhere('uuid', $missed->uuid)['confirmed'])->toBeFalse();
+
+	Mail::fake();
+	// The confirmed seat left off the list still counts, and stays attended.
+	$this->postJson("/api/admin/events/{$this->event->uuid}/close", ['attended' => [$missed->uuid]])
+		->assertOk()
+		->assertJsonPath('data.attended', 2);
+
+	expect($came->refresh()->hasParticipated())->toBeTrue();
+	Mail::assertQueued(EventClosedCustomer::class, 1);
+	Mail::assertQueued(EventClosedCustomer::class, fn ($mail) => $mail->hasTo($this->missed->email));
 });

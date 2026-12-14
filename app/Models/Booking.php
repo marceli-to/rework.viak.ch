@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\BookingCancellationReason;
+use App\Enums\DocumentType;
 use App\Enums\InvoiceStatus;
 use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -122,6 +124,18 @@ class Booking extends Model
 	public function netFee(): string
 	{
 		return bcsub((string) $this->course_fee, (string) $this->discount_amount, 2);
+	}
+
+	/**
+	 * The *Teilnahmebestätigung* this seat was sent ([[RenderParticipationConfirmation]]).
+	 * Its existence is what says the mail went out: `participated_at` alone
+	 * does not, as ported seats carry legacy's tick without a confirmation,
+	 * and a date that was closed and reopened keeps the ticks it sent
+	 * ([[EventPageController::reopen]]).
+	 */
+	public function participationConfirmation(): MorphOne
+	{
+		return $this->morphOne(UserDocument::class, 'documentable')->where('type', DocumentType::ParticipationConfirmation);
 	}
 
 	/**

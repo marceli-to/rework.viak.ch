@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { closeEvent, deleteEvent, fetchEvent, fetchEventPage, saveEvent, setEventState } from '@/api/events';
+import { closeEvent, deleteEvent, fetchEvent, fetchEventPage, reopenEvent, saveEvent, setEventState } from '@/api/events';
 import { confirm } from '@/composables/useConfirm';
 import { toast } from '@/composables/useToast';
 import { courseNumber } from '@/support/format';
@@ -28,6 +28,11 @@ import ResourceForm from '@/components/form/ResourceForm.vue';
  * request ([[EventPageController::close]]). The ticked seats get the
  * participation confirmation ([[SendClosingMails]]); the date's page then
  * shows each seat's attendance as a badge.
+ *
+ * **A close can be undone** (Oliver, 2026-12-14): *Abschluss rückgängig
+ * machen* in the closed box puts the date back to confirmed or planned
+ * ([[EventPageController::reopen]]). Closing it again shows the seats already
+ * confirmed ticked and fixed; only the seats ticked since are mailed.
  */
 const route = useRoute();
 const save = (uuid, form) => saveEvent(uuid, form, route.params.course);
@@ -61,7 +66,26 @@ async function startClosing(meta, patchMeta) {
 	busy.value = true;
 	try {
 		const { participants } = await fetchEventPage(meta.uuid);
-		closing.value = { meta, patchMeta, participants, attended: [], error: null };
+		// Seats confirmed before a reopen: ticked, and they stay so.
+		const attended = participants.filter((participant) => participant.confirmed).map((participant) => participant.uuid);
+		closing.value = { meta, patchMeta, participants, attended, error: null };
+	} catch (problem) {
+		toast(problem.message, 'error');
+	} finally {
+		busy.value = false;
+	}
+}
+
+/** Undo a close, after asking: nothing is sent, the confirmations already out stand. */
+async function reopen(meta, patchMeta) {
+	if (!(await confirm('Bitte «Abschluss rückgängig machen» bestätigen!', `${courseNumber(meta.course.number)} ${meta.course.title}`))) return;
+
+	busy.value = true;
+	try {
+		await reopenEvent(meta.uuid);
+		const now = await fetchEvent(meta.uuid);
+		patchMeta({ state: now.state, closed_at: now.closed_at });
+		toast('Abschluss rückgängig gemacht');
 	} catch (problem) {
 		toast(problem.message, 'error');
 	} finally {
@@ -125,7 +149,10 @@ async function close() {
 			<ActionBox v-else-if="meta.is_past" tone="success">
 				<template v-if="meta.state === 'closed'">
 					<h2 class="mb-8 font-bold sm:mb-16">Veranstaltung abgeschlossen</h2>
-					<p>Diese Veranstaltung wurde am {{ meta.closed_at }} abgeschlossen.</p>
+					<p class="mb-12 lg:mb-16">Diese Veranstaltung wurde am {{ meta.closed_at }} abgeschlossen. Falls das ein Versehen war, lässt sich der Abschluss rückgängig machen. Bereits versandte Teilnahmebestätigungen bleiben gültig.</p>
+					<div class="mt-12 sm:mt-24">
+						<Button variant="gray-outline" class="w-full" :disabled="busy" @click="reopen(meta, patchMeta)">Abschluss rückgängig machen</Button>
+					</div>
 				</template>
 				<template v-else>
 					<h2 class="mb-8 font-bold sm:mb-16">Veranstaltung abschliessen</h2>
@@ -166,11 +193,11 @@ async function close() {
 	<!-- The course in the title; the text at the checkboxes' own size; each row
 	     clickable across its width, the label stretched over it. -->
 	<Lightbox v-if="closing" :title="`Teilnehmer «${closing.meta.course.title}»`" @close="closing = null">
-		<p class="text-md sm:text-lg lg:text-xl">Angekreuzte Teilnehmer erhalten eine Teilnahmebestätigung per E-Mail. Danach lässt sich die Teilnahme nicht mehr ändern.</p>
+		<p class="text-md sm:text-lg lg:text-xl">Angekreuzte Teilnehmer erhalten eine Teilnahmebestätigung per E-Mail. Danach lässt sich die Teilnahme nicht mehr ändern.<template v-if="closing.participants.some((participant) => participant.confirmed)"> Wer bereits eine Bestätigung erhalten hat, bleibt angekreuzt.</template></p>
 
 		<ul v-if="closing.participants.length" class="mt-24">
-			<li v-for="participant in closing.participants" :key="participant.uuid" class="border-t border-black hover:text-teal [&_input]:mt-11 sm:[&_input]:mt-11 lg:[&_input]:mt-13 [&_label]:flex-1 [&_label]:py-8">
-				<Checkbox v-model="closing.attended" :value="participant.uuid">
+			<li v-for="participant in closing.participants" :key="participant.uuid" class="border-t border-black [&_input]:mt-11 sm:[&_input]:mt-11 lg:[&_input]:mt-13 [&_label]:flex-1 [&_label]:py-8" :class="{ 'hover:text-teal': !participant.confirmed }">
+				<Checkbox v-model="closing.attended" :value="participant.uuid" :disabled="participant.confirmed">
 					{{ participant.name }}<template v-if="participant.city">, {{ participant.city }}</template>
 				</Checkbox>
 			</li>
