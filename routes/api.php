@@ -249,6 +249,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])
 		Route::put('settings/{kind}/{uuid}', [Admin\SettingController::class, 'update']);
 		Route::delete('settings/{kind}/{uuid}', [Admin\SettingController::class, 'destroy']);
 
+		Route::get('courses/{course}/events', [Admin\EventController::class, 'index']);
 		Route::post('courses/{course}/events', [Admin\EventController::class, 'store']);
 		Route::get('events/{event}', [Admin\EventController::class, 'show']);
 		Route::put('events/{event}', [Admin\EventController::class, 'update']);

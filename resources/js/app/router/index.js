@@ -1,17 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { done, start } from '@/composables/useProgress';
 
-const Pending = () => import('@/views/Pending.vue');
-
 /**
  * The dashboard's screens ([[07-dashboard]]). German paths, as the site's are.
- *
- * Everything legacy's menu offers is routed from the start; what is not built
- * yet renders `Pending` under its own title, and each one is replaced by its
- * view as the build order reaches it.
  */
-const pending = (path, name, title) => ({ path: `/dashboard/${path}`, name, component: Pending, meta: { title } });
-
 const routes = [
 	{ path: '/dashboard', redirect: { name: 'courses' } },
 	{
@@ -33,7 +25,12 @@ const routes = [
 		component: () => import('@/views/Course/Form.vue'),
 		meta: { title: 'Kurs bearbeiten' },
 	},
-	pending('kurs/:uuid/veranstaltungen', 'course.events', 'Veranstaltungen'),
+	{
+		path: '/dashboard/kurs/:uuid/veranstaltungen',
+		name: 'course.events',
+		component: () => import('@/views/Course/Events.vue'),
+		meta: { title: 'Veranstaltungen' },
+	},
 	{
 		// `:course`, not `:uuid`: the form is creating when it has no `uuid`.
 		path: '/dashboard/kurs/:course/veranstaltung/erfassen',

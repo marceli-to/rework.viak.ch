@@ -66,6 +66,26 @@ it('counts active bookings and rented laptops per date, and spells times the sit
 		->and($row['dates'][0])->toMatchArray(['time_start' => '08.30', 'time_end' => '17.00']);
 });
 
+/** *Alle Veranstaltungen* of a course: legacy's three lists, today among the upcoming. */
+it('lists every date of one course as upcoming, past and cancelled', function () {
+	$course = Course::factory()->create(['title' => ['de' => 'Rhino Basics']]);
+	Event::factory()->for($course)->create(['date' => today()->addDays(9)]);
+	Event::factory()->for($course)->create(['date' => today()]);
+	Event::factory()->for($course)->create(['date' => today()->subMonths(2)]);
+	Event::factory()->for($course)->in(EventState::Closed)->create(['date' => today()->subMonth()]);
+	Event::factory()->for($course)->in(EventState::Cancelled)->create(['date' => today()->addDays(3)]);
+	Event::factory()->create(['date' => today()->addDay()]);
+
+	$this->actingAs(User::factory()->expert()->create())->getJson("/api/admin/courses/{$course->uuid}/events")->assertForbidden();
+
+	$data = $this->actingAs(admin())->getJson("/api/admin/courses/{$course->uuid}/events")->assertOk()->json('data');
+
+	expect($data['course']['title'])->toBe('Rhino Basics')
+		->and(array_column($data['upcoming'], 'date'))->toBe([today()->toDateString(), today()->addDays(9)->toDateString()])
+		->and(array_column($data['past'], 'date'))->toBe([today()->subMonth()->toDateString(), today()->subMonths(2)->toDateString()])
+		->and(array_column($data['cancelled'], 'date'))->toBe([today()->addDays(3)->toDateString()]);
+});
+
 it('saves the accordion’s order as 1…n', function () {
 	[$a, $b, $c] = Course::factory()->count(3)->create(['order' => 5]);
 

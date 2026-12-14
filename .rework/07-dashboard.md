@@ -1138,3 +1138,19 @@ Nothing in this chunk is waiting on an answer. What it waits on is mail
 - **Headings in the editor** where a field asks for them (`headings`): the
   *Was ist …?* text has H2 and H3; `EditorHtml` keeps both. Migration
   `2026_11_12_000006` turned the bold-line subtitles into `<h2>`.
+
+## Alle Veranstaltungen of a course, 2026-12-14
+
+The arrow under a course on *Kurse* had led to the placeholder since the first
+build: the one route still `Pending`, noticed by Marcel on staging. Now
+`Course/Events.vue` on `GET /api/admin/courses/{course}/events`
+([[Admin\EventController::index]]), legacy's `course/event/Index.vue`:
+
+- three collapsibles, *Bevorstehende* open, *Vergangene* and *Abgesagte* shut,
+  each with its count badge; rows are `EventRow`, as on *Kurse*;
+- upcoming soonest first (today included), past and cancelled latest first;
+- **every row keeps *Bearbeiten*.** Legacy hid it on a closed date, but the edit
+  screen is where a close made by mistake is undone (f106f27).
+
+`Pending.vue` and the router's `pending()` helper went with it: nothing else
+used them.
