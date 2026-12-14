@@ -1,10 +1,12 @@
 @php
 	$locale = app()->getLocale();
 	$angebot = $software->getTranslation('title', $locale);
-	$title = $angebot.' Lizenzen';
+	$text = fn (string $field) => trim((string) $software->getTranslation($field, $locale, false));
+	// Editable since Oliver, 2026-12-14; empty, «{Angebot} Lizenzen» as before.
+	$title = $text('licences_title') ?: $angebot.' Lizenzen';
+	$subtitle = $text('licences_subtitle');
 	$visuals = $software->visuals();
 	$og = $software->openGraph();
-	$text = fn (string $field) => trim((string) $software->getTranslation($field, $locale, false));
 	$lead = $text('licences_lead');
 	$quote = $text('licences_quote');
 	$requirements = $software->getTranslation('requirements', $locale, false);
@@ -59,6 +61,9 @@
 					<x-ui.logo :src="$software->logoUrl()" class="size-40 lg:size-48" />
 					<h1 class="min-w-0 font-bold">{{ $title }}</h1>
 				</div>
+				@if ($subtitle)
+					<h2>{{ $subtitle }}</h2>
+				@endif
 				<x-ui.back-link :href="\App\Support\SiteUrl::software($software->getTranslation('slug', $locale))" :label="'Alles zu '.$angebot" direction="right" class="mt-16 text-black" />
 			</div>
 

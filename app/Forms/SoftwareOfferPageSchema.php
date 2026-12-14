@@ -15,6 +15,8 @@ final class SoftwareOfferPageSchema extends Schema
 	public function fields(): array
 	{
 		return [
+			// Under the title, as on a course page (Oliver, 2026-12-14); the title is the software's.
+			Field::text('subtitle')->label('Subtitel')->rules(['max:255']),
 			Field::richtext('short_description')->label('Kurzbeschrieb'),
 			Field::textarea('audiences')->label('Zielgruppen')->rules(['max:1000'])
 				->with(['rows' => 2, 'hint' => 'Eine Zeile, zum Beispiel «Architektur- & Ingenieurbüros, Industrial Design».']),
@@ -39,7 +41,7 @@ final class SoftwareOfferPageSchema extends Schema
 	public function defaults(): array
 	{
 		return [
-			'short_description' => '', 'audiences' => '', 'intro' => '', 'courses_intro' => '', 'licences_intro' => '',
+			'subtitle' => '', 'short_description' => '', 'audiences' => '', 'intro' => '', 'courses_intro' => '', 'licences_intro' => '',
 			'licence_note' => '', 'quote' => '', 'seo_description' => '', 'seo_tags' => '',
 		];
 	}

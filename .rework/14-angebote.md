@@ -974,3 +974,21 @@ maker's page). Copied to `database/data/requirements.csv`; imported by
 - Cleaned through [[EditorHtml]] on the way in, as the editor does; links
   keep `target="_blank"`.
 - Rerunnable: an Angebot with requirements keeps them unless `--force`.
+
+## Titles and subtitles on every page (Oliver, 2026-12-14)
+
+Oliver wants to rework texts after go-live, the course page his model
+(*Titel* and *Subtitel*, both editable). Built on go-live day, so it ships
+with the cutover; nothing changes on the site until a field is filled.
+
+- **Angebot page**: the title is the software's (*Software bearbeiten*), the
+  subtitle the `subtitle` column there since 2026-10-08, already drawn as an
+  `<h2>` under the title but never in a form. Now *Subtitel* tops the
+  *Seite «Angebot»* form. No Angebot had one on 14 Dec.
+- **Licence page** and ***Was ist …?***: `licences_title`/`licences_subtitle`
+  and `about_title`/`about_subtitle` (migration
+  `2026_12_14_000003_add_page_titles_to_software`), on top of each page's
+  form. Empty, the title is the one built before (*{Angebot} Lizenzen*,
+  *Was ist {Angebot}?*), and it is the tab title too. The Angebot page's
+  link to *Was ist …?* keeps its wording: it says where it goes.
+- The new texts are searched with the Angebot's other texts.

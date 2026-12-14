@@ -1,7 +1,9 @@
 @php
 	$locale = app()->getLocale();
 	$title = $software->getTranslation('title', $locale);
-	$heading = "Was ist {$title}?";
+	// Editable since Oliver, 2026-12-14; empty, «Was ist {Angebot}?» as before.
+	$heading = trim((string) $software->getTranslation('about_title', $locale, false)) ?: "Was ist {$title}?";
+	$subtitle = trim((string) $software->getTranslation('about_subtitle', $locale, false));
 	$html = $software->getTranslation('full_description', $locale);
 	$visuals = $software->visuals();
 	$og = $software->openGraph();
@@ -46,6 +48,9 @@
 	<x-layout.article class="mb-64">
 		<x-slot:aside>
 			<h1 class="font-bold text-teal">{{ $heading }}</h1>
+			@if ($subtitle)
+				<h2 class="text-teal">{{ $subtitle }}</h2>
+			@endif
 		</x-slot:aside>
 
 		<x-ui.rich-text :html="$html" />

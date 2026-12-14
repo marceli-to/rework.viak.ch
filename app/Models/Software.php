@@ -44,7 +44,8 @@ class Software extends Model
 	protected $fillable = [
 		'slug', 'title', 'subtitle', 'short_description', 'full_description',
 		'audiences', 'intro', 'courses_intro', 'licences_intro', 'quote',
-		'licences_lead', 'requirements', 'licences_quote',
+		'licences_title', 'licences_subtitle', 'licences_lead', 'requirements', 'licences_quote',
+		'about_title', 'about_subtitle',
 		'information', 'licence_note', 'seo_description', 'seo_tags',
 		'order', 'publish', 'featured', 'plugin', 'logo',
 	];
@@ -52,7 +53,8 @@ class Software extends Model
 	public $translatable = [
 		'slug', 'title', 'subtitle', 'short_description', 'full_description',
 		'audiences', 'intro', 'courses_intro', 'licences_intro', 'quote',
-		'licences_lead', 'requirements', 'licences_quote',
+		'licences_title', 'licences_subtitle', 'licences_lead', 'requirements', 'licences_quote',
+		'about_title', 'about_subtitle',
 		'information', 'licence_note', 'seo_description', 'seo_tags',
 	];
 

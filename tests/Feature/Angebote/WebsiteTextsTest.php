@@ -118,3 +118,26 @@ it('keeps the Was ist page\'s subtitles as headings, saved from the dashboard an
 	$this->get(SiteUrl::softwareAbout('rhinoceros'))->assertOk()
 		->assertSee('<h2>Woher kommt Rhino?</h2>', false);
 });
+
+it('gives Was ist the title and subtitle VIAK writes, «Was ist …?» while there is none (Oliver, 2026-12-14)', function () {
+	$rhino = rhinoWithTexts();
+
+	$this->get('/de/angebote/rhinoceros/was-ist-rhinoceros')->assertOk()
+		->assertSee('<h1 class="font-bold text-teal">Was ist Rhinoceros?</h1>', false);
+
+	$rhino->update(['about_title' => ['de' => 'Rhino in drei Sätzen'], 'about_subtitle' => ['de' => 'Die CAD-Software für Freiformen.']]);
+
+	$this->get('/de/angebote/rhinoceros/was-ist-rhinoceros')->assertOk()
+		->assertSee('<title>Rhino in drei Sätzen', false)
+		->assertSeeInOrder(['Rhino in drei Sätzen', 'Die CAD-Software für Freiformen.', 'Rhinoceros, kurz Rhino'])
+		// The Angebot page's link keeps its name: it says where it goes.
+		->assertDontSee('Was ist Rhinoceros?</h1>', false);
+	$this->get('/de/angebote/rhinoceros')->assertOk()->assertSee('Was ist Rhinoceros?');
+});
+
+it('shows the Angebot page\'s subtitle under its title (Oliver, 2026-12-14)', function () {
+	rhinoWithTexts(['subtitle' => ['de' => 'Freiformen mit Präzision.']]);
+
+	$this->get('/de/angebote/rhinoceros')->assertOk()
+		->assertSeeInOrder(['<h1 class="min-w-0 font-bold">Rhinoceros</h1>', '<h2>Freiformen mit Präzision.</h2>'], false);
+});

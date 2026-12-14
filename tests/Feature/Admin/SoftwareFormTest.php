@@ -132,9 +132,9 @@ it('hands out the software form and its pages\' forms', function () {
 		->assertOk()
 		->assertJsonPath('data.fields.0.name', 'title');
 
-	$this->getJson('/api/admin/forms/software-angebot')->assertOk()->assertJsonPath('data.fields.0.name', 'short_description');
-	$this->getJson('/api/admin/forms/software-was-ist')->assertOk()->assertJsonPath('data.defaults', ['full_description' => '']);
-	$this->getJson('/api/admin/forms/software-lizenzen')->assertOk()->assertJsonPath('data.fields.0.name', 'licences_lead');
+	$this->getJson('/api/admin/forms/software-angebot')->assertOk()->assertJsonPath('data.fields.0.name', 'subtitle');
+	$this->getJson('/api/admin/forms/software-was-ist')->assertOk()->assertJsonPath('data.defaults', ['about_title' => '', 'about_subtitle' => '', 'full_description' => '']);
+	$this->getJson('/api/admin/forms/software-lizenzen')->assertOk()->assertJsonPath('data.fields.0.name', 'licences_title');
 });
 
 /** The Angebot page's new texts (#70, [[14-angebote]] *The website texts*). */
@@ -181,4 +181,22 @@ it('hands out a page\'s address to look at only while the page is on the site', 
 	// «Was ist …?» without a text has no page.
 	$software->update(['full_description' => ['de' => null]]);
 	expect($show()['about_url'])->toBeNull();
+});
+
+it('saves each page\'s title and subtitle from its own form, empty as nothing (Oliver, 2026-12-14)', function () {
+	$software = Software::create(['title' => ['de' => 'Rhinoceros']]);
+	$this->actingAs($this->admin);
+
+	$this->putJson("/api/admin/software/{$software->uuid}/seite/angebot", ['subtitle' => ' Freiformen mit Präzision. '])
+		->assertOk()->assertJsonPath('data.subtitle', 'Freiformen mit Präzision.');
+	$this->putJson("/api/admin/software/{$software->uuid}/seite/lizenzen", ['licences_title' => 'Rhino kaufen', 'licences_subtitle' => ''])
+		->assertOk()->assertJsonPath('data.licences_title', 'Rhino kaufen');
+	$this->putJson("/api/admin/software/{$software->uuid}/seite/was-ist", ['about_title' => '', 'about_subtitle' => 'Die CAD-Software.'])
+		->assertOk()->assertJsonPath('data.about_subtitle', 'Die CAD-Software.');
+
+	$software->refresh();
+	expect($software->getTranslation('licences_subtitle', 'de', false))->toBe('')
+		->and($software->getTranslation('about_title', 'de', false))->toBe('')
+		->and($software->getTranslation('subtitle', 'de'))->toBe('Freiformen mit Präzision.')
+		->and($software->getTranslation('title', 'de'))->toBe('Rhinoceros');
 });

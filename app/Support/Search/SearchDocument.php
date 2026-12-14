@@ -104,7 +104,7 @@ class SearchDocument
 		return self::withLogo(self::document('software', $software, $locale, SiteUrl::software($slug, $locale),
 			fields: [
 				'subtitle', 'short_description', 'audiences', 'intro', 'courses_intro', 'licences_intro', 'quote',
-				'full_description', 'information', 'licences_lead', 'requirements', 'licences_quote', 'seo_tags',
+				'about_title', 'about_subtitle', 'full_description', 'information', 'licences_title', 'licences_subtitle', 'licences_lead', 'requirements', 'licences_quote', 'seo_tags',
 			],
 			lead: self::first($software, $locale, ['subtitle', 'short_description']),
 		), $software);

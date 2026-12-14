@@ -215,3 +215,17 @@ it('lets the file win with --sync, courses following their software', function (
 	expect(categoryTitles($lumion->categories()->get()))->toBe(['Animation & Interaktion', 'Architektur & Interior Design'])
 		->and(categoryTitles($course->categories()->get()))->toBe(['Animation & Interaktion', 'Architektur & Interior Design']);
 });
+
+it('gives the licence page the title and subtitle VIAK writes, «… Lizenzen» while there is none (Oliver, 2026-12-14)', function () {
+	$rhino = angebot('Rhinoceros', licence: true);
+
+	$this->get('/de/angebote/software/rhinoceros')->assertOk()
+		->assertSee('<h1 class="min-w-0 font-bold">Rhinoceros Lizenzen</h1>', false)
+		->assertDontSee('<h2>', false);
+
+	$rhino->update(['licences_title' => ['de' => 'Rhino kaufen'], 'licences_subtitle' => ['de' => 'Offizieller Reseller in der Schweiz.']]);
+
+	$this->get('/de/angebote/software/rhinoceros')->assertOk()
+		->assertSee('<title>Rhino kaufen', false)
+		->assertSeeInOrder(['<h1 class="min-w-0 font-bold">Rhino kaufen</h1>', '<h2>Offizieller Reseller in der Schweiz.</h2>', 'Alles zu Rhinoceros'], false);
+});
