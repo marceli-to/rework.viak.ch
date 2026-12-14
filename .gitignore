@@ -36,3 +36,5 @@ INSTALL.txt
 # The go-live checklist: local only, never deployed (Marcel, 2026-12-14)
 /routes/local.php
 /resources/views/local/
+/.rework/rehearsal
+/.env.rehearsal

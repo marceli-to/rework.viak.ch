@@ -35,12 +35,19 @@ use Throwable;
  *   to look at for a new type.
  *
  * Fails on the first two and only lists the third. Reads only.
+ *
+ * **Not `search_entries`**: an index, not data. `search:rebuild` writes it
+ * from scratch, and its fixed pages are the type `page`, no model on purpose
+ * ([[SearchIndex]]). The rehearsal of 2026-12-14 failed on those six rows.
  */
 class VerifyPort extends Command
 {
 	protected $signature = 'port:verify';
 
 	protected $description = 'Check every polymorphic link for missing classes, missing owners and missing readers';
+
+	/** Tables that are derived rather than ported. */
+	private const SKIPPED = ['search_entries'];
 
 	public function handle(): int
 	{
@@ -49,6 +56,10 @@ class VerifyPort extends Command
 		$rows = [];
 
 		foreach (Schema::getTableListing(DB::getDatabaseName(), schemaQualified: false) as $table) {
+			if (in_array($table, self::SKIPPED, true)) {
+				continue;
+			}
+
 			$columns = Schema::getColumnListing($table);
 
 			foreach ($columns as $column) {
