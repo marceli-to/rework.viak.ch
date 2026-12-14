@@ -6,7 +6,8 @@
 
 	The content is `.rework/Open-Questions.md`, the chunk docs' open points
 	and `Todo.md`'s cutover list, rewritten for the client. Not linked, not
-	in the sitemap, `noindex`. Remove it before the launch.
+	in the sitemap, `noindex`. Kept past the launch of 2026-12-14 for what is
+	still open (Marcel); it goes once that list is empty.
 --}}
 @php
 	// The section hides while there is nothing in it.
@@ -25,26 +26,20 @@
 	];
 
 	$content = [
-		['Angebotsseiten', 'Alle Texte sind erfasst. Die Bilder ergänzt VIAK laufend, vor oder nach dem Go-live.'],
-		['Neue Kurse', 'ComfyUI, SketchUp & D5 Render, Figma Weave, Rendering-Finish mit Photoshop & KI und Enscape & Veras bleiben nicht publiziert, sie sind auf der Website also nicht sichtbar. Gebühr, Kursleitung, Bilder und Daten ergänzt VIAK nach dem Go-live und publiziert sie dann selbst.'],
-		['Tests', 'VIAK testet den Prototyp vor dem Go-live.'],
+		['Angebotsseiten', 'Alle Texte sind erfasst. Die Bilder ergänzt VIAK laufend.'],
+		['Neue Kurse', 'ComfyUI, SketchUp & D5 Render, Figma Weave, Rendering-Finish mit Photoshop & KI und Enscape & Veras bleiben nicht publiziert, sie sind auf der Website also nicht sichtbar. Gebühr, Kursleitung, Bilder und Daten ergänzt VIAK und publiziert sie dann selbst.'],
 	];
 
 	$unbuilt = [
-		['Tracking: Buchungen als Conversion', 'Damit Google Ads nur echte Käufe mit ihrem Betrag zählt statt jedes Formular pauschal mit CHF 100, meldet die Bestätigungsseite den Kauf an den Tag Manager. Kommt nach dem Go-live.', 'Zurückgestellt', false],
 		['Tracking: Herkunft der Kund:innen', 'Für VIAK gibt es hier nichts zu tun. Wir halten bei jeder Buchung fest, über welchen Werbelink sie kam, damit Google Analytics zeigt, welche Werbung zu Käufen führt.', 'Offen', false],
 	];
 
 	$launch = [
-		['Kreditkarte und TWINT', 'Die neue Website zahlt über das bestehende Stripe-Konto von VIAK, mit demselben Schlüssel wie heute. Neu im Live-Modus des Kontos: TWINT einschalten und einen Webhook einrichten (die heutige Website hat keinen), das machen wir. Auf der Testumgebung läuft beides schon im Testmodus desselben Kontos, es wird nichts belastet.', false],
-		['Buchhaltung', 'Run My Accounts: Kartenzahlungen werden dort verbucht. Bis zum Go-live wird nichts an die Buchhaltung geschickt.', false],
-		['Mails', 'Im Prototyp gehen alle Mails an eine Testadresse, nie an Kund:innen.', false],
-		['Newsletter', 'Die Anmeldungen gehen wie heute an Mailchimp. Im Prototyp werden sie nur aufgezeichnet.', false],
-		['Daten', 'Ein frischer Export der heutigen Datenbank für den Umzug (der Prototyp arbeitet mit dem Stand vom 11. September 2026), danach Kontrolle der übernommenen Kurse, Buchungen und Rechnungen. Am selben Tag ein Export des Shops 3d-software.ch: seine Bestellungen und Kundinnen und Kunden kommen mit (bestehende Konten werden über die E-Mail-Adresse zusammengeführt), dazu eine Liste der Bestellungen, deren Status wir angenommen haben.', false],
-		['Mietcomputer', 'Beim Umzug prüfen, ob gebuchte Mietcomputer die verfügbare Anzahl eines Termins übersteigen. Ab 2027 bietet VIAK bewusst keine Mietcomputer mehr an, es betrifft also nur die Termine bis Ende 2026.', false],
-		['Weiterleitungen', 'Alle heutigen Adressen, auch die von 3d-software.ch, leiten auf die neuen um, damit Suchmaschinen und Lesezeichen weiter funktionieren.', false],
-		['Server', 'PHP-Version, Hintergrundprozesse für Mails und PDFs, Upload-Grösse, Spamschutz des Kontaktformulars für die echte Domain.', false],
-		['Kursunterlagen', 'Die hochgeladenen Kursunterlagen in einen geschützten Speicher verschieben.', false],
+		['Meta-Pixel', 'Das Meta-Pixel im Tag Manager lädt bei jedem Besuch, auch ohne Zustimmung im Cookie-Banner. Es braucht im Tag Manager eine Einwilligungsbedingung («ad_storage»). Anleitung per Mail.', true],
+		['Google Ads: Buchungen als Conversion', 'Gebaut: Die Bestätigungsseite meldet jeden Kauf mit seinem Betrag (netto, ohne MWST) an den Tag Manager, einmal pro Bestellung. Damit Google Ads echte Buchungen zählt statt jedes Formular pauschal mit CHF 100, richtet VIAK im Tag Manager und in Google Ads die neue Conversion ein. Anleitung per Mail.', true],
+		['Kreditkarte und TWINT', 'Bei der ersten echten Zahlung prüfen wir, dass Stripe sie meldet und die Rechnung im Backoffice als bezahlt erscheint.', false],
+		['Produkt-Domains', 'v-ray.ch, rhino-3d.ch, cinema-4d.ch und die übrigen leiten direkt auf ihre Angebotsseite. vray.ch und hdrlightstudio.ch liegen bei Hoststar, wo wir keinen Zugang haben: Anleitung an VIAK geschickt.', true],
+		['Alte Website', 'Bleibt einige Wochen auf dem Server, damit wir notfalls zurückschalten können. Danach sichern wir sie und entfernen sie.', false],
 	];
 @endphp
 
@@ -52,10 +47,10 @@
 	<x-layout.article>
 		<x-slot:aside>
 			<h1 class="hidden font-bold text-teal sm:block">Projektstand</h1>
-			<div class="mt-8 text-gray-600">Stand 14. Dezember 2026</div>
+			<div class="mt-8 text-gray-600">Stand 14. Dezember 2026, abends</div>
 		</x-slot:aside>
 
-		<p>Die neue Website ist fast fertig. Hier steht, was noch offen ist: was wir anschauen möchten, auf welche Antworten wir warten, was noch nicht gebaut ist und was vor dem Go-live zu tun bleibt.</p>
+		<p>Die neue Website ist seit dem 14. Dezember 2026 live. Hier steht, was noch offen ist: was wir anschauen möchten, auf welche Antworten wir warten, was noch nicht gebaut ist und was nach dem Go-live zu tun bleibt.</p>
 
 		<div class="mt-16 flex flex-wrap gap-8">
 			<x-ui.badge>{{ count($questions) }} {{ count($questions) === 1 ? 'Frage' : 'Fragen' }} an VIAK</x-ui.badge>
@@ -71,7 +66,7 @@
 	<section class="mt-48 lg:mt-64">
 		<header class="mb-8 sm:text-lg lg:text-xl">
 			<h2 class="font-bold">Bitte anschauen</h2>
-			<p class="mt-8">Die Seiten des Prototyps. Zahlungen laufen über eine Testseite, Mails gehen an eine Testadresse: es kann gefahrlos bestellt und gebucht werden. Die Zugangsdaten folgen separat.</p>
+			<p class="mt-8">Neu seit der letzten Besprechung. Achtung: Das ist jetzt die echte Website. Bestellungen, Buchungen, Zahlungen und Mails sind echt, bitte nichts zum Testen bestellen.</p>
 		</header>
 
 		@foreach ($review as [$title, $url, $text])
@@ -133,7 +128,7 @@
 	<section class="mt-48 lg:mt-64">
 		<header class="mb-8 sm:text-lg lg:text-xl">
 			<h2 class="font-bold">Noch nicht gebaut</h2>
-			<p class="mt-8">Das meiste davon wartet auf eine der Fragen oben.</p>
+			<p class="mt-8">Für VIAK gibt es hier nichts zu tun.</p>
 		</header>
 
 		@foreach ($unbuilt as [$title, $text, $state, $goLive])
@@ -154,11 +149,11 @@
 		@endforeach
 	</section>
 
-	{{-- 5. Before the launch --}}
+	{{-- 5. After the launch (2026-12-14) --}}
 	<section class="mt-48 lg:mt-64">
 		<header class="mb-8 sm:text-lg lg:text-xl">
-			<h2 class="font-bold">Vor dem Go-live</h2>
-			<p class="mt-8">Was wir beim Umschalten erledigen. Wo wir etwas von VIAK brauchen, ist es markiert.</p>
+			<h2 class="font-bold">Nach dem Go-live</h2>
+			<p class="mt-8">Was nach dem Umschalten noch zu tun ist. Wo wir etwas von VIAK brauchen, ist es markiert.</p>
 		</header>
 
 		@foreach ($launch as [$title, $text, $needsViak])
