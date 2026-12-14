@@ -367,8 +367,11 @@ locally: export on staging (phpMyAdmin is fine), copy `storage/app/public`
    on 15.12.2026.
    Invoice 000419 at CHF −149.00 comes across as it stands (Marcel,
    2026-11-17: ignore it).
-6. **`php artisan port:check-urls --base=https://<the new server>`**, before
-   the DNS moves. Every URL legacy answers, followed on the rework. It fails
+6. **`php artisan port:check-urls --base=https://<the new app's own host>`**,
+   before the switch. **There is no DNS change** (Marcel, 2026-12-14): the
+   domain stays on the Metanet host, and going live is pointing
+   visualisierungs-akademie.ch's document root at the production app's
+   `public/` in Plesk, as for 3d-software.ch below. Every URL legacy answers, followed on the rework. It fails
    when one does not land on a page, or needs more than one redirect to get
    there (the courses live under `/de/angebote` since 2026-10-29) ([[CheckLegacyUrls]], `Todo.md`, *The
    redirect map*). Under Herd, `/robots.txt` and `/favicon.ico` fail falsely.
@@ -394,7 +397,7 @@ locally: export on staging (phpMyAdmin is fine), copy `storage/app/public`
    to the new host. That file is frozen at writing: a product added later
    only catches its old URL once the file is written again. Not built; a
    command that writes it from `ShopRedirects` is a small job.
-7. The new GTM container version, published together with the DNS switch
+7. The new GTM container version, published together with the document-root switch
    (`11-tracking.md`, step 5). If the `purchase` event is built by then
    (`11-tracking.md`, *Step 2 worked out, 2026-11-02*): take the *form
    submit* trigger off the old Ads conversion and set that action to
