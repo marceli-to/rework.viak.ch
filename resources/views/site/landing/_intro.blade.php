@@ -21,7 +21,7 @@
 
 <section @class(['relative overflow-hidden', 'bg-black' => ! $hero])>
 	@if ($hero)
-		<x-media.image :media="$hero" ratio="16/9" sizes="(min-width: 1200px) 1168px, 100vw" :max-width="1600" alt="" loading="eager" class="absolute inset-0 size-full object-cover" />
+		<x-media.image :media="$hero" ratio="16/9" sizes="(min-width: 1200px) 1168px, 100vw" :max-width="1600" alt="" loading="eager" fetchpriority="high" class="absolute inset-0 size-full object-cover" />
 		<div class="absolute inset-0 bg-black/55" aria-hidden="true"></div>
 	@endif
 

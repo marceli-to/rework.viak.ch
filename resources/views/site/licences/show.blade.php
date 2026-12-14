@@ -46,6 +46,7 @@
 					:max-width="1600"
 					:alt="$angebot"
 					loading="eager"
+					fetchpriority="high"
 					class="block w-full"
 				/>
 			@else

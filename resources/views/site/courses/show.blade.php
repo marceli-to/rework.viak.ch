@@ -62,6 +62,7 @@
 					:max-width="1600"
 					:alt="$title"
 					loading="eager"
+					fetchpriority="high"
 					class="block w-full"
 				/>
 			@else
