@@ -7,9 +7,10 @@ import ResourceForm from '@/components/form/ResourceForm.vue';
  * ([[07-dashboard]], step 6): the fields are [[DiscountCodeSchema]]. The code
  * is generated when the form opens and shown, not typed, as legacy has it.
  */
+// Said only once the code has been used: an unused one needs no note (Marcel, 2026-12-14).
 const used = (meta) => {
-	const times = meta.times_used === 1 ? 'einmal' : `${meta.times_used} Mal`;
-	return meta.times_used ? `Bisher ${times} eingelöst.` : 'Noch nie eingelöst.';
+	if (!meta.times_used) return null;
+	return `Bisher ${meta.times_used === 1 ? 'einmal' : `${meta.times_used} Mal`} eingelöst.`;
 };
 </script>
 
