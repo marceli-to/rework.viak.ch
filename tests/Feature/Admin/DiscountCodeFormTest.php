@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\DiscountScope;
+use App\Forms\DiscountCodeSchema;
 use App\Models\Booking;
 use App\Models\Checkout;
 use App\Models\DiscountCode;
@@ -133,4 +134,23 @@ it('saves what a code is for and the products and manufacturers it is limited to
 		->assertOk()
 		->assertJsonPath('data.scope', 'Kurse und Software')
 		->assertJsonPath('data.products', []);
+});
+
+it('drops the limits when a code becomes a course code, and shows them only for software', function () {
+	$product = LicenceProduct::factory()->create();
+	$code = DiscountCode::factory()->create(['code' => 'VIAK-AB12-CD34', 'applies_to' => DiscountScope::Software]);
+	$code->products()->attach($product);
+
+	$this->actingAs($this->admin)
+		->putJson("/api/admin/discount-codes/{$code->uuid}", codePayload(['code' => $code->code, 'applies_to' => 'courses', 'products' => [$product->uuid]]))
+		->assertOk();
+
+	expect($code->products()->count())->toBe(0);
+
+	$fields = collect((new DiscountCodeSchema)->fields())
+		->map(fn ($field) => json_decode(json_encode($field), true))
+		->keyBy('name');
+
+	expect($fields['products']['whenIn'])->toBe(['applies_to' => ['software', 'both']])
+		->and($fields['manufacturers']['whenIn'])->toBe(['applies_to' => ['software', 'both']]);
 });

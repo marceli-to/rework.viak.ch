@@ -48,10 +48,13 @@ const CUSTOM = { images: ImageSection, variants: VariantSection, logo: LogoField
  * **Only what applies** (Marcel, 2026-11-12, the software form): `when` names
  * a form value that must be set (*Läuft in* once *Plugin* is ticked),
  * `whenMeta` a part of the saved record (*Seite «Lizenzen»* while it has
- * licence products). A hidden field keeps its value and is still sent.
+ * licence products). `whenIn` asks a form value to be one of a list: a
+ * discount code's product picks only for *Software* or *Kurse und Software*
+ * (2026-12-14). A hidden field keeps its value and is still sent.
  */
 const shown = computed(() => {
 	if (props.field.when && !get(props.model, props.field.when)) return false;
+	if (props.field.whenIn && !Object.entries(props.field.whenIn).every(([name, values]) => values.includes(get(props.model, name)))) return false;
 	if (props.field.whenMeta && !props.meta[props.field.whenMeta]) return false;
 	return true;
 });

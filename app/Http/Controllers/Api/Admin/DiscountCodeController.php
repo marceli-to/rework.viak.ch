@@ -65,7 +65,10 @@ class DiscountCodeController extends Controller
 	/** The product and manufacturer limits of a software code. */
 	private function limit(DiscountCode $code, SaveDiscountCodeRequest $request): void
 	{
-		$code->products()->sync($request->productIds());
-		$code->manufacturers()->sync($request->manufacturerIds());
+		// A hidden list still posts what it held; a course code keeps none.
+		$software = $code->applies_to->coversSoftware();
+
+		$code->products()->sync($software ? $request->productIds() : []);
+		$code->manufacturers()->sync($software ? $request->manufacturerIds() : []);
 	}
 }
