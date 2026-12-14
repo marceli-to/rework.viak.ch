@@ -8,6 +8,7 @@ use App\Models\LicenceOrderItem;
 use App\Models\LicenceProduct;
 use App\Models\LicenceVariant;
 use App\Models\News;
+use App\Models\Page;
 use App\Models\Project;
 use App\Models\Software;
 use App\Models\Testimonial;
@@ -73,6 +74,31 @@ it('carries the content across, re-pointing course links by uuid and dropping a 
 		->and(News::sole()->getTranslation('title', 'de'))->toBe('Von Staging');
 
 	Storage::disk('public')->assertExists('logos/rhino.png');
+});
+
+/**
+ * The Seiteninhalte edited on staging: *Firmenschulung*'s heading and text
+ * (`pages.content`, [[TrainingSchema]]) and the testimonials picked for it
+ * (`testimonial_placements`), in their order (Marcel, 2026-12-14).
+ */
+it('carries a page’s text and its picked testimonials, in order', function () {
+	$page = Page::for('firmenschulung');
+	$page->update(['content' => ['heading' => 'Von Staging', 'text' => '<p>Neu geschrieben.</p>']]);
+	[$first, $second] = Testimonial::factory()->count(2)->create();
+	$page->testimonials()->attach([$second->id => ['order' => 0], $first->id => ['order' => 1]]);
+
+	$this->artisan('content:export', ['path' => $this->path])->assertSuccessful();
+
+	// Production, as the ports leave it: the page untouched, nothing placed.
+	DB::table('testimonial_placements')->delete();
+	DB::table('testimonials')->delete();
+	DB::table('pages')->delete();
+
+	$this->artisan('content:import', ['path' => $this->path])->assertSuccessful();
+
+	$page = Page::for('firmenschulung');
+	expect($page->copy())->toBe(['heading' => 'Von Staging', 'text' => '<p>Neu geschrieben.</p>'])
+		->and($page->testimonials()->pluck('testimonials.id')->all())->toBe([$second->id, $first->id]);
 });
 
 it('refuses to import over licence orders', function () {
