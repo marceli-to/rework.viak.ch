@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Accounting;
 
+use App\Enums\InvoiceItemType;
 use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
 use Illuminate\Support\Facades\Http;
@@ -24,13 +25,28 @@ use RuntimeException;
  * - `invnumber` — `VIAK_000123`, plus `_STORNO` for a reversal
  * - `ordnumber` — the booking number, where there is one. A licence sale has
  *   no booking; the field goes out empty rather than inventing a number.
- * - `incomeentries` — one entry for the invoice total, account 3400
- * - `taxentries` — VAT, account 2201. Legacy hard-coded "0.00" here, which
- *   was true for courses and wrong for all 29 rentals; this sends the real
- *   figure, and a mixed invoice sends the sum of its taxed lines.
+ * - `incomeentries` — **net** amounts, one entry per income account: 3400
+ *   (Dienstleistungserlöse) for courses, 3200 (Handelserlöse) for licences,
+ *   so an invoice with both is split (VIAK's bookkeeping, 2026-12-15).
+ *   Legacy sent the invoice total here, which was only right because it also
+ *   sent no VAT; with `taxincluded` false the books add the tax entry on top,
+ *   so a gross amount here counts the VAT twice.
+ * - `taxentries` — VAT, account 22011 (8.1 %; 2201 is the old 7.7 % account).
+ *   Legacy hard-coded "0.00" here, which was true for courses and wrong for
+ *   all 29 rentals; this sends the real figure, and a mixed invoice sends the
+ *   sum of its taxed lines.
  */
 class RunMyAccounts implements AccountingSystem
 {
+	/** Dienstleistungserlöse (Schulungen). */
+	private const string INCOME_SERVICES = '3400';
+
+	/** Handelserlöse: software licences. */
+	private const string INCOME_TRADE = '3200';
+
+	/** MWST 8.1 %. */
+	private const string TAX_ACCOUNT = '22011';
+
 	public function __construct(
 		private readonly string $baseUrl,
 		private readonly string $apiKey,
@@ -109,8 +125,7 @@ class RunMyAccounts implements AccountingSystem
 	private function payload(Invoice $invoice, bool $cancellation): array
 	{
 		$invoice->loadMissing('items.itemable', 'user', 'companyCourse');
-		$amount = $cancellation ? '-'.$invoice->grand_total : (string) $invoice->grand_total;
-		$vat = $cancellation ? '-'.$invoice->vat : (string) $invoice->vat;
+		$vat = $this->signed((string) $invoice->vat, $cancellation);
 
 		return [
 			'invnumber' => $this->number($invoice).($cancellation ? '_STORNO' : ''),
@@ -126,19 +141,68 @@ class RunMyAccounts implements AccountingSystem
 				'name' => $invoice->customerName(),
 			],
 			'incomeentries' => [
-				'incomeentry' => [
-					'amount' => $amount,
-					'income_accno' => '3400',
-					'description' => '',
-				],
+				'incomeentry' => $this->incomeEntries($invoice, $cancellation),
 			],
 			'taxentries' => [
 				'taxentry' => [
 					'amount' => $vat,
-					'tax_accno' => '2201',
+					'tax_accno' => self::TAX_ACCOUNT,
 				],
 			],
 		];
+	}
+
+	/**
+	 * The net of the lines, summed per income account. One account goes out
+	 * as a single entry, the shape every invoice so far was posted in; only
+	 * an invoice with both kinds of line sends a list.
+	 *
+	 * @return array<string, string>|list<array<string, string>>
+	 */
+	private function incomeEntries(Invoice $invoice, bool $cancellation): array
+	{
+		$sums = [];
+
+		foreach ($invoice->items as $item) {
+			$account = $this->incomeAccount($item->type);
+			$sums[$account] = bcadd($sums[$account] ?? '0.00', $item->taxableAmount(), 2);
+		}
+
+		// No lines to go by: the total less its VAT, as a service.
+		if ($sums === []) {
+			$sums[self::INCOME_SERVICES] = bcsub((string) $invoice->grand_total, (string) $invoice->vat, 2);
+		}
+
+		$entries = [];
+
+		foreach ($sums as $account => $amount) {
+			$entries[] = [
+				'amount' => $this->signed($amount, $cancellation),
+				'income_accno' => (string) $account,
+				'description' => '',
+			];
+		}
+
+		return count($entries) === 1 ? $entries[0] : $entries;
+	}
+
+	/**
+	 * A licence is goods sold on; everything else VIAK bills is its own
+	 * service. The laptop rental and a Firmenkurs's extra lines stay on 3400,
+	 * where they have always been posted.
+	 */
+	private function incomeAccount(InvoiceItemType $type): string
+	{
+		return match ($type) {
+			InvoiceItemType::Licence => self::INCOME_TRADE,
+			InvoiceItemType::Course, InvoiceItemType::Rental, InvoiceItemType::Other => self::INCOME_SERVICES,
+		};
+	}
+
+	/** Negated for a reversal. */
+	private function signed(string $amount, bool $cancellation): string
+	{
+		return $cancellation ? bcsub('0.00', $amount, 2) : $amount;
 	}
 
 	/**

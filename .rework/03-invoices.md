@@ -81,7 +81,8 @@ Two consequences for the build:
 
 ## Run My Accounts — answered 2026-09-14
 
-Licence sales **post exactly like course sales** — same entry, no special case.
+~~Licence sales **post exactly like course sales** — same entry, no special case.~~
+**Superseded 2026-12-15**, see *What goes to the books, corrected* below.
 
 **Nothing may be posted to Run My Accounts while this is in development.** The
 integration is mocked until cutover: a fake client in local/testing, asserted
@@ -655,3 +656,36 @@ closing the original a second time would book a payment that never came; the
 open storno is the money owed back, cleared when it is refunded by hand. Only
 a licence order can reach that case (a paid course seat becomes a credit code,
 [[CancelBooking]]).
+
+## What goes to the books, corrected — 2026-12-15
+
+The first licence sales from the new shop reached Run My Accounts on
+2026-12-15 and VIAK's bookkeeping sent back four findings, on `VIAK_000617`
+(3 × Rhino upgrade, 1'080.00 + 87.48 = 1'167.48):
+
+| Finding | Cause | Now |
+|---|---|---|
+| Booked as 1'167.48 + 87.48, 87.48 left open after the card payment | the payload kept legacy's `amount = grand_total` and `taxincluded: false`, which was only right while the tax entry was legacy's hard-coded 0.00 | income entries carry the **net** of the lines (after discount); net + VAT = `grand_total` |
+| VAT on 2201 | legacy's account, the 7.7 % one | **22011** (8.1 %) |
+| Everything on 3400 | one hard-coded entry | **3200** (Handelserlös) for `LICENCE` lines, **3400** for the rest; an invoice with both sends two income entries |
+| No invoice linked | legacy put a public `/storage/files/{user uuid}/{file}` link in `description`; the rework serves PDFs behind login ([[08-accounts]]) | **open**, see below |
+
+All of it is in [[RunMyAccounts]] and pinned by
+`tests/Unit/RunMyAccountsPayloadTest.php`, which needs no database.
+
+Not verified, because nothing here may post to the live books:
+
+- **Two income entries in one invoice.** Every invoice so far went out with a
+  single `incomeentry` object; a mixed invoice now sends a list of two. A
+  single-account invoice keeps the object shape that is known to work. The
+  first mixed invoice in production wants a look in Run My Accounts.
+- **`RENTAL` and `OTHER` lines stay on 3400**, where they have always been.
+  The bookkeeping named only courses and licences; not asked.
+
+Still owed:
+
+- **The invoices already posted wrong** (every licence invoice from the new
+  shop up to the deploy of this fix) are corrected in Run My Accounts by hand
+  or by the bookkeeping; nothing here re-posts them.
+- **The invoice link.** A link the bookkeeping can open without an account is
+  a public URL to a customer's invoice. Needs a decision before it is built.
