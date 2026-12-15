@@ -344,6 +344,31 @@ app's own host before the switch.
   subscription; the jailed shell has no `crontab` command. From the shell the
   scheduler shows only indirectly: `php artisan queue:failed` empty and the
   `jobs` table at 0.
+- **Software Ops** (`app/Swops`, merged 2026-12-15, Güneş's module; its own
+  `README.md` is the reference) is **off** until its `.env` values are set.
+  The deploy that brings it only needs the usual `migrate --force`, which
+  creates the `swops_*` tables; from then on `/software-ops` answers for
+  admins, empty. To switch on the shadow run (it records, it sends nothing),
+  in this order:
+  1. `.env`: `SWOPS_GMAIL_MAILBOX`, `SWOPS_MANAGED_SINCE` (`YYYY-MM-DD
+     HH:MM:SS`, Swiss time; only orders and mails from then on count),
+     `SWOPS_GMAIL_CLIENT_ID`, `SWOPS_GMAIL_CLIENT_SECRET`,
+     `SWOPS_GMAIL_REFRESH_TOKEN` (a token of that mailbox, scope
+     `gmail.modify` only).
+  2. `php artisan swops:import-articles <path to comline_articles.json>`,
+     once. The file is not in the repo.
+  3. `.env`: `SWOPS_ENABLED=true`. Where the configuration is cached,
+     `php artisan config:cache` after this and after every other `.env`
+     change, or the change has no effect.
+  4. `php artisan swops:fetch-mail` by hand: it proves the Gmail sign-in, and
+     nothing is processed before a fetch has succeeded.
+
+  The scheduler then runs `swops:process` every minute, `swops:fetch-mail`
+  every five and `swops:daily` at 08:00, through the existing crontab line.
+  Check: `php artisan swops:report` (prints customer mail texts, so over SSH
+  only). Off again: `SWOPS_ENABLED=false`, and the cache as in step 3. Still
+  owed by Güneş on 2026-12-15: the articles file, the Gmail values, the
+  mailbox and the cutoff.
 - **The old app** stays in the visualisierungs-akademie.ch subscription as the
   rollback for a few weeks after the cutover. Then: a dump of its database and
   a zip of its storage kept, the folder and database removed, with the shop
