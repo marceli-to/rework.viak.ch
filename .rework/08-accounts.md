@@ -215,6 +215,12 @@ participation confirmation is fetchable without authenticating** — 1,162
 document rows across 340 user directories, protected only by the uuid in the
 path.
 
+**Reopened for invoices, 2026-12-15** (Marcel): VIAK's bookkeeping opens them
+from Run My Accounts without an account, so an invoice PDF answers again at
+legacy's address and at a new one, through a route and a document row.
+Participation confirmations stay behind the login (`03-invoices.md`, *The
+invoice link*).
+
 **And 239 participant lists are loose in the same public directory.**
 `DocumentController::participantsList` writes
 `viak-teilnehmerliste-{date}-{random}.pdf` straight into

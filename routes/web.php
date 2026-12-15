@@ -481,6 +481,22 @@ Route::prefix('{locale}')
 	});
 
 /*
+ * An invoice's PDF, for whoever holds its link: VIAK's bookkeeping, from Run
+ * My Accounts ([[DocumentController]], 2026-12-15). The second is legacy's
+ * address, which the entries posted before the rework link to. Declared
+ * before `/dokumente/{document}`; `public/storage` has no `files` folder, so
+ * the web server finds no file there and hands the request on.
+ */
+Route::get('/dokumente/rechnung/{invoice:uuid}', [DocumentController::class, 'publicInvoice'])
+	->middleware('throttle:60,1')
+	->name('documents.public-invoice');
+
+Route::get('/storage/files/{uuid}/{filename}', [DocumentController::class, 'legacyInvoice'])
+	->whereUuid('uuid')
+	->middleware('throttle:60,1')
+	->name('documents.legacy-invoice');
+
+/*
  * Generated PDFs, behind the session guard and a policy ([[08-accounts]]).
  * Legacy served these straight off the public disk.
  */

@@ -51,6 +51,7 @@ function invoiceForTheBooks(array $lines): Invoice
 	]);
 
 	return $invoice
+		->forceFill(['uuid' => '0b1f6c1e-5f0a-4c53-9d0e-2f7a1d6f3c11'])
 		->setRelation('items', $items)
 		->setRelation('user', new User(['firstname' => 'Test', 'name' => 'Kunde']))
 		->setRelation('companyCourse', null);
@@ -146,4 +147,16 @@ it('negates every entry of a reversal', function () {
 	expect($payload['invnumber'])->toBe('VIAK_000617_STORNO')
 		->and($payload['incomeentries']['incomeentry']['amount'])->toBe('-1080.00')
 		->and($payload['taxentries']['taxentry']['amount'])->toBe('-87.48');
+});
+
+/**
+ * The bookkeeping checks each entry against its invoice, so the entry links
+ * to the PDF, as legacy's did ([[DocumentController::publicInvoice]]).
+ */
+it('links the entry to the invoice PDF', function () {
+	$payload = postedToTheBooks(invoiceForTheBooks([[InvoiceItemType::Licence, '1080.00']]));
+
+	expect($payload['description'])->toBe(
+		'Line 0 (<a href="'.url('/dokumente/rechnung/0b1f6c1e-5f0a-4c53-9d0e-2f7a1d6f3c11').'" target="_blank">Rechnung</a>)'
+	);
 });

@@ -25,6 +25,9 @@ use RuntimeException;
  * - `invnumber` — `VIAK_000123`, plus `_STORNO` for a reversal
  * - `ordnumber` — the booking number, where there is one. A licence sale has
  *   no booking; the field goes out empty rather than inventing a number.
+ * - `description` — what was sold, then a link to the invoice PDF, as legacy
+ *   sent it: the bookkeeping checks each entry against its document
+ *   ([[DocumentController::publicInvoice]]).
  * - `incomeentries` — **net** amounts, one entry per income account: 3400
  *   (Dienstleistungserlöse) for courses, 3200 (Handelserlöse) for licences,
  *   so an invoice with both is split (VIAK's bookkeeping, 2026-12-15).
@@ -134,7 +137,7 @@ class RunMyAccounts implements AccountingSystem
 			'ar_accno' => '1100',
 			'transdate' => $invoice->date->toIso8601String(),
 			'duedate' => $invoice->due_at?->toIso8601String(),
-			'description' => $invoice->items->pluck('description')->implode('; '),
+			'description' => $invoice->items->pluck('description')->implode('; ').' (<a href="'.route('documents.public-invoice', $invoice).'" target="_blank">Rechnung</a>)',
 			'taxincluded' => 'false',
 			'customer' => [
 				'customernumber' => $this->customerNumber($invoice),

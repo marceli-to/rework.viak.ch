@@ -668,7 +668,7 @@ The first licence sales from the new shop reached Run My Accounts on
 | Booked as 1'167.48 + 87.48, 87.48 left open after the card payment | the payload kept legacy's `amount = grand_total` and `taxincluded: false`, which was only right while the tax entry was legacy's hard-coded 0.00 | income entries carry the **net** of the lines (after discount); net + VAT = `grand_total` |
 | VAT on 2201 | legacy's account, the 7.7 % one | **22011** (8.1 %) |
 | Everything on 3400 | one hard-coded entry | **3200** (Handelserlös) for `LICENCE` lines, **3400** for the rest; an invoice with both sends two income entries |
-| No invoice linked | legacy put a public `/storage/files/{user uuid}/{file}` link in `description`; the rework serves PDFs behind login ([[08-accounts]]) | **open**, see below |
+| No invoice linked | legacy put a public `/storage/files/{user uuid}/{file}` link in `description`; the rework serves PDFs behind login ([[08-accounts]]) | `description` ends in a link to `/dokumente/rechnung/{invoice uuid}`, public; see *The invoice link* below |
 
 All of it is in [[RunMyAccounts]] and pinned by
 `tests/Unit/RunMyAccountsPayloadTest.php`, which needs no database.
@@ -687,5 +687,32 @@ Still owed:
 - **The invoices already posted wrong** (every licence invoice from the new
   shop up to the deploy of this fix) are corrected in Run My Accounts by hand
   or by the bookkeeping; nothing here re-posts them.
-- **The invoice link.** A link the bookkeeping can open without an account is
-  a public URL to a customer's invoice. Needs a decision before it is built.
+
+### The invoice link, and the old ones — decided 2026-12-15 (Marcel)
+
+**An invoice PDF is public to whoever holds its link; nothing else is.** The
+bookkeeping checks each entry against its invoice and has no account here, and
+the 569 entries legacy posted all link to
+`https://visualisierungs-akademie.ch/storage/files/{user uuid}/{filename}`,
+which answered 404 from the switch on. Two routes, both in
+[[DocumentController]], both without a login:
+
+| Route | For |
+|---|---|
+| `/storage/files/{uuid}/{filename}` | legacy's address. The port kept the uuids and the filenames, so the old links work unchanged; nothing in Run My Accounts has to be edited |
+| `/dokumente/rechnung/{invoice uuid}` | what `description` links to from now on. By invoice, not by filename: the filename carries the invoice's date and changes when the date does ([[RenderInvoice]]) |
+
+- **Invoices only.** The legacy route goes through the `user_documents` row
+  and asks for type `INVOICE`: a participation confirmation, or a loose file
+  with no row, answers 404. This reverses finding 3 of `08-accounts.md` for
+  invoices and for nothing else.
+- Shown inline, `no-store`, `X-Robots-Tag: noindex`, 60 requests a minute.
+- A Firmenkurs's invoice has no document row; the new route serves it from
+  [[Invoice::companyPdfPath]]. Legacy had none, so the old route needs none.
+- **The link is posted before the PDF exists**: [[IssueInvoice]] records the
+  invoice and the PDF is rendered after. It answers 404 for that moment.
+- **Check after the deploy** that an old link opens: the request has to reach
+  Laravel, so `public/storage` must hold no `files` folder and the web server
+  must not answer a missing `.pdf` itself.
+
+Pinned by `tests/Feature/Documents/PublicInvoiceLinkTest.php`.

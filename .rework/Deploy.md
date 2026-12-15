@@ -336,6 +336,15 @@ app's own host before the switch.
   all 232 rows of `3d-software_alle_URLs_neu.xlsx`: every one lands on a 200.
   Check: `curl -sI https://www.3d-software.ch/public/Kontakt/` answers 301
   straight to `https://visualisierungs-akademie.ch/de/kontakt`.
+- **Invoice PDFs are public by link** (2026-12-15, `03-invoices.md`): the
+  links VIAK's bookkeeping holds in Run My Accounts. Legacy's address,
+  `/storage/files/{user uuid}/{filename}`, is a route now, not a folder: the
+  request has to reach Laravel, so **`storage/app/public` must hold no
+  `files` folder**. Check after the deploy that brings it:
+  `curl -sI https://visualisierungs-akademie.ch/storage/files/<a link from Run My Accounts>`
+  answers 200 with `content-type: application/pdf`. The entries Run My
+  Accounts receives depend on `APP_URL` being the live domain: the link in
+  each entry is built from it.
 - **Logs are daily** (`LOG_STACK=daily`): `storage/logs/laravel-<date>.log`,
   written in Swiss time, and there is no `laravel.log`. A day without a file
   is a day without an error. `grep "production.ERROR" storage/logs/laravel-*.log`.
