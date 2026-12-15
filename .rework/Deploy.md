@@ -336,6 +336,14 @@ app's own host before the switch.
   all 232 rows of `3d-software_alle_URLs_neu.xlsx`: every one lands on a 200.
   Check: `curl -sI https://www.3d-software.ch/public/Kontakt/` answers 301
   straight to `https://visualisierungs-akademie.ch/de/kontakt`.
+- **Logs are daily** (`LOG_STACK=daily`): `storage/logs/laravel-<date>.log`,
+  written in Swiss time, and there is no `laravel.log`. A day without a file
+  is a day without an error. `grep "production.ERROR" storage/logs/laravel-*.log`.
+  The server's own clock (`ls -l`) is UTC.
+- **The crontab is in Plesk**, *Geplante Aufgaben* of the 3d-software.ch
+  subscription; the jailed shell has no `crontab` command. From the shell the
+  scheduler shows only indirectly: `php artisan queue:failed` empty and the
+  `jobs` table at 0.
 - **The old app** stays in the visualisierungs-akademie.ch subscription as the
   rollback for a few weeks after the cutover. Then: a dump of its database and
   a zip of its storage kept, the folder and database removed, with the shop
