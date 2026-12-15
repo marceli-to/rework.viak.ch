@@ -689,7 +689,9 @@ Still owed:
   deletes the entries in Run My Accounts, then, in production and after the
   deploy of this fix, `php artisan invoices:repost 000617 <the other>`
   ([[RepostInvoices]]) posts each again with its card payment. It refuses an
-  invoice the books still answer for. **Not run yet.**
+  invoice the books still answer for. **Not run yet** (planned for Thursday
+  2026-12-17, once the bookkeeping has deleted the entries). The fix has been
+  live since the evening of 2026-12-15, so only that day's entries are wrong.
 
 ### The invoice link, and the old ones — decided 2026-12-15 (Marcel)
 
@@ -714,8 +716,9 @@ which answered 404 from the switch on. Two routes, both in
   [[Invoice::companyPdfPath]]. Legacy had none, so the old route needs none.
 - **The link is posted before the PDF exists**: [[IssueInvoice]] records the
   invoice and the PDF is rendered after. It answers 404 for that moment.
-- **Check after the deploy** that an old link opens: the request has to reach
-  Laravel, so `public/storage` must hold no `files` folder and the web server
-  must not answer a missing `.pdf` itself.
+- **Deployed to production 2026-12-15, evening, and an old link opens**
+  (Marcel). The request has to reach Laravel, so `public/storage` must hold
+  no `files` folder and the web server must not answer a missing `.pdf`
+  itself.
 
 Pinned by `tests/Feature/Documents/PublicInvoiceLinkTest.php`.
