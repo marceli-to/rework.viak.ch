@@ -330,6 +330,12 @@ app's own host before the switch.
   kept. Nothing to set in Plesk; the subdomain keeps the app's `public/` as
   its document root. Check: `curl -sI https://production.viak.ch/de` answers
   301 to `https://visualisierungs-akademie.ch/de`.
+- **3d-software.ch skips Laravel's trailing-slash rule** in `public/.htaccess`
+  (2026-12-15): with it, the 96 old shop URLs ending in `/` took two 301s,
+  the first to the same path without its slash on 3d-software.ch. Checked on
+  all 232 rows of `3d-software_alle_URLs_neu.xlsx`: every one lands on a 200.
+  Check: `curl -sI https://www.3d-software.ch/public/Kontakt/` answers 301
+  straight to `https://visualisierungs-akademie.ch/de/kontakt`.
 - **The old app** stays in the visualisierungs-akademie.ch subscription as the
   rollback for a few weeks after the cutover. Then: a dump of its database and
   a zip of its storage kept, the folder and database removed, with the shop
