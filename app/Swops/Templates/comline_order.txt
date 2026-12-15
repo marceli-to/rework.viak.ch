@@ -1,0 +1,14 @@
+Hallo zusammen
+
+Gerne bestelle ich als Reseller:
+
+{{comline.items}}
+
+Bestellnummer 3D-software.ch Shop: {{order.number}}
+
+E-Mail für den Account (bitte genau diese Adresse verwenden): {{order.delivery_email}}
+
+Kunde: {{order.customer_name}}
+
+Danke & freundliche Grüsse
+{{signature}}

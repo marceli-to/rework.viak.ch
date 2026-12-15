@@ -1,0 +1,18 @@
+Grüezi {{order.customer_name}}
+
+Ihre Bestellung {{order.number}} wurde ausgeführt: {{item.quantity}} x {{item.title}}.
+
+Die Lizenz ist im Maxon-Account mit der E-Mail-Adresse {{order.delivery_email}} verfügbar: https://my.maxon.net/
+Falls für diese Adresse noch kein Maxon-Account besteht, registrieren Sie sich bitte mit dieser Adresse unter https://my.maxon.net/. Die Lizenz ist danach umgehend verfügbar. Maxon versendet keine separate Bestätigung.
+
+Für die Aktivierung laden Sie die Maxon App unter https://www.maxon.net/de/downloads herunter und melden sich dort mit Ihrem Account an.
+
+{{personal_text}}
+
+Wenn Sie Fragen haben, stehe ich Ihnen gerne zur Verfügung.
+
+Wir bieten auch Kurse für Visualisierungssoftware an. Eine Übersicht finden Sie hier: https://visualisierungs-akademie.ch/de/kurse
+Als Softwarekunde erhalten Sie dafür einen Kursgutschein im Wert von CHF 50. Melden Sie sich einfach bei uns.
+
+Freundliche Grüsse
+{{signature}}
