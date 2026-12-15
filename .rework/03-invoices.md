@@ -684,9 +684,12 @@ Not verified, because nothing here may post to the live books:
 
 Still owed:
 
-- **The invoices already posted wrong** (every licence invoice from the new
-  shop up to the deploy of this fix) are corrected in Run My Accounts by hand
-  or by the bookkeeping; nothing here re-posts them.
+- **The invoices already posted wrong** (the licence invoices of 2026-12-15,
+  two by the bookkeeping's count, `VIAK_000617` among them): the bookkeeping
+  deletes the entries in Run My Accounts, then, in production and after the
+  deploy of this fix, `php artisan invoices:repost 000617 <the other>`
+  ([[RepostInvoices]]) posts each again with its card payment. It refuses an
+  invoice the books still answer for. **Not run yet.**
 
 ### The invoice link, and the old ones — decided 2026-12-15 (Marcel)
 

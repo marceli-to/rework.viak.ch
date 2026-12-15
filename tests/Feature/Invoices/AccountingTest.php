@@ -113,3 +113,48 @@ it('does not move the payment date, or the deadline, when it syncs again', funct
 	expect($invoice->fresh()->paid_at->toDateString())->toBe('2026-03-01')
 		->and($invoice->fresh()->due_at->toDateString())->toBe('2026-02-20');
 });
+
+/**
+ * An entry that went out wrong is deleted in Run My Accounts and posted
+ * again ([[RepostInvoices]]): the licence invoices of 2026-12-15.
+ */
+it('posts an invoice and its card payment again', function () {
+	$invoice = Invoice::factory()->paid()->create(['number' => '000617', 'card_payment' => 'pi_test', 'card_payment_method' => 'card']);
+
+	$this->artisan('invoices:repost', ['numbers' => ['VIAK_000617']])
+		->expectsOutputToContain('000617: posted')
+		->assertSuccessful();
+
+	$accounting = app(AccountingSystem::class);
+
+	expect($accounting->recordedNumbers())->toBe(['000617'])
+		->and($accounting->payments)->toBe(['000617']);
+});
+
+it('posts no payment for an invoice that was not paid by card', function () {
+	Invoice::factory()->create(['number' => '000618']);
+
+	$this->artisan('invoices:repost', ['numbers' => ['000618']])->assertSuccessful();
+
+	expect(app(AccountingSystem::class)->recordedNumbers())->toBe(['000618'])
+		->and(app(AccountingSystem::class)->payments)->toBe([]);
+});
+
+it('refuses to post an invoice the books still have', function () {
+	$invoice = Invoice::factory()->create(['number' => '000619']);
+	app(AccountingSystem::class)->reports('000619', InvoiceStatus::Open);
+
+	$this->artisan('invoices:repost', ['numbers' => ['000619']])
+		->expectsOutputToContain('still in the books')
+		->assertFailed();
+
+	expect(app(AccountingSystem::class)->recorded)->toBe([]);
+});
+
+it('refuses a cancelled invoice and a number it does not know', function () {
+	Invoice::factory()->cancelled()->create(['number' => '000620']);
+
+	$this->artisan('invoices:repost', ['numbers' => ['000620', '999999']])->assertFailed();
+
+	expect(app(AccountingSystem::class)->recorded)->toBe([]);
+});
