@@ -58,6 +58,10 @@
 	:description="$software->getTranslation('seo_description', $locale, false) ?: null"
 	:keywords="$software->getTranslation('seo_tags', $locale, false) ?: null"
 	:image="$og ? '/storage/uploads/'.$og->file : null"
+	:schema="[\App\Support\StructuredData::breadcrumbs([
+		['Angebote', \App\Support\SiteUrl::offers()],
+		[$title, \App\Support\SiteUrl::software($software->getTranslation('slug', $locale))],
+	])]"
 >
 	<article class="text-teal sm:flex sm:flex-col">
 		<figure class="mb-24 sm:mb-32">
@@ -67,7 +71,8 @@
 					ratio="16/9"
 					sizes="(min-width: 1132px) 1068px, 100vw"
 					:max-width="1600"
-					:alt="$title"
+					{{-- The picture's own alt text first (media:import-alts, 2026-12-16). --}}
+					:alt="$visuals->first()->alt ?: $title"
 					loading="eager"
 					fetchpriority="high"
 					class="block w-full"

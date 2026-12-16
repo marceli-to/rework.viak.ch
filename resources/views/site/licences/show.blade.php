@@ -35,6 +35,14 @@
 	heading="Software"
 	:description="$lead ?: null"
 	:image="$og ? '/storage/uploads/'.$og->file : null"
+	:schema="[
+		...\App\Support\StructuredData::licences($software),
+		\App\Support\StructuredData::breadcrumbs([
+			['Angebote', \App\Support\SiteUrl::offers()],
+			['Software', \App\Support\SiteUrl::softwareIndex()],
+			[$title, \App\Support\SiteUrl::licences($software->getTranslation('slug', $locale))],
+		]),
+	]"
 >
 	<article class="text-teal sm:flex sm:flex-col">
 		<figure class="mb-24 sm:mb-32">
@@ -44,7 +52,8 @@
 					ratio="16/9"
 					sizes="(min-width: 1132px) 1068px, 100vw"
 					:max-width="1600"
-					:alt="$angebot"
+					{{-- The picture's own alt text first (media:import-alts, 2026-12-16). --}}
+					:alt="$visuals->first()->alt ?: $angebot"
 					loading="eager"
 					fetchpriority="high"
 					class="block w-full"

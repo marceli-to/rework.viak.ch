@@ -308,7 +308,26 @@ easier to do while the templates are being rebuilt than afterwards.
 each listed expert, on the canonical host, 46 URLs against the local port.
 `robots.txt` names it. `SitemapTest` opens every URL in it and checks that the
 page calls exactly that URL canonical. Left for cutover: submitting it in
-Search Console.
+Search Console (`Deploy.md`, step 6, since 2026-12-15).
+
+**2026-12-15, branch `seo-geo`:** the check before go-live
+(`09-public-site.md`, *SEO and GEO*). Shop URLs by article number, unlisted
+experts 301 to Über uns, the *Was ist …?* pages in the sitemap, JSON-LD on
+every public page. Copy is Oliver's (`Open-Questions.md` #84, #85).
+
+**2026-12-16, after the audit on production** (`09-public-site.md`, *The audit
+after the switch*): `/de/de/…` 301s, the `auth` screens are `noindex`,
+`/de/angebote` is in the sitemap, descriptions are one line of 160. Open:
+
+- [ ] Nine course texts link legacy's `/de/kurs/{slug}/{uuid}`:
+      `content:relink` is built, it runs on production after the deploy
+      (`Deploy.md`, step 6).
+- [x] Course and Angebot cards: `alt` from the title where the image has none
+      (661 of 737 images empty).
+- [ ] Alt texts for the 73 public pictures, `database/data/media-alts.json`:
+      `media:import-alts --write` on production after the deploy
+      (`Deploy.md`, step 6). Oliver may want to read the file first.
+- [ ] Measure Core Web Vitals on production (PageSpeed quota).
 
 One unrelated thing worth doing at the same time, already noted in
 `00-foundation.md`: `head.blade.php` loads a second Typekit kit, `kcs4ept`

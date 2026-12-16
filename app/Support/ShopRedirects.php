@@ -24,10 +24,19 @@ use Illuminate\Database\Eloquent\Builder;
  * - `software:rhinoceros`: an Angebot page;
  * - `path:/de/kontakt`: a fixed page.
  *
- * **A path the map does not name, or whose chain finds nothing, goes to the
- * software list**: the old shop's place on the new site. Maxwell's pages are
- * not in the map (the client: deactivate Maxwell, ignore it for the
- * redirects), so they land there too.
+ * **A product path the map does not name goes by its article number**
+ * (2026-12-15, `.rework/09-public-site.md` *SEO and GEO*). Shopware serves
+ * one product under every name it ever had, `/public/{name}/{article}`, and
+ * Google holds some of the other names: four that rank were missing from the
+ * map, among them `Enscape-ArchDesign-Collection-…/ENC-1012` where the map
+ * has `enscape-collection-…/enc-1012`. So an unknown path whose last segment
+ * is an article number takes the chain of a mapped path with the same
+ * number, and failing that `sku:` it directly.
+ *
+ * **Anything else the map does not name, or whose chain finds nothing, goes
+ * to the software list**: the old shop's place on the new site. Maxwell's
+ * pages are not in the map (the client: deactivate Maxwell, ignore it for
+ * the redirects), so they land there too.
  */
 class ShopRedirects
 {
@@ -41,7 +50,7 @@ class ShopRedirects
 	 */
 	public static function resolve(string $path): array
 	{
-		$chain = self::map()[self::normal($path)] ?? null;
+		$chain = self::map()[self::normal($path)] ?? self::byArticle($path);
 
 		if ($chain === null) {
 			return ['target' => SiteUrl::softwareIndex('de'), 'via' => 'unmapped', 'fallback' => true];
@@ -64,6 +73,29 @@ class ShopRedirects
 			true,
 			flags: JSON_THROW_ON_ERROR,
 		);
+	}
+
+	/**
+	 * The chain for an unmapped path that ends in an article number: a mapped
+	 * path's with the same number, else the number itself. Shopware's are
+	 * three characters and four or five digits (`RHN-1121`, `C4D-1101`,
+	 * `LUM-10260`) or its own `SW10267`.
+	 */
+	private static function byArticle(string $path): ?string
+	{
+		$article = basename(self::normal($path));
+
+		if (! preg_match('/^(?:[a-z0-9]{3}-\d{4,5}|sw\d{5})$/', $article)) {
+			return null;
+		}
+
+		foreach (self::map() as $mapped => $chain) {
+			if (str_ends_with($mapped, '/'.$article)) {
+				return $chain;
+			}
+		}
+
+		return 'sku:'.mb_strtoupper($article);
 	}
 
 	public static function normal(string $path): string

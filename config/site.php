@@ -158,6 +158,20 @@ return [
 		'keywords' => 'Visualisierungs-Akademie Schweiz: Seminare, Kurse, Schulung, Weiterbildung, Workshops, Graphic Recording und Visualisierungen in Strategie, Change, Innovation, Vision, 3D-Software, Zeichnen',
 
 		'image' => '/assets/img/viak-og.jpg',
+
+		/*
+		 * The school in structured data ([[StructuredData::organization]],
+		 * 2026-12-15): what the Kontakt page and the homepage's links say.
+		 * The address comes from `documents.creditor`.
+		 */
+		'organization' => [
+			'email' => 'hallo@visualisierungs-akademie.ch',
+			'telephone' => '+41 43 501 40 40',
+			'same_as' => [
+				'https://www.facebook.com/ViAkSchweiz',
+				'https://www.instagram.com/viak.ch/',
+			],
+		],
 	],
 
 ];

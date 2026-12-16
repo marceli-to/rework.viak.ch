@@ -33,6 +33,7 @@ use App\Http\Controllers\Site\TrainingController;
 use App\Http\Middleware\SetLocaleFromUrl;
 use App\Support\SiteUrl;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -477,6 +478,28 @@ Route::prefix('{locale}')
 								->name("{$locale}.expert.event.file.destroy");
 						});
 				});
+
+			/*
+			 * **The locale twice, `/de/de/…`, 301s to the path with it once**
+			 * ([[09-public-site]], *SEO audit 2026-12-16*). Course descriptions
+			 * written on legacy link `../../de/kurs/…` and `../../de/kontakt`,
+			 * relative links that resolve to `/de/de/…` from a course page and
+			 * were 404s on the live site. A legacy course URL is sent straight
+			 * to the course, one hop rather than two; anything else to its path
+			 * with the prefix once, and the routes above take it from there.
+			 * Last in the group, so it shadows nothing.
+			 */
+			Route::get($locale.'/{path}', function (Request $request, string $path) use ($locale, $segments) {
+				if (preg_match('#^'.preg_quote($segments['course'], '#').'/([^/]+)/([0-9a-f-]{36})$#i', $path, $m)) {
+					return app(CourseController::class)->redirectLegacy($m[1], $m[2]);
+				}
+
+				$query = $request->getQueryString();
+
+				return redirect('/'.$locale.'/'.$path.($query ? "?{$query}" : ''), 301);
+			})
+				->where('path', '.*')
+				->name("{$locale}.locale-twice");
 		}
 	});
 

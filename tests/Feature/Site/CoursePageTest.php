@@ -49,6 +49,24 @@ it('titles the tab with the course and the header row with Kurse', function () {
 	$response->assertSee('>Kurse</h1>', false);
 });
 
+/**
+ * Editors' `seo_description` carried line breaks and ran to 315 characters
+ * (*SEO audit 2026-12-16*): the head gets one line, cut at a word.
+ */
+it('describes the course in one line of at most 160 characters', function () {
+	$long = "Rhino Einstieg: Basiskurs für PraktikerInnen\nIntensiver Workshop an der Akademie ".str_repeat('mit vielen Wörtern ', 12);
+
+	$html = coursePage(detailCourse(['seo_description' => ['de' => $long]]))->assertOk()->getContent();
+
+	preg_match('#<meta name="description" content="([^"]*)">#', $html, $match);
+	$description = html_entity_decode($match[1]);
+
+	expect($description)->toStartWith('Rhino Einstieg: Basiskurs für PraktikerInnen Intensiver Workshop')
+		->not->toContain("\n")
+		->toEndWith('…')
+		->and(mb_strlen($description))->toBeLessThanOrEqual(161);
+});
+
 it('shows a collapsible only when it has something in it', function () {
 	coursePage(detailCourse())
 		->assertSee('Aktuelle Kurse')

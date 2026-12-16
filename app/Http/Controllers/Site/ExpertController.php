@@ -20,6 +20,13 @@ class ExpertController extends Controller
 	/**
 	 * Resolved by **uuid**, as legacy does; the slug is decorative and a stale
 	 * one 301s to the current spelling ([[SiteUrl::expert]]).
+	 *
+	 * **An expert who is no longer listed 301s to *Über uns***, the page that
+	 * lists the experts (2026-12-15, `09-public-site.md` *SEO and GEO*). Expert
+	 * pages are indexed and some bring visitors from Google (Oliver Schmid's,
+	 * Semrush 2026-12-11); unlisting an expert in the dashboard would have
+	 * turned that into a 404. Someone holding the role without a profile never
+	 * had a page, and still 404s.
 	 */
 	public function show(string $slug, string $uuid): View|RedirectResponse
 	{
@@ -27,7 +34,13 @@ class ExpertController extends Controller
 			->publiclyListedExperts()
 			->where('users.uuid', $uuid)
 			->with(['expertProfile', 'media', 'eventsAsExpert' => self::teaching(...)])
-			->firstOrFail();
+			->first();
+
+		if ($expert === null) {
+			abort_unless(User::query()->where('uuid', $uuid)->whereHas('expertProfile')->exists(), 404);
+
+			return redirect(SiteUrl::about(), 301);
+		}
 
 		if ($slug !== SiteUrl::expertSlug($expert)) {
 			return redirect(SiteUrl::expert($expert), 301);

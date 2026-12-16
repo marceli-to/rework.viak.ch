@@ -42,6 +42,14 @@
 	:description="$course->getTranslation('seo_description', $locale, false) ?: null"
 	:keywords="$course->getTranslation('seo_tags', $locale, false) ?: null"
 	:image="$og ? '/storage/uploads/'.$og->file : null"
+	:schema="[
+		\App\Support\StructuredData::course($course, $course->events, $og),
+		\App\Support\StructuredData::breadcrumbs([
+			['Angebote', \App\Support\SiteUrl::offers()],
+			['Kurse', \App\Support\SiteUrl::courses()],
+			[$title, \App\Support\SiteUrl::course($course->getTranslation('slug', $locale))],
+		]),
+	]"
 >
 	{{-- `layout/_article.scss:20` — `article.content-text-media`. Everything in
 	     it is teal, headings and body copy alike, and `is-course` is the one
@@ -60,7 +68,8 @@
 					ratio="16/9"
 					sizes="(min-width: 1132px) 1068px, 100vw"
 					:max-width="1600"
-					:alt="$title"
+					{{-- The picture's own alt text first (media:import-alts, 2026-12-16). --}}
+					:alt="$visuals->first()->alt ?: $title"
 					loading="eager"
 					fetchpriority="high"
 					class="block w-full"

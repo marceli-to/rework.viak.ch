@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\Course;
 use App\Models\LicenceProduct;
 use App\Models\LicenceVariant;
+use App\Models\Media;
 use App\Models\Project;
 use App\Models\Software;
 
@@ -28,6 +29,25 @@ it('renders the title, lead and text, and the picked courses in their order', fu
 		->assertSee('<title>Räume visualisieren • Visualisierungs-Akademie</title>', false)
 		->assertSeeInOrder(['Räume visualisieren', 'Ein Projekt überzeugend zeigen.', 'Für Architekt:innen.', 'Twinmotion Einführungskurs', 'Lumion Einstiegskurs'])
 		->assertDontSee('Entwurf');
+});
+
+/**
+ * A card's picture says what the card is about when the image has no alt text
+ * of its own: 661 of 737 images were empty (*SEO audit 2026-12-16*).
+ */
+it('gives a course card’s picture the course’s title, unless the image has its own alt', function () {
+	$project = Project::factory()->create(['slug' => ['de' => 'raeume-visualisieren']]);
+	$plain = Course::factory()->create(['title' => ['de' => 'Lumion Einstiegskurs']]);
+	$described = Course::factory()->create(['title' => ['de' => 'Twinmotion Einführungskurs']]);
+	Media::factory()->for($plain, 'mediable')->create(['file' => 'lumion.jpg', 'is_teaser' => true, 'alt' => null]);
+	Media::factory()->for($described, 'mediable')->create(['file' => 'twinmotion.jpg', 'is_teaser' => true, 'alt' => 'Ein Wohnraum in Twinmotion']);
+	$project->courses()->attach($plain, ['order' => 1]);
+	$project->courses()->attach($described, ['order' => 2]);
+
+	$this->get('/de/vorhaben/raeume-visualisieren')
+		->assertOk()
+		->assertSee('alt="Lumion Einstiegskurs"', false)
+		->assertSee('alt="Ein Wohnraum in Twinmotion"', false);
 });
 
 it('lists the picked software after the courses, only what the shop sells', function () {

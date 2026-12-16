@@ -98,15 +98,18 @@ class CheckLegacyUrls extends Command
 			$urls[] = [$course->publish ? 'course' : 'course, unpublished', "/de/kurs/{$slug}/{$course->uuid}", (bool) $course->publish];
 		}
 
+		// Every expert, not only the listed ones: legacy serves an unlisted
+		// expert's page too, and it may be indexed. Those land on Über uns
+		// ([[ExpertController::show]], 2026-12-15).
 		$experts = $legacy->table('users')
 			->join('role_user', 'role_user.user_id', '=', 'users.id')
 			->where('role_user.role_id', 2)
-			->where('users.publish', 1)->where('users.visible', 1)->whereNull('users.deleted_at')
-			->orderBy('users.id')->get(['users.uuid', 'users.firstname', 'users.name']);
+			->whereNull('users.deleted_at')
+			->orderBy('users.id')->get(['users.uuid', 'users.firstname', 'users.name', 'users.publish', 'users.visible']);
 
 		foreach ($experts as $expert) {
 			$slug = SiteUrl::expertSlug(new User(['first_name' => $expert->firstname, 'last_name' => $expert->name]));
-			$urls[] = ['expert', "/de/experte/{$slug}/{$expert->uuid}", true];
+			$urls[] = [$expert->publish && $expert->visible ? 'expert' : 'expert, unlisted', "/de/experte/{$slug}/{$expert->uuid}", true];
 		}
 
 		// Only the owners `port:media` carries; legacy's News images are not

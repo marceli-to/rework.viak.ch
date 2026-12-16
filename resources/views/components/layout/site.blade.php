@@ -30,6 +30,8 @@
 	'heading' => null,
 	// Kept out of search engines: an internal page such as *Projektstand*.
 	'noindex' => false,
+	// What the page is about, as JSON-LD nodes ([[StructuredData]]).
+	'schema' => [],
 ])
 
 @php
@@ -48,7 +50,9 @@
 
 	$seo = [
 		'title' => $title ? $title.' • '.config('app.name') : config('app.name'),
-		'description' => $description ?? config('site.seo.description'),
+		// One line, cut at a word ([[Seo::excerpt]]): editors' descriptions
+		// carry line breaks and run long (*SEO audit 2026-12-16*).
+		'description' => \App\Support\Seo::excerpt($description ?? config('site.seo.description'), 160),
 		'keywords' => $keywords ?? config('site.seo.keywords'),
 		'image' => \App\Support\SiteUrl::canonical($image ?? config('site.seo.image')),
 		'url' => \App\Support\SiteUrl::canonical($canonical ?? request()->getPathInfo()),
@@ -74,6 +78,13 @@
 	<meta name="keywords" content="{{ $seo['keywords'] }}">
 	@if ($noindex)
 		<meta name="robots" content="noindex, nofollow">
+	@elseif ($auth)
+		{{-- Signing in, the basket, the checkout and the portals: legacy's
+		     `is-auth` screens, none of them a page anyone searches for. The
+		     basket and the sign-up form were indexable on the live site, under
+		     the default description ([[09-public-site]], *SEO audit
+		     2026-12-16*). `follow`: their links lead back into the site. --}}
+		<meta name="robots" content="noindex">
 	@endif
 
 	{{-- Neither of these exists on the live site. Legacy has no canonical
@@ -91,6 +102,18 @@
 	<meta property="og:url" content="{{ $seo['url'] }}">
 	<meta property="og:image" content="{{ $seo['image'] }}">
 	<meta property="og:site_name" content="{{ config('app.name') }}">
+
+	{{-- Structured data, new and not parity ([[StructuredData]], 2026-12-15):
+	     the school and the website on every page a search engine may see,
+	     and what the page adds. One `@graph`, so the nodes refer to each
+	     other by `@id`. `JSON_HEX_TAG` keeps a `</script>` in a course text
+	     from ending the tag. --}}
+	@unless ($noindex || $auth)
+		<script type="application/ld+json">{!! json_encode([
+			'@context' => 'https://schema.org',
+			'@graph' => [\App\Support\StructuredData::organization(), \App\Support\StructuredData::website(), ...$schema],
+		], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+	@endunless
 
 	<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
 	<link rel="icon" type="image/svg+xml" href="/favicon.svg">

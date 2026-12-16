@@ -471,7 +471,7 @@ app's own host before the switch.
    there (the courses live under `/de/angebote` since 2026-10-29) ([[CheckLegacyUrls]], `Todo.md`, *The
    redirect map*). Under Herd, `/robots.txt` and `/favicon.ico` fail falsely.
    **And `php artisan port:check-shop-urls --base=https://<the new server>`**
-   (2026-11-12): the old shop's 203 paths (`database/data/shop-redirects.json`,
+   (2026-11-12): the old shop's 204 paths (`database/data/shop-redirects.json`,
    from the client's page tree), each resolved and its target asked for. It
    fails when a target is not a page; it lists the paths whose product is
    missing and that land on their Angebot instead ([[CheckShopUrls]]).
@@ -535,10 +535,44 @@ app's own host before the switch.
    **When visualisierungs-akademie.ch moves to cyon** (planned, no date):
    either 3d-software.ch's DNS goes with it and the domain becomes an alias
    there (nothing else changes), or it stays on Metanet and its document
-   root gets an `.htaccess` with the map's 203 rules written out, each a 301
+   root gets an `.htaccess` with the map's 204 rules written out, each a 301
    to the new host. That file is frozen at writing: a product added later
-   only catches its old URL once the file is written again. Not built; a
-   command that writes it from `ShopRedirects` is a small job.
+   only catches its old URL once the file is written again, and a path the
+   map does not name loses the article-number fallback (2026-12-15). Not
+   built; a command that writes it from `ShopRedirects` is a small job.
+
+   **Search Console, around the switch** (`09-public-site.md`, *SEO and
+   GEO*). Whoever holds VIAK's Google account; the steps are Google's:
+   - **Export *Leistung*** (queries and pages, the 3 months before the
+     switch) for both properties, visualisierungs-akademie.ch and
+     3d-software.ch: the baseline for "not worse than before". Search Console
+     keeps 16 months, so it can still be pulled after the switch, but not
+     forever.
+   - **After**: in the visualisierungs-akademie.ch property, submit
+     `https://visualisierungs-akademie.ch/sitemap.xml`. In the 3d-software.ch
+     property, *Einstellungen → Adressänderung* to visualisierungs-akademie.ch:
+     the whole domain moves, which is what the tool is for. It checks the
+     301s itself, so only after `port:check-shop-urls` passes.
+   - **The weeks after**: *Seiten* → *Nicht gefunden (404)* in both, and the
+     rankings for *rhino*, *rhinoceros*, *zbrush*, *cinema 4d*, *enscape*,
+     *twinmotion*. A few weeks of movement is the 301s settling; a page that
+     stays down is a content question (`Open-Questions.md` #84).
+   - **Core Web Vitals**: PageSpeed Insights on `/de`, a course and an
+     Angebot, mobile, once production answers; not measured before
+     (staging is another server).
+   - **Links in the copy, once `seo-geo` is deployed**
+     (`09-public-site.md`, *The audit after the switch*): `php artisan
+     content:relink` on production, read the list, then `php artisan
+     content:relink --write`. It rewrites links that reach their page through
+     a redirect (legacy's `/de/kurs/…/{uuid}`, the relative `../../de/…`) to
+     the page itself, and lists the ones ending in a 404 for an editor. It
+     asks the app itself, so it opens a session per link it checks; a rerun
+     finds nothing to do.
+   - **Alt texts, same moment**: `php artisan media:import-alts`, then with
+     `--write`. Fills the 73 public pictures' empty alt texts from
+     `database/data/media-alts.json`, never one set in the dashboard. Files
+     it names but cannot find are listed: a picture replaced since
+     2026-12-16, harmless.
 7. The new GTM container version, published together with the document-root switch
    (`11-tracking.md`, step 5). If the `purchase` event is built by then
    (`11-tracking.md`, *Step 2 worked out, 2026-11-02*): take the *form

@@ -30,7 +30,7 @@
 						     as its text needed, so every picture came out a
 						     different size. --}}
 						<span class="block w-120 shrink-0 lg:w-160">
-							<x-media.image :media="$image" ratio="3/2" sizes="(min-width: 1132px) 160px, 120px" :max-width="480" class="block w-full" />
+							<x-media.image :media="$image" :alt="$image->alt ?: $item->getTranslation('title', app()->getLocale())" ratio="3/2" sizes="(min-width: 1132px) 160px, 120px" :max-width="480" class="block w-full" />
 						</span>
 					@endif
 					<span class="block min-w-0">
