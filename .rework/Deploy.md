@@ -465,7 +465,7 @@ app's own host before the switch.
    visualisierungs-akademie.ch to PHP 8.3, `upload_max_filesize` 32M and
    `post_max_size` 330M, as on the new app's own host, and its crontab line
    in, the old app's out (before the switch the new scheduler would double
-   reminders and call Run My Accounts at 01:00). A rollback sets the PHP
+   reminders and call Run My Accounts at 09:00). A rollback sets the PHP
    version back with the document root. Every URL legacy answers, followed on the rework. It fails
    when one does not land on a page, or needs more than one redirect to get
    there (the courses live under `/de/angebote` since 2026-10-29) ([[CheckLegacyUrls]], `Todo.md`, *The

@@ -39,7 +39,10 @@ Schedule::command('events:remind')->hourly()->withoutOverlapping();
 Schedule::command('queue:prune-failed --hours=720')->daily();
 
 /*
- * Nightly, and only in production: outside it the accounting system is a fake
- * with nothing to report ([[AccountingSystem]]).
+ * Daily at 09:00, an hour after Run My Accounts matches the bank's payments
+ * at 08:00 (Christoph, 2026-12-16; [[03-invoices]], *Where the rule lives*).
+ * At 01:00, as it ran before, a payment matched in the morning showed on the
+ * site only the next night. Only in production: outside it the accounting
+ * system is a fake with nothing to report ([[AccountingSystem]]).
  */
-Schedule::command('invoices:sync')->dailyAt('01:00')->environments('production')->withoutOverlapping();
+Schedule::command('invoices:sync')->dailyAt('09:00')->environments('production')->withoutOverlapping();

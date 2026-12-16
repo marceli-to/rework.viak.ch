@@ -382,6 +382,13 @@ Three details worth knowing before reading the migration:
 | `AccountingSystem` | the boundary; `FakeAccountingSystem` everywhere but production |
 | `SyncInvoiceStatus` + `invoices:sync` | payment comes *from* the books; nobody marks an invoice paid by hand |
 
+**`invoices:sync` runs daily at 09:00 Swiss time, in production only**
+(Christoph, 2026-12-16; `routes/console.php`, `tests/Feature/ScheduleTest.php`).
+Run My Accounts matches the bank's payments at 08:00, so the site asks an hour
+later and shows a payment the morning it is matched. Until then it ran at
+01:00, seven hours *before* the match, and a payment showed only the following
+night. `paid_at` is the moment of that run, not the day the money arrived.
+
 Legacy created invoices **inside a Mailable's `build()`** —
 `EventConfirmationStudent` raised the invoice while rendering the confirmation
 email, and `RentalAdded` and `BookingCancelledWithPenalty` did the same for
