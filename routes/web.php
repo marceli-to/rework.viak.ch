@@ -22,6 +22,7 @@ use App\Http\Controllers\Site\LicenceController;
 use App\Http\Controllers\Site\LlmsController;
 use App\Http\Controllers\Site\NewsletterController;
 use App\Http\Controllers\Site\OfferController;
+use App\Http\Controllers\Site\OldSiteRedirectController;
 use App\Http\Controllers\Site\PaymentController;
 use App\Http\Controllers\Site\ProjectController;
 use App\Http\Controllers\Site\RobotsController;
@@ -31,6 +32,7 @@ use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\SoftwareController;
 use App\Http\Controllers\Site\TrainingController;
 use App\Http\Middleware\SetLocaleFromUrl;
+use App\Support\OldSiteRedirects;
 use App\Support\SiteUrl;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
@@ -61,6 +63,16 @@ foreach (config('site.shop_hosts') as $host) {
  * and consolidates the two properly.
  */
 Route::redirect('/', '/'.config('app.locale'), 301);
+
+/*
+ * The WordPress site's URLs ([[OldSiteRedirects]], 2026-12-16): Google Ads
+ * still sends people to `/category/bildung/` and `/bildung/{course}/`. Only
+ * its first segments, none of them a locale, so any other unknown path
+ * stays a 404.
+ */
+Route::get('/{path}', OldSiteRedirectController::class)
+	->where('path', OldSiteRedirects::pattern())
+	->name('old-site.redirect');
 
 /* Every public page, on the canonical host ([[SitemapController]]); named in `robots.txt`. */
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');

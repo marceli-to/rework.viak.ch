@@ -330,6 +330,12 @@ app's own host before the switch.
   kept. Nothing to set in Plesk; the subdomain keeps the app's `public/` as
   its document root. Check: `curl -sI https://production.viak.ch/de` answers
   301 to `https://visualisierungs-akademie.ch/de`.
+- **The old WordPress site's paths skip it too** (2026-12-16,
+  [[OldSiteRedirects]], `09-public-site.md` *Old WordPress URLs*): Google Ads
+  sends people to `/category/bildung/`. Nothing to set in Plesk; the deploy
+  is a pull. Check: `curl -sI "https://visualisierungs-akademie.ch/category/bildung/?gclid=x"`
+  answers 301 straight to `https://visualisierungs-akademie.ch/de/angebote/kurse?gclid=x`,
+  and that answers 200.
 - **3d-software.ch skips Laravel's trailing-slash rule** in `public/.htaccess`
   (2026-12-15): with it, the 96 old shop URLs ending in `/` took two 301s,
   the first to the same path without its slash on 3d-software.ch. Checked on

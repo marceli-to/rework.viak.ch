@@ -33,7 +33,11 @@
     # Not on 3d-software.ch (2026-12-15): ShopRedirects reads a path with or
     # without its slash, so the old shop's URLs ending in / (96 of the 232)
     # reach their page in one 301 instead of two (Deploy.md, Production).
+    # Nor on the old WordPress site's paths (2026-12-16, OldSiteRedirects,
+    # whose PREFIXES this list repeats): Google Ads holds /category/bildung/
+    # with its slash, and its check wants one 301 to a 200, not two.
     RewriteCond %{HTTP_HOST} !(^|\.)3d-software\.ch$ [NC]
+    RewriteCond %{REQUEST_URI} !^/(bildung|category|experts|news|page|feed|about|team|kontakt|impressum|denkpinsel|product|product-category|shop)(/|$) [NC]
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]

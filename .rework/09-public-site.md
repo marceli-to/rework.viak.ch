@@ -2443,3 +2443,47 @@ Found and **not** fixed here:
 - **Core Web Vitals** still unmeasured: PageSpeed's quota was spent again.
   Measured instead: HTML in 111 ms (median), AVIF and WebP with `srcset`,
   CSS brotli'd and cached for a year, Turnstile on Kontakt only.
+
+### Old WordPress URLs — 2026-12-16
+
+**Google Ads disapproved about 1000 ads** (*Destination not working*): their
+final URL is `https://visualisierungs-akademie.ch/category/bildung/`, which
+answered 301 to the same path without its slash (Laravel's rule in
+`public/.htaccess`) and then 404. The path is not 3d-software.ch's, as first
+thought: that host 301s every path already ([[ShopRedirects]]). It is the
+**WordPress site this domain ran before legacy**, whose URLs nobody mapped.
+
+What there was, from two sources: the Wayback Machine's index of the host
+(48 paths besides assets, among them `/category/{bildung,experts,team,fullservice}`,
+`/bildung/{course}`, `/experts/{name}`, `/news/…`, `/team`, `/kontakt`,
+`/impressum`), and the final URLs of every ad in the three Google Ads
+accounts (Windsor.ai): besides `/category/bildung/`, **nine enabled ads point
+at `/bildung/{course}/`**, all 404, two of them already disapproved
+(`/bildung/sketchup/`, `/bildung/vr_architektur/`), the rest not yet
+re-checked by Google.
+
+[[OldSiteRedirects]] sends each in **one 301**: `/category/bildung` and
+`/bildung` to the course list, each `/bildung/{course}` the ads hold to the
+course that replaced it, else its Angebot, else the list (the chains of
+[[ShopRedirects]], which gained `course:`), the expert and team pages to
+*Über uns*, `/kontakt` and `/impressum` to Kontakt. Anything else under
+these first segments, and WooCommerce's `/product`, `/product-category` and
+`/shop`, goes by its words: a course word to Kurse, a shop word to Software,
+the rest to *Alle Angebote*. **Only these first segments** reach it; any
+other unknown path is still a 404, not a soft redirect to the homepage.
+
+- **The query string is kept** (unlike the old shop's): `gclid` and `utm_*`
+  have to reach the page, or the click is not counted.
+- **`public/.htaccess` skips the trailing-slash rule for the same segments**,
+  so `/category/bildung/` is one hop. A test holds the two lists equal.
+- **AdsBot is not blocked**, checked against production the same day:
+  AdsBot-Google, AdsBot-Google-Mobile, Googlebot and iOS Safari each get the
+  same 200 on the course list and a course; `robots.txt` disallows nothing
+  (and AdsBot ignores a `*` group anyway); no `X-Robots-Tag`, no robots
+  meta, no bot challenge (Turnstile is on Kontakt's form only). For iOS:
+  TLS 1.2 and 1.3, the chain verifies to ISRG Root X1, no AAAA record that
+  could point an IPv6-first iPhone elsewhere.
+- **The ads should still get their new URLs**, so they skip the hop:
+  `/category/bildung/` → `/de/angebote/kurse`, each `/bildung/…` → its
+  course (Open-Questions.md). Disapproved ads are re-checked when edited or
+  appealed; a redirect alone waits for Google's next crawl.
