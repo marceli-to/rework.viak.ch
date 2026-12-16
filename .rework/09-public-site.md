@@ -2319,3 +2319,58 @@ canonical host. **Everywhere else** (staging, a laptop) `Disallow: /`, so a
 copy of the site shown to the client stays out of search results. Under Herd
 it answers 404 with the right body (the quirk in `Todo.md`); the real server
 gives 200.
+
+## SEO and GEO — 2026-12-15
+
+A check before go-live (Christoph, 2026-12-11), against production, staging
+and Semrush's Swiss data. **The technical base held**: canonical, `hreflang`,
+the sitemap, `robots.txt` by environment, `llms.txt`, every legacy URL in one
+301, server-rendered pages. What it found, and what was done on the branch
+`seo-geo`:
+
+- **3d-software.ch carries the organic traffic**, about five times this
+  site's. Four of its URLs that rank were missing from the redirect map:
+  Shopware serves a product under every name it ever had, and the map knew
+  one. [[ShopRedirects]] now takes an unknown path that ends in an article
+  number by that number, through a mapped path with the same number when
+  there is one. `/public/Rhinoceros-8/RHN-1002`, the shop URL with the most
+  traffic (already 404 in the shop), goes to Rhino 9.
+- **An expert who is unlisted lost an indexed page.** Expert pages bring
+  visitors from Google (Oliver Schmid's, Semrush). Staging 404'd his, but only
+  because its scrubbed copy has him unlisted; production lists him (checked
+  2026-12-15). Unlisting anyone in the dashboard would do the same, so an
+  expert who is not listed now 301s to *Über uns*
+  ([[ExpertController::show]]); `port:check-urls` asks for every legacy
+  expert, listed or not.
+
+**Staging's data is scrubbed** (`db:scrub`): the experts' names on staging are
+not production's (the uuid of Remo Kast is *Sandro Peter* there), so a check
+of names, images or who is listed belongs on production. The checks above were
+repeated on production on 2026-12-15, after the switch: the shop URLs by
+article number, the sitemap, the `&amp;amp;`, the missing JSON-LD and the thin
+Angebot pages hold there as on staging.
+- **The *Was ist …?* pages were not in the sitemap**, though they were made as
+  a way in from Google (#70). They are now. Their description showed
+  *McNeel &amp;amp; Associates*: the text was stripped of tags but not of
+  entities. [[Seo::excerpt]] does both; the expert page uses it for its
+  description too, which until now was the site default.
+- **Structured data**, new ([[StructuredData]]): one JSON-LD `@graph` per
+  public page with the school (`EducationalOrganization`, the Kontakt page's
+  address and numbers) and the website; a course adds `Course` with a
+  `CourseInstance` per upcoming date (times, place or online, fee, sold out),
+  a licence page a `Product` per licence block with an `Offer` per listed
+  variant, priced **excluding VAT** as the page shows it; an expert a
+  `Person`; the catalogue pages a `BreadcrumbList`. Only what the page shows.
+  `SitemapTest` parses it on every page in the sitemap.
+
+**Not changed, on purpose:**
+
+- **Two `h1` on most pages**: the phone's header row is one, legacy's, and
+  `CoursePageTest` pins it. Google does not mind two.
+- **`meta keywords`**: still legacy's. Ignored by search engines; removing it is
+  a decision for another day (`config/site.php`).
+- **Copy**: the Angebot pages that inherit the shop's rankings are a fraction of
+  its text, and the fixed pages' titles and descriptions are legacy's
+  (`Open-Questions.md` #84, #85, Oliver's).
+- **Core Web Vitals** were not measured: PageSpeed's quota was spent. Measure on
+  production after the switch (`Deploy.md`).

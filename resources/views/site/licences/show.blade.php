@@ -35,6 +35,14 @@
 	heading="Software"
 	:description="$lead ?: null"
 	:image="$og ? '/storage/uploads/'.$og->file : null"
+	:schema="[
+		...\App\Support\StructuredData::licences($software),
+		\App\Support\StructuredData::breadcrumbs([
+			['Angebote', \App\Support\SiteUrl::offers()],
+			['Software', \App\Support\SiteUrl::softwareIndex()],
+			[$title, \App\Support\SiteUrl::licences($software->getTranslation('slug', $locale))],
+		]),
+	]"
 >
 	<article class="text-teal sm:flex sm:flex-col">
 		<figure class="mb-24 sm:mb-32">

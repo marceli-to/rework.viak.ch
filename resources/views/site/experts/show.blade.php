@@ -2,6 +2,10 @@
 	$name = trim("{$expert->first_name} {$expert->last_name}");
 	$visual = $expert->visuals()->first();
 	$courses = $expert->eventsAsExpert->pluck('course')->unique('id');
+	$url = \App\Support\SiteUrl::expert($expert);
+	// The description is the bio's opening (2026-12-15, `09-public-site.md`
+	// *SEO and GEO*): legacy gave every expert the site's default.
+	$bio = \App\Support\Seo::excerpt($expert->expertProfile->description);
 @endphp
 
 {{--
@@ -26,7 +30,23 @@
 <x-layout.site
 	:title="$name"
 	heading="Experte"
+	:description="$bio ?: null"
 	:image="$visual ? '/storage/uploads/'.$visual->file : null"
+	:schema="[
+		array_filter([
+			'@type' => 'Person',
+			'@id' => \App\Support\SiteUrl::canonical($url).'#person',
+			'name' => $name,
+			'description' => \App\Support\Seo::excerpt($expert->expertProfile->description, 500) ?: null,
+			'image' => $visual ? \App\Support\SiteUrl::canonical('/storage/uploads/'.$visual->file) : null,
+			'url' => \App\Support\SiteUrl::canonical($url),
+			'worksFor' => ['@id' => \App\Support\StructuredData::id('organization')],
+		]),
+		\App\Support\StructuredData::breadcrumbs([
+			['Über uns', \App\Support\SiteUrl::about()],
+			[$name, $url],
+		]),
+	]"
 >
 	{{-- `section.container`: 48px under it, 64px from `bp-md`, and none under
 	     the last one on the page. --}}

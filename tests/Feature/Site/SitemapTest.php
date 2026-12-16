@@ -29,7 +29,8 @@ beforeEach(function () {
 
 	// A software with a licence to order has a page, and so does the licence;
 	// one with neither a licence nor a course has none.
-	$rhino = Software::create(['title' => ['de' => 'Rhinoceros'], 'publish' => true]);
+	// Rhino has the text for a *Was ist …?* page; SketchUp has not.
+	$rhino = Software::create(['title' => ['de' => 'Rhinoceros'], 'publish' => true, 'full_description' => ['de' => '<p>Rhino ist ein CAD-Programm.</p>']]);
 	LicenceVariant::factory()->create(['licence_product_id' => LicenceProduct::factory()->create(['software_id' => $rhino->id, 'slug' => ['de' => 'rhinoceros-8']])->id]);
 	Software::create(['title' => ['de' => 'SketchUp'], 'publish' => true]);
 
@@ -49,6 +50,7 @@ it('names the fixed pages, the published Vorhaben, courses and software and the 
 		"{$host}/de/angebote/kurse/rhino-einstiegskurs",
 		"{$host}/de/angebote/software",
 		"{$host}/de/angebote/rhinoceros",
+		"{$host}/de/angebote/rhinoceros/was-ist-rhinoceros",
 		"{$host}/de/angebote/software/rhinoceros",
 		"{$host}/de/ueber-uns",
 		"{$host}/de/experte/remo-kast/{$this->expert->uuid}",
@@ -62,6 +64,18 @@ it('names only pages that open, each under the URL it calls canonical', function
 		$path = parse_url($url, PHP_URL_PATH);
 
 		$this->get($path)->assertOk()->assertSee('<link rel="canonical" href="'.$url.'">', false);
+	}
+});
+
+it('gives every page in it structured data that parses, naming the school', function () {
+	foreach (sitemapUrls() as $url) {
+		$html = $this->get(parse_url($url, PHP_URL_PATH))->getContent();
+
+		expect(preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $match))->toBe(1, $url);
+
+		$graph = json_decode($match[1], true, flags: JSON_THROW_ON_ERROR)['@graph'];
+
+		expect(collect($graph)->pluck('@id'))->toContain('https://'.config('site.canonical_host').'/#organization');
 	}
 });
 

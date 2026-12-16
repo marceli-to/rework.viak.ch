@@ -58,6 +58,10 @@
 	:description="$software->getTranslation('seo_description', $locale, false) ?: null"
 	:keywords="$software->getTranslation('seo_tags', $locale, false) ?: null"
 	:image="$og ? '/storage/uploads/'.$og->file : null"
+	:schema="[\App\Support\StructuredData::breadcrumbs([
+		['Angebote', \App\Support\SiteUrl::offers()],
+		[$title, \App\Support\SiteUrl::software($software->getTranslation('slug', $locale))],
+	])]"
 >
 	<article class="text-teal sm:flex sm:flex-col">
 		<figure class="mb-24 sm:mb-32">

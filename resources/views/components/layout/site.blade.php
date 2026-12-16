@@ -30,6 +30,8 @@
 	'heading' => null,
 	// Kept out of search engines: an internal page such as *Projektstand*.
 	'noindex' => false,
+	// What the page is about, as JSON-LD nodes ([[StructuredData]]).
+	'schema' => [],
 ])
 
 @php
@@ -91,6 +93,18 @@
 	<meta property="og:url" content="{{ $seo['url'] }}">
 	<meta property="og:image" content="{{ $seo['image'] }}">
 	<meta property="og:site_name" content="{{ config('app.name') }}">
+
+	{{-- Structured data, new and not parity ([[StructuredData]], 2026-12-15):
+	     the school and the website on every page a search engine may see,
+	     and what the page adds. One `@graph`, so the nodes refer to each
+	     other by `@id`. `JSON_HEX_TAG` keeps a `</script>` in a course text
+	     from ending the tag. --}}
+	@unless ($noindex || $auth)
+		<script type="application/ld+json">{!! json_encode([
+			'@context' => 'https://schema.org',
+			'@graph' => [\App\Support\StructuredData::organization(), \App\Support\StructuredData::website(), ...$schema],
+		], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+	@endunless
 
 	<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
 	<link rel="icon" type="image/svg+xml" href="/favicon.svg">

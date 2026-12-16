@@ -46,6 +46,25 @@ it('sends an article number nobody holds to its Angebot, until a product does', 
 		->assertRedirect('https://'.config('site.canonical_host').'/de/angebote/software/rhinoceros#rhinoceros-9');
 });
 
+it('sends a product under a name the map does not know by its article number', function () {
+	rhinoInTheShop();
+	$canonical = 'https://'.config('site.canonical_host');
+
+	// Not in the map under this name; the number is enough.
+	$this->get('https://www.3d-software.ch/public/Bongo-Zwei/RHN-1121')
+		->assertRedirect($canonical.'/de/angebote/software/rhinoceros#bongo-2');
+
+	// Mapped under another name (`enscape-collection-…/enc-1012`): that path's
+	// chain, so its Angebot when no product holds the number.
+	Software::create(['title' => ['de' => 'Enscape'], 'slug' => Slug::forTitles('Enscape'), 'order' => 1, 'publish' => true]);
+	LicenceVariant::factory()->for(LicenceProduct::factory()->create([
+		'software_id' => Software::where('slug->de', 'enscape')->value('id'), 'title' => ['de' => 'Enscape'], 'slug' => Slug::forTitles('Enscape'),
+	]), 'product')->create(['sku' => 'ENC-1001', 'listed' => true]);
+
+	$this->get('https://www.3d-software.ch/public/Enscape-ArchDesign-Collection-named-Jahresmietlizenz/ENC-1012')
+		->assertRedirect($canonical.'/de/angebote/enscape');
+});
+
 it('takes the old shop\'s fixed pages, and sends anything else to the software list', function () {
 	$canonical = 'https://'.config('site.canonical_host');
 

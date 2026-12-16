@@ -26,8 +26,13 @@
 <x-layout.site
 	:title="$heading"
 	heading="Angebote"
-	:description="\Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(str_replace('</p>', '</p> ', $html)))), 155)"
+	:description="\App\Support\Seo::excerpt($html)"
 	:image="$og ? '/storage/uploads/'.$og->file : null"
+	:schema="[\App\Support\StructuredData::breadcrumbs([
+		['Angebote', \App\Support\SiteUrl::offers()],
+		[$title, \App\Support\SiteUrl::software($software->getTranslation('slug', $locale))],
+		[$heading, \App\Support\SiteUrl::softwareAbout($software->getTranslation('slug', $locale))],
+	])]"
 >
 	<figure class="mb-24 sm:mb-32">
 		@if ($visuals->isNotEmpty())

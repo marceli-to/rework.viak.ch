@@ -133,12 +133,16 @@ it('301s a stale slug to the current one, since the uuid is what resolves', func
 		->assertRedirect(SiteUrl::expert($expert));
 });
 
-it('404s an expert who is not listed, and a role-holder with no profile', function () {
+it('301s an expert who is no longer listed to Über uns, and 404s a role-holder with no profile', function () {
 	$hidden = listedExpert(profile: ['visible' => false]);
+	$unpublished = listedExpert('Oliver', 'Schmid', ['publish' => false]);
 	$bare = User::factory()->expert()->create();
 
-	$this->get(SiteUrl::expert($hidden))->assertNotFound();
+	// Indexed pages; unlisting someone must not turn them into a 404.
+	$this->get(SiteUrl::expert($hidden))->assertMovedPermanently()->assertRedirect('/de/ueber-uns');
+	$this->get(SiteUrl::expert($unpublished))->assertMovedPermanently()->assertRedirect('/de/ueber-uns');
 	$this->get(SiteUrl::expert($bare))->assertNotFound();
+	$this->get('/de/experte/niemand/'.\Illuminate\Support\Str::uuid())->assertNotFound();
 });
 
 it('does not take the expert portal’s paths', function () {

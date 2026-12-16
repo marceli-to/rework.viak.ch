@@ -46,6 +46,14 @@ class SitemapController extends Controller
 				->map(fn (Software $software) => $software->getTranslation('slug', $locale, false))
 				->filter()
 				->map(fn (string $slug) => SiteUrl::software($slug, $locale)),
+			// Its *Was ist …?* page, where it has the text (#70): meant as a way
+			// in from Google, and missing here until 2026-12-15. The page's own
+			// condition ([[SoftwareController::about]]).
+			...Software::query()->onSite()->get()
+				->filter(fn (Software $software) => filled($software->getTranslation('full_description', $locale, false)))
+				->map(fn (Software $software) => $software->getTranslation('slug', $locale, false))
+				->filter()
+				->map(fn (string $slug) => SiteUrl::softwareAbout($slug, $locale)),
 			// The licence page per Angebot (#71); a product is a block on it.
 			...Software::query()->sellsLicences()->get()
 				->map(fn (Software $software) => $software->getTranslation('slug', $locale, false))

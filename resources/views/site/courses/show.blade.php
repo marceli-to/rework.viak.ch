@@ -42,6 +42,14 @@
 	:description="$course->getTranslation('seo_description', $locale, false) ?: null"
 	:keywords="$course->getTranslation('seo_tags', $locale, false) ?: null"
 	:image="$og ? '/storage/uploads/'.$og->file : null"
+	:schema="[
+		\App\Support\StructuredData::course($course, $course->events, $og),
+		\App\Support\StructuredData::breadcrumbs([
+			['Angebote', \App\Support\SiteUrl::offers()],
+			['Kurse', \App\Support\SiteUrl::courses()],
+			[$title, \App\Support\SiteUrl::course($course->getTranslation('slug', $locale))],
+		]),
+	]"
 >
 	{{-- `layout/_article.scss:20` — `article.content-text-media`. Everything in
 	     it is teal, headings and body copy alike, and `is-course` is the one
