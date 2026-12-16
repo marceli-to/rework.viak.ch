@@ -2395,13 +2395,23 @@ keywords and competitors. Fixed on `seo-geo`:
   `seo_description` as typed. The layout sends every description through
   [[Seo::excerpt]], one line, cut at a word at 160 with `…`.
 
+- **Nine course texts link legacy's `/de/kurs/{slug}/{uuid}`**: each works,
+  through a 301. `php artisan content:relink` ([[RelinkContent]]) points
+  every link in the copy that reaches its page through a redirect at the
+  page itself, and lists those that end in a 404. **It asks the app**, through
+  its own HTTP kernel, rather than carrying a map of its own: the routes and
+  the shop's map already know where everything went. A one-off on
+  production's data, so it reports by default and saves with `--write`
+  (`Deploy.md`, step 6).
+- **661 of 737 images had an empty `alt`**, the course, software, licence
+  and Angebot cards most. A card's picture now falls back to the card's
+  title, as the *Was ist …?* page's did already; an alt the editor gave the
+  image still wins. So do the homepage's news and *Über uns* pictures. **Not**
+  the logos, decorative on purpose beside the name (Oliver, 2026-11-17), nor
+  the homepage hero, a background behind its own headline.
+
 Found and **not** fixed here:
 
-- **Nine course texts still link legacy's `/de/kurs/{slug}/{uuid}`**: each
-  works, through a 301. Replacing them in the text is a one-off on
-  production's data, not a code change (`Todo.md`).
-- **661 of 737 images have an empty `alt`**, the course and Angebot cards
-  most. A card could fall back to its title (`Todo.md`).
 - **viak.ch takes two or three hops** (`www.viak.ch` → `viak.ch` → here → the
   new URL): Plesk's, not the app's. **No HSTS header.**
 - **Search shows two old addresses**, *Ausstellungsstrasse 15* and

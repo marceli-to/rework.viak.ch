@@ -84,6 +84,9 @@
 					{{-- Square, as legacy crops it: `/img/crop/…/1x1`. --}}
 					<x-media.image
 						:media="$image"
+						{{-- The image's own alt text, else the title: the cards were most of the
+						     661 empty alts of 737 (SEO audit 2026-12-16, [[09-public-site]]). --}}
+						:alt="$image->alt ?: $course->getTranslation('title', $locale)"
 						ratio="1/1"
 						sizes="(min-width: 1132px) 350px, (min-width: 700px) 45vw, 100vw"
 						:max-width="1024"

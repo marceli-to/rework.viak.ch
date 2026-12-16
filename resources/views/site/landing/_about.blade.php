@@ -24,6 +24,7 @@
 		<figure class="mt-24 sm:col-span-6 sm:mt-0 sm:self-center">
 			<x-media.image
 				:media="$aboutImage"
+				:alt="$aboutImage->alt ?: $about['title']"
 				ratio="16/9"
 				sizes="(min-width: 1132px) 540px, (min-width: 700px) 50vw, 100vw"
 				:max-width="1200"

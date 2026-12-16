@@ -551,6 +551,14 @@ app's own host before the switch.
    - **Core Web Vitals**: PageSpeed Insights on `/de`, a course and an
      Angebot, mobile, once production answers; not measured before
      (staging is another server).
+   - **Links in the copy, once `seo-geo` is deployed**
+     (`09-public-site.md`, *The audit after the switch*): `php artisan
+     content:relink` on production, read the list, then `php artisan
+     content:relink --write`. It rewrites links that reach their page through
+     a redirect (legacy's `/de/kurs/…/{uuid}`, the relative `../../de/…`) to
+     the page itself, and lists the ones ending in a 404 for an editor. It
+     asks the app itself, so it opens a session per link it checks; a rerun
+     finds nothing to do.
 7. The new GTM container version, published together with the document-root switch
    (`11-tracking.md`, step 5). If the `purchase` event is built by then
    (`11-tracking.md`, *Step 2 worked out, 2026-11-02*): take the *form

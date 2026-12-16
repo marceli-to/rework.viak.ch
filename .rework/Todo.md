@@ -319,9 +319,10 @@ every public page. Copy is Oliver's (`Open-Questions.md` #84, #85).
 after the switch*): `/de/de/…` 301s, the `auth` screens are `noindex`,
 `/de/angebote` is in the sitemap, descriptions are one line of 160. Open:
 
-- [ ] Nine course texts link legacy's `/de/kurs/{slug}/{uuid}`: replace them
-      with the course's own URL, on production, after a dry run.
-- [ ] Course and Angebot cards: `alt` from the title where the image has none
+- [ ] Nine course texts link legacy's `/de/kurs/{slug}/{uuid}`:
+      `content:relink` is built, it runs on production after the deploy
+      (`Deploy.md`, step 6).
+- [x] Course and Angebot cards: `alt` from the title where the image has none
       (661 of 737 images empty).
 - [ ] Measure Core Web Vitals on production (PageSpeed quota).
 
