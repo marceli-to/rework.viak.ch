@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Models\Course;
 use App\Models\LicenceProduct;
 use App\Models\LicenceVariant;
 use App\Models\Software;
@@ -22,6 +23,8 @@ use Illuminate\Database\Eloquent\Builder;
  *   does not break it;
  * - `licence:drakon`: a licence page by slug;
  * - `software:rhinoceros`: an Angebot page;
+ * - `course:blender-animationskurs`: a published course's page (2026-12-16,
+ *   for the old WordPress site's `/bildung/…`, [[OldSiteRedirects]]);
  * - `path:/de/kontakt`: a fixed page.
  *
  * **A product path the map does not name goes by its article number**
@@ -56,13 +59,25 @@ class ShopRedirects
 			return ['target' => SiteUrl::softwareIndex('de'), 'via' => 'unmapped', 'fallback' => true];
 		}
 
+		return self::follow($chain)
+			?? ['target' => SiteUrl::softwareIndex('de'), 'via' => 'nothing in the chain', 'fallback' => true];
+	}
+
+	/**
+	 * The first alternative of a chain that is on the site, or null. Shared
+	 * with the old WordPress site's map ([[OldSiteRedirects]]).
+	 *
+	 * @return array{target: string, via: string, fallback: bool}|null
+	 */
+	public static function follow(string $chain): ?array
+	{
 		foreach (explode('|', $chain) as $position => $alternative) {
 			if ($target = self::target($alternative)) {
 				return ['target' => $target, 'via' => $alternative, 'fallback' => $position > 0];
 			}
 		}
 
-		return ['target' => SiteUrl::softwareIndex('de'), 'via' => 'nothing in the chain', 'fallback' => true];
+		return null;
 	}
 
 	/** @return array<string, string> */
@@ -113,6 +128,7 @@ class ShopRedirects
 			'sku' => self::bySku($value),
 			'licence' => self::licence(self::products()->where('slug->de', $value)->first()),
 			'software' => Software::query()->onSite()->where('slug->de', $value)->exists() ? SiteUrl::software($value, 'de') : null,
+			'course' => Course::query()->published()->where('slug->de', $value)->exists() ? SiteUrl::course($value, 'de') : null,
 			'path' => $value,
 			default => throw new \UnexpectedValueException("Unknown target «{$alternative}»."),
 		};
