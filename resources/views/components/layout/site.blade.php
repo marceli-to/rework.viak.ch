@@ -50,7 +50,9 @@
 
 	$seo = [
 		'title' => $title ? $title.' • '.config('app.name') : config('app.name'),
-		'description' => $description ?? config('site.seo.description'),
+		// One line, cut at a word ([[Seo::excerpt]]): editors' descriptions
+		// carry line breaks and run long (*SEO audit 2026-12-16*).
+		'description' => \App\Support\Seo::excerpt($description ?? config('site.seo.description'), 160),
 		'keywords' => $keywords ?? config('site.seo.keywords'),
 		'image' => \App\Support\SiteUrl::canonical($image ?? config('site.seo.image')),
 		'url' => \App\Support\SiteUrl::canonical($canonical ?? request()->getPathInfo()),
@@ -76,6 +78,13 @@
 	<meta name="keywords" content="{{ $seo['keywords'] }}">
 	@if ($noindex)
 		<meta name="robots" content="noindex, nofollow">
+	@elseif ($auth)
+		{{-- Signing in, the basket, the checkout and the portals: legacy's
+		     `is-auth` screens, none of them a page anyone searches for. The
+		     basket and the sign-up form were indexable on the live site, under
+		     the default description ([[09-public-site]], *SEO audit
+		     2026-12-16*). `follow`: their links lead back into the site. --}}
+		<meta name="robots" content="noindex">
 	@endif
 
 	{{-- Neither of these exists on the live site. Legacy has no canonical

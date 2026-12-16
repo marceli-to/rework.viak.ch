@@ -46,6 +46,7 @@ it('names the fixed pages, the published Vorhaben, courses and software and the 
 	expect(sitemapUrls())->toEqualCanonicalizing([
 		"{$host}/de",
 		"{$host}/de/vorhaben/raeume-visualisieren",
+		"{$host}/de/angebote",
 		"{$host}/de/angebote/kurse",
 		"{$host}/de/angebote/kurse/rhino-einstiegskurs",
 		"{$host}/de/angebote/software",

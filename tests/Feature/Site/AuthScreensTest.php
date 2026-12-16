@@ -57,6 +57,15 @@ it('renders every screen at the URL the live site uses', function (string $url) 
 	$this->get($url)->assertOk();
 })->with(['/login', '/de/registration', '/password/reset']);
 
+/** Indexable on the live site until the audit of 2026-12-16, under the default description. */
+it('keeps the sign-in screens and the basket out of search engines', function (string $url) {
+	$this->get($url)->assertOk()->assertSee('<meta name="robots" content="noindex">', false);
+})->with(['/login', '/de/registration', '/password/reset', '/de/checkout/basket']);
+
+it('leaves a public page indexable', function () {
+	$this->get('/de/kontakt')->assertOk()->assertDontSee('name="robots"', false);
+});
+
 it('keeps legacy’s redirect from the unprefixed register URL', function () {
 	$this->get('/register')->assertRedirect('/de/registration');
 });

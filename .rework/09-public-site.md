@@ -2374,3 +2374,39 @@ Angebot pages hold there as on staging.
   (`Open-Questions.md` #84, #85, Oliver's).
 - **Core Web Vitals** were not measured: PageSpeed's quota was spent. Measure on
   production after the switch (`Deploy.md`).
+
+### The audit after the switch — 2026-12-16
+
+A crawl of production (165 pages from the sitemap and every internal link),
+the 37 URLs Semrush has ranking for either old domain, and Semrush's Swiss
+keywords and competitors. Fixed on `seo-geo`:
+
+- **`/de/de/…` 404'd.** Legacy's course texts link `../../de/kurs/…` and
+  `../../de/kontakt`, which from a course page resolve to `/de/de/…`
+  (Blender Modeling, Premiere Pro). The locale twice now 301s to the path
+  with it once (`routes/web.php`, last in the locale group), and a legacy
+  course URL straight to the course, in one hop.
+- **The sign-in screens, the basket and the checkout were indexable**, each
+  with the site's default description. Every page on the layout's `auth`
+  flag, legacy's `is-auth`, now says `noindex` (and `follow`): 24 views, none
+  meant for search.
+- **`/de/angebote` was not in the sitemap**, reachable only through links.
+- **Descriptions carried line breaks and ran to 315 characters**: editors'
+  `seo_description` as typed. The layout sends every description through
+  [[Seo::excerpt]], one line, cut at a word at 160 with `…`.
+
+Found and **not** fixed here:
+
+- **Nine course texts still link legacy's `/de/kurs/{slug}/{uuid}`**: each
+  works, through a 301. Replacing them in the text is a one-off on
+  production's data, not a code change (`Todo.md`).
+- **661 of 737 images have an empty `alt`**, the course and Angebot cards
+  most. A card could fall back to its title (`Todo.md`).
+- **viak.ch takes two or three hops** (`www.viak.ch` → `viak.ch` → here → the
+  new URL): Plesk's, not the app's. **No HSTS header.**
+- **Search shows two old addresses**, *Ausstellungsstrasse 15* and
+  *Limmatstrasse 40*, for the Kontakt page and the homepage: the business
+  profile and directories should say Limmatstrasse 291, as the site does.
+- **Core Web Vitals** still unmeasured: PageSpeed's quota was spent again.
+  Measured instead: HTML in 111 ms (median), AVIF and WebP with `srcset`,
+  CSS brotli'd and cached for a year, Turnstile on Kontakt only.

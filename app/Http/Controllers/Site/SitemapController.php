@@ -36,6 +36,9 @@ class SitemapController extends Controller
 				->map(fn (Project $project) => $project->getTranslation('slug', $locale, false))
 				->filter()
 				->map(fn (string $slug) => SiteUrl::project($slug, $locale)),
+			// *Alle Angebote*, the catalogue's own page: missing here until
+			// 2026-12-16 (*SEO audit*), reachable only through links.
+			SiteUrl::offers($locale),
 			SiteUrl::courses($locale),
 			...Course::query()->published()->orderBy('order')->get()
 				->map(fn (Course $course) => $course->getTranslation('slug', $locale, false))

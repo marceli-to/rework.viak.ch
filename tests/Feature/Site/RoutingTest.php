@@ -71,3 +71,21 @@ it('redirects even when the legacy slug was wrong', function () {
 it('404s a legacy URL whose course is gone', function () {
 	$this->get('/de/kurs/weg/'.fake()->uuid())->assertNotFound();
 });
+
+/**
+ * Legacy's course texts link `../../de/kontakt`, which from a course page is
+ * `/de/de/kontakt`: 404s on the live site until the audit of 2026-12-16.
+ */
+it('301s the locale twice to the path with it once, a legacy course straight to the course', function () {
+	$course = Course::factory()->create([
+		'slug' => ['de' => 'blender-einfuhrungskurs'],
+		'publish' => true,
+	]);
+
+	$this->get('/de/de/kontakt')->assertRedirect('/de/kontakt')->assertStatus(301);
+	$this->get('/de/de/kurse?category=abc')->assertRedirect('/de/kurse?category=abc')->assertStatus(301);
+	$this->get("/de/de/kurs/blender-einfuhrungskurs/{$course->uuid}")
+		->assertRedirect('/de/angebote/kurse/blender-einfuhrungskurs')
+		->assertStatus(301);
+	$this->get('/de/de/kurs/weg/'.fake()->uuid())->assertNotFound();
+});

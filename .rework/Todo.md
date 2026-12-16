@@ -315,6 +315,16 @@ Search Console (`Deploy.md`, step 6, since 2026-12-15).
 experts 301 to Über uns, the *Was ist …?* pages in the sitemap, JSON-LD on
 every public page. Copy is Oliver's (`Open-Questions.md` #84, #85).
 
+**2026-12-16, after the audit on production** (`09-public-site.md`, *The audit
+after the switch*): `/de/de/…` 301s, the `auth` screens are `noindex`,
+`/de/angebote` is in the sitemap, descriptions are one line of 160. Open:
+
+- [ ] Nine course texts link legacy's `/de/kurs/{slug}/{uuid}`: replace them
+      with the course's own URL, on production, after a dry run.
+- [ ] Course and Angebot cards: `alt` from the title where the image has none
+      (661 of 737 images empty).
+- [ ] Measure Core Web Vitals on production (PageSpeed quota).
+
 One unrelated thing worth doing at the same time, already noted in
 `00-foundation.md`: `head.blade.php` loads a second Typekit kit, `kcs4ept`
 (*neuzeit-grotesk*), referenced by no stylesheet. It is a dead render-blocking
