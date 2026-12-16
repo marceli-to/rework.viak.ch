@@ -559,6 +559,11 @@ app's own host before the switch.
      the page itself, and lists the ones ending in a 404 for an editor. It
      asks the app itself, so it opens a session per link it checks; a rerun
      finds nothing to do.
+   - **Alt texts, same moment**: `php artisan media:import-alts`, then with
+     `--write`. Fills the 73 public pictures' empty alt texts from
+     `database/data/media-alts.json`, never one set in the dashboard. Files
+     it names but cannot find are listed: a picture replaced since
+     2026-12-16, harmless.
 7. The new GTM container version, published together with the document-root switch
    (`11-tracking.md`, step 5). If the `purchase` event is built by then
    (`11-tracking.md`, *Step 2 worked out, 2026-11-02*): take the *form

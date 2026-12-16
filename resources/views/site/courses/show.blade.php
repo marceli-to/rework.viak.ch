@@ -68,7 +68,8 @@
 					ratio="16/9"
 					sizes="(min-width: 1132px) 1068px, 100vw"
 					:max-width="1600"
-					:alt="$title"
+					{{-- The picture's own alt text first (media:import-alts, 2026-12-16). --}}
+					:alt="$visuals->first()->alt ?: $title"
 					loading="eager"
 					fetchpriority="high"
 					class="block w-full"

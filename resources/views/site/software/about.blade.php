@@ -41,7 +41,7 @@
 				ratio="16/9"
 				sizes="(min-width: 1132px) 1068px, 100vw"
 				:max-width="1600"
-				:alt="$title"
+				:alt="$visuals->first()->alt ?: $title"
 				loading="eager"
 				fetchpriority="high"
 				class="block w-full"

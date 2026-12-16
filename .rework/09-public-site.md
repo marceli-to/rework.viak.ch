@@ -2410,6 +2410,29 @@ keywords and competitors. Fixed on `seo-geo`:
   the logos, decorative on purpose beside the name (Oliver, 2026-11-17), nor
   the homepage hero, a background behind its own headline.
 
+### Alt texts per image — 2026-12-16
+
+The card's title is a stand-in; what the picture shows is better, for image
+search and for anyone who cannot see it. The dashboard has had an alt field
+per image all along (`ImageSection.vue`); nobody filled it.
+
+`database/data/media-alts.json` holds a text for each of the **73 pictures**
+the public pages showed on 2026-12-16 (from the production crawl), keyed by
+file name, which the media row and the image URL share. Each was written
+looking at the image, with **one** keyword of its page where it fits: the
+software (*Rhinoceros*, *Twinmotion*, *V-Ray für SketchUp* …), *Kurs*, and
+*Innenvisualisierung* / *Architekturvisualisierung*, the latter two from
+Semrush (*innenvisualisierung*: 1000 searches a month, difficulty 5). One
+phrase, not a list: a list in an alt is keyword stuffing. The 24 portraits
+are left out; their cards and pages name the person already.
+
+`php artisan media:import-alts` ([[ImportMediaAlts]]) fills a picture's alt
+only where it is empty, so an editor's text wins; it reports by default and
+saves with `--write` (`Deploy.md`, step 6). **The main picture of a course,
+an Angebot, a licence page and a *Was ist …?* page now reads its own alt
+first**: until now the page title overrode it, so an alt set in the
+dashboard never reached those pages.
+
 Found and **not** fixed here:
 
 - **viak.ch takes two or three hops** (`www.viak.ch` → `viak.ch` → here → the

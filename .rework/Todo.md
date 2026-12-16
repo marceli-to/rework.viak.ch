@@ -324,6 +324,9 @@ after the switch*): `/de/de/…` 301s, the `auth` screens are `noindex`,
       (`Deploy.md`, step 6).
 - [x] Course and Angebot cards: `alt` from the title where the image has none
       (661 of 737 images empty).
+- [ ] Alt texts for the 73 public pictures, `database/data/media-alts.json`:
+      `media:import-alts --write` on production after the deploy
+      (`Deploy.md`, step 6). Oliver may want to read the file first.
 - [ ] Measure Core Web Vitals on production (PageSpeed quota).
 
 One unrelated thing worth doing at the same time, already noted in
