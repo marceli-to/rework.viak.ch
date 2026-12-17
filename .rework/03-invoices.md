@@ -775,6 +775,13 @@ participation confirmation and the participant list do not print it.
 Pinned by `tests/Feature/Documents/InvoicePdfTest.php` and
 `tests/Feature/Admin/LicenceOrderTest.php`.
 
+**Deployed to production 2026-12-17.** The migration moved four lines over,
+on the invoices 000617, 000618, 000621 and 000623 (3, 7 and 6 Rhino upgrades
+at 360.00, 6 V-Ray Enterprise at 520.00); no description holds a ` × ` any
+more, the other 621 lines are of one. 000623 renders with the columns
+([[RenderInvoice::preview]], nothing stored), and its PDF as sent still
+opens by its link.
+
 ## The customer's name in the books — 2026-12-17 (Christoph)
 
 **An account with a company is filed under the company**, as the customers

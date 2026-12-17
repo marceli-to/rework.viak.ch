@@ -406,8 +406,8 @@ app's own host before the switch.
   (until then: `{"\u003C?php $__contextArgs…`). Then a course and a licence
   page through Google's Rich Results Test.
 - **The pull with the invoice's quantity columns** (2026-12-17,
-  `03-invoices.md` *Quantity on the line, and the VAT number*) needs only the
-  usual: `migrate --force` adds `quantity` and `unit_price` to
+  `03-invoices.md` *Quantity on the line, and the VAT number*; **pulled the
+  same day**, both counts below as expected) needs only the usual: `migrate --force` adds `quantity` and `unit_price` to
   `invoice_items` and moves the licence lines already issued over (`3 × `
   out of the description, into the quantity). Check in `php artisan tinker`:
   `DB::table('invoice_items')->where('quantity', '>', 1)->count()` is the
