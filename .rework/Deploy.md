@@ -574,7 +574,10 @@ app's own host before the switch.
      switch) for both properties, visualisierungs-akademie.ch and
      3d-software.ch: the baseline for "not worse than before". Search Console
      keeps 16 months, so it can still be pulled after the switch, but not
-     forever.
+     forever. **visualisierungs-akademie.ch done 2026-12-17**
+     (`history/search-console-2026-12-17/`, `18-seo.md`, *Search Console
+     baseline*); **3d-software.ch still to do**, into a folder of its own
+     beside it.
    - **After**: in the visualisierungs-akademie.ch property, submit
      `https://visualisierungs-akademie.ch/sitemap.xml`. In the 3d-software.ch
      property, *Einstellungen → Adressänderung* to visualisierungs-akademie.ch:

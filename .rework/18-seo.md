@@ -13,7 +13,7 @@ work of its own, with a watch that runs for weeks after the cutover
 |---|---|
 | Built | `/llms.txt`; `/robots.txt` by environment; JSON-LD on every public page ([[StructuredData]]); the shop's URLs by article number and the old WordPress URLs in one 301; `noindex` on the sign-in and checkout screens; alt texts; a title and a description for search on the licence pages, with a fallback that says *kaufen* and a price, and a title for search on the Angebot (2026-12-17, not deployed) |
 | Waiting | the Angebot pages' text (`Open-Questions.md` #84), titles and descriptions (#85; #87: Oliver's texts), the ads' final URLs (#86) |
-| Running | the rankings in Semrush, weekly until the end of January 2027 (*Watching the rankings*); Search Console (`Deploy.md`, *Search Console, around the switch*) |
+| Running | the rankings in Semrush, weekly until the end of January 2027 (*Watching the rankings*); Search Console (`Deploy.md`, *Search Console, around the switch*), its baseline for visualisierungs-akademie.ch exported (*Search Console baseline*), 3d-software.ch's not yet |
 | Not measured | Core Web Vitals |
 
 ## `/llms.txt` — 2026-10-30
@@ -393,3 +393,56 @@ when the shop's URLs leave the results, the other when ours arrive. A few
 weeks of movement is the 301s settling. **A product name that has not arrived
 near the shop's position six weeks after the switch** (2027-01-25) is a
 content question, not a domain one: `Open-Questions.md` #84, then #87.
+
+### Search Console baseline — 2026-12-17
+
+**The export before the switch, visualisierungs-akademie.ch** (Christoph,
+*Leistung*, web search, *Letzte 3 Monate*): 2026-09-16 to 2026-12-15, so
+the last two of the 91 days are after the switch, too few to move the sums.
+The CSVs as Google wrote them are in
+`history/search-console-2026-12-17/visualisierungs-akademie.ch/` (*Chart*
+per day, *Queries*, *Pages*, countries, devices, search appearance).
+**3d-software.ch is not exported yet** (`Deploy.md`, *Search Console, around
+the switch*).
+
+| | |
+|---|---|
+| Clicks / impressions | 304 / 16,310: 3.3 clicks and 180 impressions a day |
+| By month | clicks a day 3.5, 3.4, 3.4, 2.9 (Sept.–Dec.); impressions a day 150, 174, 192, 195 |
+| Devices | desktop 215 clicks, mobile 88, tablet 1 |
+| Countries | Switzerland 271 clicks (89 %), Germany 15 |
+| Pages | 73; the home page 122 clicks, `/de/kurse` 22 (3,769 impressions, position 39); 41 are legacy course URLs `/de/kurs/{slug}/{uuid}` |
+| Queries | 919, but only 35 clicks belong to a query Google names; the rest it keeps back. *visualisierungs akademie* 7 of 7, people's names (*remo kast*, *seraina wirz*), *twinmotion kurse* |
+| Search appearance | *Review snippet* 2,711 impressions, 38 clicks |
+
+The most-shown queries without a click are about visualisation as a service,
+not courses: *visualisierung* (471, position 30), *architekturvisualisierung
+zürich* (223, 22), *visualisierung(en) zürich*, *3d visualisierungen
+schweiz*. Then courses on page 3–4: *innenarchitektur kurs* (145, 37),
+*kurs innenarchitektur*, *raumgestaltung kurs*, *rendering kurse*.
+
+**What the 73 pages answer on production, 2026-12-17** (curl, following
+redirects): 24 at once, 45 after one 301, `www.` after two (the host, then
+`/de`). **Four answered 404**, all legacy course URLs of courses production
+holds unpublished:
+
+| Course | Impressions | Position |
+|---|---|---|
+| *Facebook & Instagram Ads* | 931 | 15.6 |
+| *Storytelling mit KI* | 206 | 24.5 |
+| *Rhino Vertiefungskurs* | 11 | 24.6 |
+| *Präsentation VisualARQ und Lands Design* | 4 | 13 |
+
+`redirectLegacy()` looked only among published courses. **Since 2026-12-17
+a course we hold but do not publish 301s to the course list** (branch
+`unpublished-course-redirects`), as an unlisted expert 301s to Über uns; a
+uuid we never had and a deleted course still 404 ([[CourseController]],
+`RoutingTest`). Whether *Facebook & Instagram Ads* and *Storytelling mit KI*
+are still offered, and so should be published again, is VIAK's to say
+(`Open-Questions.md` #88); once
+published, the old URL leads to the course again by itself.
+
+**How to compare**: the same report, the same filters, for the weeks after
+the switch, against the daily rate above rather than the sums. The legacy
+course URLs give way to `/de/angebote/kurse/{slug}` in *Pages*; their sum is
+what to hold against these 41.
