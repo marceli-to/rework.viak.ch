@@ -15,7 +15,7 @@ from the one `purchase` event to the soft conversions (Christoph, 2026-12-17).
 | | |
 |---|---|
 | Written | 2026-12-17, with everything under *What is set up today* measured that day |
-| Done | nothing of the plan yet |
+| Done | **container version 13, published 2026-12-17** in VIAK's Tag Manager while this plan was being written (*Version 13*, below): the `purchase` trigger with its Ads and GA4 tags, the Meta pixel's consent condition |
 | Not readable yet | GA4 (access is being set up), Meta's Events Manager |
 | Decided 2026-12-17 (Christoph) | one Ads account; one `Kauf` at the whole net value; enhanced conversions yes; **Meta ads run, on and off, so Meta gets its events with this work**; the Firmenschulung enquiry stays secondary; the newsletter signup is a soft conversion (*Decisions* 1 to 5, 7) |
 | Waiting on | decision 6, which GA4 property stays: answerable once GA4 can be read |
@@ -65,6 +65,32 @@ page's URL. That is better, a login no longer counts, but:
   repeat.
 - **Enquiries count nowhere now.** The Kontakt and Firmenschulung forms fire
   nothing; only `mailto:` and `tel:` clicks are seen.
+
+### Version 13, live since 2026-12-17
+
+Published the same afternoon, not from this repo; read through Windsor, which
+has the container since then (account *ViAk*, container id `44491136`, one
+workspace), and checked against the public `gtm.js`. Everything in the table
+above still stands, plus:
+
+- Variables `DLV - ecommerce.value`, `… transaction_id`, `… currency`; the
+  trigger `CE - purchase`.
+- `Ads Conversion - Kursbuchung (purchase)`: label `IIytCJKGx84dEOHctsAD`,
+  value, currency and transaction id from the variables. **So `Kursbuchung`
+  counts now**, at the real value. No user-provided data on it yet.
+- `GA4 | purchase`, with the e-commerce data from the data layer. GA4 gets
+  revenue from here on.
+- `Meta Pixel` requires `ad_storage`. It still fires on page view only, so a
+  visitor who accepts is counted from the next page on.
+
+**The old tag was left in, as phase 3 says, and both actions were primary**,
+so a sale stood in the *Conversions* column twice, once at CHF 100 and once
+at its value. **`Submit Course Application` (id `669839219`) set secondary
+the same day** (Christoph, through Windsor): it keeps counting under *Alle
+Conversions*, for the comparison of phase 6, and `Kursbuchung` alone is the
+sale that is bid on. `Ads Conversion Tracking _ Form Sent` still fires. Its
+trigger is named `Form Submission` and was last changed around 2026-11-02,
+the day of the call with Tag Manager support.
 
 ### Google Ads, account *Visualisierungs-Akademie Schweiz* (151-550-1040)
 
@@ -219,7 +245,7 @@ Phases 1 and 2 change nothing that counts today. Phase 3 does, on publishing.
 - [ ] The decisions below.
 - [ ] GA4: editor on the property behind `G-KS5702S844`; connect it in
   Windsor (`googleanalytics4`), where only nightnurse.ch's is.
-- [ ] Optional: connect the container in Windsor (`google_tag_manager`), so
+- [x] Connected 2026-12-17: the container in Windsor (`google_tag_manager`), so
   tag names, consent settings and unpublished workspaces can be read.
 - [ ] Meta: access to the Events Manager of pixel `1348356603888166`, to see
   what arrives and to test.
@@ -257,6 +283,10 @@ change confirmed first. Created as **secondary**, so nothing changes yet.
 ### 3. Tag Manager
 
 In a workspace of its own, named after this doc.
+
+**Version 13 has the `purchase` part of this**: its three variables, its
+trigger, its Ads tag and its GA4 tag, and the consent condition on the Meta
+pixel. What is left of each item below is the rest.
 
 - [ ] **Variables**, data layer: `ecommerce.value`, `ecommerce.transaction_id`,
   `ecommerce.currency`, `ecommerce.items`, `form_name`.
@@ -368,4 +398,5 @@ side and `Kauf` matched the dashboard's orders:
 | Ads, the one that stays | account 151-550-1040 (VIAK), conversion id `940420705`; old action label `Aa4HCPPes78CEOHctsAD` |
 | Ads, to be closed down | account 317-836-5496 (*3D Software*), no conversion tracking |
 | Meta pixel | `1348356603888166` |
-| New labels | to fill in, phase 2 |
+| Tag Manager in Windsor | account `6003807049` (*ViAk*), container id `44491136` |
+| New labels | `Kursbuchung` / `Kauf`: `IIytCJKGx84dEOHctsAD`; the others to fill in, phase 2 |
