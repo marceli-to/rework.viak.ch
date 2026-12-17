@@ -57,7 +57,7 @@ class StripeGateway implements PaymentGateway
 					'unit_amount' => self::centimes((string) $invoice->grand_total),
 					'product_data' => [
 						'name' => 'Rechnung '.$invoice->number,
-						'description' => $invoice->items->map(fn (InvoiceItem $item) => $item->description)->implode('; '),
+						'description' => $invoice->items->map(fn (InvoiceItem $item) => $item->label())->implode('; '),
 					],
 				],
 			]],

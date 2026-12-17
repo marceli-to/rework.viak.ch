@@ -282,6 +282,61 @@ it('prints a RAV address with its e-mail under it and the participant beside it'
 		->toContain('Antonia Haller');
 });
 
+/**
+ * Christoph, 2026-12-17. Until then a licence line read `7 × Rhino, Upgrade`
+ * with the total alone behind it.
+ */
+it('prints the quantity and the unit price of a line of more than one', function () {
+	$invoice = invoiceFor(invoiceCustomer(), ['net' => '2700.00', 'vat' => '218.70', 'grand_total' => '2918.70']);
+
+	InvoiceItem::factory()->licence()->create([
+		'invoice_id' => $invoice->id, 'position' => 1, 'description' => 'Rhino 8, Upgrade',
+		'quantity' => 7, 'unit_price' => '360.00', 'net' => '2520.00',
+	]);
+	// A line of one on the same invoice: 1, and its net as the unit price.
+	InvoiceItem::factory()->licence()->create([
+		'invoice_id' => $invoice->id, 'position' => 2, 'description' => 'V-Ray Solo, 4 Monate', 'net' => '180.00',
+	]);
+
+	$html = view('documents.invoice', [
+		'invoice' => $invoice->fresh()->load('items.itemable', 'user'),
+		'qrBill' => '',
+	])->render();
+
+	expect(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES)))
+		->toContain('Leistung Referenz Anzahl Einzelpreis Preis')
+		->toContain("Rhino 8, Upgrade RH80-UPG 7 360.00 CHF 2'520.00")
+		->toContain('V-Ray Solo, 4 Monate RH80-UPG 1 180.00 CHF 180.00')
+		->not->toContain('7 × ');
+});
+
+it('keeps the three columns where every line is one thing', function () {
+	$invoice = invoiceFor(invoiceCustomer());
+	InvoiceItem::factory()->create(['invoice_id' => $invoice->id]);
+
+	$html = view('documents.invoice', [
+		'invoice' => $invoice->fresh()->load('items.itemable', 'user'),
+		'qrBill' => '',
+	])->render();
+
+	expect(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES)))
+		->toContain('Leistung Referenz Preis')
+		->not->toContain('Anzahl');
+});
+
+/** Christoph, 2026-12-17: on every invoice, for whoever reclaims the tax. */
+it('prints the VAT number', function () {
+	$invoice = invoiceFor(invoiceCustomer());
+	InvoiceItem::factory()->create(['invoice_id' => $invoice->id]);
+
+	$html = view('documents.invoice', [
+		'invoice' => $invoice->fresh()->load('items.itemable', 'user'),
+		'qrBill' => '',
+	])->render();
+
+	expect($html)->toContain('MWST-Nr. CHE-110.279.761 MWST');
+});
+
 it('names the booking the invoice covers', function () {
 	$user = invoiceCustomer();
 	$invoice = invoiceFor($user);

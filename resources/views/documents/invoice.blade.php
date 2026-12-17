@@ -25,6 +25,17 @@
 	$money = fn ($value) => number_format((float) $value, 2, '.', "'");
 
 	/*
+		*Anzahl* and *Einzelpreis*, only on an invoice that has a line of more
+		than one: three Rhino upgrades are `3`, `360.00`, `CHF 1'080.00`. The
+		unit price without the currency, which the price beside it names
+		(Christoph, 2026-12-17).
+		Every other invoice keeps legacy's three columns and their widths
+		([[InvoiceItem]]).
+	*/
+	$counted = $invoice->items->contains(fn ($item) => $item->quantity > 1);
+	$span = $counted ? 4 : 2;
+
+	/*
 		The booking numbers this invoice covers — legacy's `Buchung {number}`,
 		which it prints because every invoice had exactly one booking. This one
 		may cover two courses confirmed on the same day, so it is the distinct
@@ -95,11 +106,21 @@
 
 	<table class="items">
 		<thead>
-			<tr>
-				<th style="width: 84mm">Leistung</th>
-				<th style="width: 34mm">Referenz</th>
-				<th style="width: 50mm" class="right">Preis</th>
-			</tr>
+			@if ($counted)
+				<tr>
+					<th style="width: 62mm">Leistung</th>
+					<th style="width: 30mm">Referenz</th>
+					<th style="width: 16mm" class="right">Anzahl</th>
+					<th style="width: 30mm" class="right">Einzelpreis</th>
+					<th style="width: 30mm" class="right">Preis</th>
+				</tr>
+			@else
+				<tr>
+					<th style="width: 84mm">Leistung</th>
+					<th style="width: 34mm">Referenz</th>
+					<th style="width: 50mm" class="right">Preis</th>
+				</tr>
+			@endif
 		</thead>
 		<tbody>
 			{{-- `description` is frozen at issue and is the record of what was
@@ -109,26 +130,30 @@
 				<tr>
 					<td><strong>{{ $item->description }}</strong></td>
 					<td>{{ $item->reference }}</td>
+					@if ($counted)
+						<td class="right">{{ $item->quantity }}</td>
+						<td class="right">{{ $money($item->unitPrice()) }}</td>
+					@endif
 					<td class="right"><strong>CHF {{ $money($item->net) }}</strong></td>
 				</tr>
 			@endforeach
 
 			@if ((float) $invoice->discount > 0)
 				<tr>
-					<td colspan="2">Abzüglich Rabatt</td>
+					<td colspan="{{ $span }}">Abzüglich Rabatt</td>
 					<td class="right">CHF −{{ $money($invoice->discount) }}</td>
 				</tr>
 			@endif
 
 			@foreach ($vatRows as $vat)
 				<tr>
-					<td colspan="2">{{ config('invoice.vat_label') }} ({{ $vat['rate'] }}%)</td>
+					<td colspan="{{ $span }}">{{ config('invoice.vat_label') }} ({{ $vat['rate'] }}%)</td>
 					<td class="right">CHF {{ $money($vat['amount']) }}</td>
 				</tr>
 			@endforeach
 
 			<tr class="total">
-				<td colspan="2">Total</td>
+				<td colspan="{{ $span }}">Total</td>
 				<td class="right">CHF {{ $money($invoice->grand_total) }}</td>
 			</tr>
 		</tbody>
@@ -142,4 +167,8 @@
 		([[QrBill]]), where legacy lays it out by hand in 251 lines of Blade.
 	--}}
 	<x-slot:appendix>{!! $qrBill !!}</x-slot:appendix>
+
+	{{-- Whoever reclaims the VAT needs the number on the invoice; on every
+	     invoice, a course's too, since it is the company's and not the line's. --}}
+	<x-slot:footnote>MWST-Nr. {{ config('documents.vat_number') }}</x-slot:footnote>
 </x-documents.layout>

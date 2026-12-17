@@ -29,6 +29,7 @@ function invoiceForTheBooks(array $lines): Invoice
 			'description' => 'Line '.$position,
 			'reference' => $line[3] ?? null,
 			'position' => $position,
+			'quantity' => $line[4] ?? 1,
 			'net' => $line[1],
 			'discount' => $line[2] ?? '0.00',
 			'vat_rate' => $line[0]->vatRate(),
@@ -159,4 +160,29 @@ it('links the entry to the invoice PDF', function () {
 	expect($payload['description'])->toBe(
 		'Line 0 (<a href="'.url('/dokumente/rechnung/0b1f6c1e-5f0a-4c53-9d0e-2f7a1d6f3c11').'" target="_blank">Rechnung</a>)'
 	);
+});
+
+/**
+ * Christoph, 2026-12-17: the books showed every shop customer as a person,
+ * beside the companies the bookkeeping files itself.
+ */
+it('names the customer by the company of the account, and by the person where there is none', function () {
+	$invoice = invoiceForTheBooks([[InvoiceItemType::Licence, '360.00']]);
+
+	$invoice->setRelation('user', new User(['first_name' => 'Anna', 'last_name' => 'Muster']));
+	expect(postedToTheBooks($invoice)['customer'])->toBe(['customernumber' => 'VIAK_2711', 'name' => 'Anna Muster']);
+
+	$invoice->setRelation('user', new User(['first_name' => 'Anna', 'last_name' => 'Muster', 'company' => 'Muster AG']));
+	expect(postedToTheBooks($invoice)['customer'])->toBe(['customernumber' => 'VIAK_2711', 'name' => 'Muster AG']);
+
+	// `name` is TEXT(64) in Run My Accounts.
+	$invoice->setRelation('user', new User(['company' => str_repeat('Ä', 70)]));
+	expect(mb_strlen(postedToTheBooks($invoice)['customer']['name']))->toBe(64);
+});
+
+/** The quantity is a field of the line now, and the entry's one text still names it ([[InvoiceItem::label]]). */
+it('says how many of a line were sold', function () {
+	$payload = postedToTheBooks(invoiceForTheBooks([[InvoiceItemType::Licence, '1080.00', '0.00', null, 3]]));
+
+	expect($payload['description'])->toStartWith('3 × Line 0 (');
 });

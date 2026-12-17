@@ -68,13 +68,18 @@ class LicenceOrderItem extends Model
 	}
 
 	/**
-	 * What the invoice line says, frozen there in turn: the quantity in front
-	 * where there is more than one, the host after, as VIAK orders it.
+	 * What was ordered, without how many: the title, the host after, as VIAK
+	 * orders it. What the invoice line says, frozen there in turn; the
+	 * quantity and the unit price go beside it ([[InvoiceItem]]).
 	 */
+	public function subject(): string
+	{
+		return $this->title.($this->host ? ", für {$this->host}" : '');
+	}
+
+	/** The line as one text: the quantity in front where there is more than one. */
 	public function description(): string
 	{
-		return ($this->quantity > 1 ? "{$this->quantity} × " : '')
-			.$this->title
-			.($this->host ? ", für {$this->host}" : '');
+		return ($this->quantity > 1 ? "{$this->quantity} × " : '').$this->subject();
 	}
 }

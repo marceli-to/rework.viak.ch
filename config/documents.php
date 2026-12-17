@@ -35,6 +35,14 @@ return [
 	],
 
 	/*
+	 * VIAK's VAT registration, printed on every invoice: the UID with the
+	 * *MWST* the register adds to it, as the imprint spells it
+	 * (`site/contact/_imprint.blade.php`). An invoice has to name it for the
+	 * customer to reclaim the tax (Art. 26 MWSTG).
+	 */
+	'vat_number' => 'CHE-110.279.761 MWST',
+
+	/*
 	 * The QR-IBAN money is paid into. It is a *QR*-IBAN — the `3000 0` in the
 	 * fifth to ninth position is a QR-IID — which is what obliges every bill to
 	 * carry a 27-digit QR reference rather than a free-text one.

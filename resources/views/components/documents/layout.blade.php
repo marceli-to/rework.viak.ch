@@ -151,6 +151,15 @@
 		*/
 		.footer { position: absolute; left: 32mm; top: 279.5mm; font-weight: 700; }
 
+		/*
+			A document's own line at the foot, on the right and level with the
+			footer's second line: the invoice's VAT number. Not legacy's, which
+			printed none ([[03-invoices]], *Quantity on the line, and the VAT number*). The column's width
+			with the text set right, rather than `right: 10mm`: the sheet is
+			wider than the page box by its padding, as above.
+		*/
+		.footer--note { width: 168mm; text-align: right; font-weight: 400; }
+
 		.page-break { page-break-after: always; }
 
 		/*
@@ -186,6 +195,10 @@
 			<strong>visualisierungs-akademie.ch</strong><br>
 			<strong>3d-software.ch</strong>
 		</div>
+
+		@isset($footnote)
+			<div class="footer footer--note"><br>{{ $footnote }}</div>
+		@endisset
 	</div>
 
 	{{-- Outside the sheet, so it gets the whole 210mm the standard requires. --}}
