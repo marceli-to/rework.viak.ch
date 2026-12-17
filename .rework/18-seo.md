@@ -411,7 +411,7 @@ the switch*).
 | By month | clicks a day 3.5, 3.4, 3.4, 2.9 (Sept.–Dec.); impressions a day 150, 174, 192, 195 |
 | Devices | desktop 215 clicks, mobile 88, tablet 1 |
 | Countries | Switzerland 271 clicks (89 %), Germany 15 |
-| Pages | 73; the home page 122 clicks, `/de/kurse` 22 (3,769 impressions, position 39); 41 are legacy course URLs `/de/kurs/{slug}/{uuid}` |
+| Pages | 74; the home page 122 clicks, `/de/kurse` 22 (3,769 impressions, position 39); 41 are legacy course URLs `/de/kurs/{slug}/{uuid}` |
 | Queries | 919, but only 35 clicks belong to a query Google names; the rest it keeps back. *visualisierungs akademie* 7 of 7, people's names (*remo kast*, *seraina wirz*), *twinmotion kurse* |
 | Search appearance | *Review snippet* 2,711 impressions, 38 clicks |
 
@@ -421,7 +421,7 @@ zürich* (223, 22), *visualisierung(en) zürich*, *3d visualisierungen
 schweiz*. Then courses on page 3–4: *innenarchitektur kurs* (145, 37),
 *kurs innenarchitektur*, *raumgestaltung kurs*, *rendering kurse*.
 
-**What the 73 pages answer on production, 2026-12-17** (curl, following
+**What the 74 pages answer on production, 2026-12-17** (curl, following
 redirects): 24 at once, 45 after one 301, `www.` after two (the host, then
 `/de`). **Four answered 404**, all legacy course URLs of courses production
 holds unpublished:
@@ -434,10 +434,10 @@ holds unpublished:
 | *Präsentation VisualARQ und Lands Design* | 4 | 13 |
 
 `redirectLegacy()` looked only among published courses. **Since 2026-12-17
-a course we hold but do not publish 301s to the course list** (branch
-`unpublished-course-redirects`), as an unlisted expert 301s to Über uns; a
-uuid we never had and a deleted course still 404 ([[CourseController]],
-`RoutingTest`). Whether *Facebook & Instagram Ads* and *Storytelling mit KI*
+a course we hold but do not publish 301s to the course list**, as an
+unlisted expert 301s to Über uns; a uuid we never had and a deleted course
+still 404 ([[CourseController]], `RoutingTest`). Deployed the same day: the
+four 301, all 74 pages end in 200, so do the sitemap's 145 URLs. Whether *Facebook & Instagram Ads* and *Storytelling mit KI*
 are still offered, and so should be published again, is VIAK's to say
 (`Open-Questions.md` #88); once
 published, the old URL leads to the course again by itself.
