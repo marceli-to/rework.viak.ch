@@ -347,7 +347,8 @@ invoices          number, user_id, status, date, due_at, paid_at, cancelled_at,
                   net, discount, vat, grand_total, filename
 
 invoice_items     invoice_id, type, itemable (nullable morph), description,
-                  reference, position, net, discount, vat_rate, vat, total
+                  reference, position, quantity, unit_price, net, discount,
+                  vat_rate, vat, total
 ```
 
 Three details worth knowing before reading the migration:
@@ -739,3 +740,59 @@ which answered 404 from the switch on. Two routes, both in
   itself.
 
 Pinned by `tests/Feature/Documents/PublicInvoiceLinkTest.php`.
+
+## Quantity on the line, and the VAT number — 2026-12-17 (Christoph)
+
+**A line of more than one prints *Anzahl*, *Einzelpreis* and *Preis*.** Until
+then a licence line read `3 × Rhino, Upgrade` in its description with the
+total alone behind it. `invoice_items` has `quantity` (default 1) and
+`unit_price` (null where a line is one thing at its net), frozen at issue as
+the description is, and the description no longer carries the quantity.
+
+- **Only an invoice with such a line gets the two columns** (62 / 30 / 16 /
+  30 / 30mm). Every other invoice keeps legacy's three (84 / 34 / 50mm), so a
+  course invoice is unchanged. On an invoice that has them, a line of one
+  prints `1` and its net as the unit price. The unit price is a bare
+  figure; the currency is on the price beside it.
+- **Only licences have a quantity today** ([[PlaceLicenceOrder]]). A course
+  line is one seat; a Firmenkurs's lines are typed by VIAK with a net and no
+  quantity ([[CompanyCourseLine]]). Not asked for, not built.
+- **Where a line is one text, it still says `3 × …`**: the entry in Run My
+  Accounts, Stripe's product description, *Online bezahlen*
+  ([[InvoiceItem::label]]). Nothing changes in the books.
+- **The licence lines already issued were moved over by the migration**: the
+  `3 × ` left the description and became the quantity, read off the order item
+  the line was made from, and only where text and amount agree with it. The
+  PDFs already sent are files and stay as they were; one rendered again gets
+  the columns.
+
+**The invoice names VIAK's VAT number**, `MWST-Nr. CHE-110.279.761 MWST`
+(`config/documents.php`, the imprint's), at the foot on the right, level with
+the footer's second line. On every invoice, a course's too. Legacy printed
+none, so this is the one thing on the first page that is not legacy's. The
+participation confirmation and the participant list do not print it.
+
+Pinned by `tests/Feature/Documents/InvoicePdfTest.php` and
+`tests/Feature/Admin/LicenceOrderTest.php`.
+
+## The customer's name in the books — 2026-12-17 (Christoph)
+
+**An account with a company is filed under the company**, as the customers
+the bookkeeping enters itself are (`Burckhardt Architektur AG`); the shop's
+all arrived as persons (`VIAK_2711`, *Adrian Scherrer*). The person where the
+account has no company; a Firmenkurs was its company already
+([[RunMyAccounts::customerName]]).
+
+- **The account's company, not the invoice address's.** The customer number
+  is the account's (`VIAK_{user id}`), and an account billed to its employer
+  once and to a RAV the next time would change names from entry to entry.
+- **Cut at 64 characters**, the length of `name` in Run My Accounts' customer
+  entity.
+- **Not verified: what Run My Accounts does with a number it already has.**
+  Its documentation does not say whether a new invoice renames the existing
+  customer or keeps the name it was created with, and nothing here may post
+  to find out. The first invoice in production for an account that has a
+  company and an earlier entry wants a look; if the old name stays, the
+  customers filed so far are renamed in Run My Accounts by hand.
+
+Pinned by `tests/Unit/RunMyAccountsPayloadTest.php`.

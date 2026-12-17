@@ -97,11 +97,13 @@ class PlaceLicenceOrder
 			customer: $user,
 			lines: $order->items->map(fn (LicenceOrderItem $item) => new InvoiceLine(
 				type: InvoiceItemType::Licence,
-				description: $item->description(),
+				description: $item->subject(),
 				net: $item->net(),
 				discount: (string) $item->discount,
 				reference: $item->sku,
 				itemable: $item,
+				quantity: $item->quantity,
+				unitPrice: (string) $item->price,
 			))->all(),
 			invoiceAddress: $invoiceAddress,
 		);

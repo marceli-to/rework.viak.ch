@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * what was sold: a course line is exempt, a rental or licence line is not
  * ([[InvoiceItemType]]). An invoice's `vat` is the sum of its lines'.
  *
- * `description` and `reference` are frozen at issue. `itemable` is nullable and
+ * `description`, `reference`, `quantity` and `unit_price` are frozen at issue. `itemable` is nullable and
  * is a convenience for navigation, not the record of what was billed — the
  * description is that, and it has to outlive the thing it describes.
  */
@@ -33,14 +33,19 @@ class InvoiceItem extends Model
 
 	protected $fillable = [
 		'invoice_id', 'type', 'itemable_type', 'itemable_id',
-		'description', 'reference', 'position',
+		'description', 'reference', 'position', 'quantity', 'unit_price',
 		'net', 'discount', 'vat_rate', 'vat', 'total',
 	];
+
+	/** One of a thing, unless the line says otherwise; the column's default, for a line not yet saved. */
+	protected $attributes = ['quantity' => 1];
 
 	protected function casts(): array
 	{
 		return [
 			'type' => InvoiceItemType::class,
+			'quantity' => 'integer',
+			'unit_price' => 'decimal:2',
 			'net' => 'decimal:2',
 			'discount' => 'decimal:2',
 			'vat_rate' => 'decimal:2',
@@ -57,6 +62,22 @@ class InvoiceItem extends Model
 	public function itemable(): MorphTo
 	{
 		return $this->morphTo();
+	}
+
+	/** What one of them costs, net: the line's net where it is one thing. */
+	public function unitPrice(): string
+	{
+		return (string) ($this->unit_price ?? $this->net);
+	}
+
+	/**
+	 * The line as one text, for where there are no columns to put the
+	 * quantity in: the books, Stripe, the payment page. The invoice itself
+	 * prints `description` and the quantity beside it.
+	 */
+	public function label(): string
+	{
+		return ($this->quantity > 1 ? $this->quantity.' × ' : '').$this->description;
 	}
 
 	/** What VAT applies to: the net, less any discount taken off this line. */

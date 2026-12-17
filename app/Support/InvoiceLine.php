@@ -19,6 +19,10 @@ use Illuminate\Database\Eloquent\Model;
  * `net` and `discount` are decimal strings. The VAT rate is not passed in: it
  * follows from the type, because exemption is a property of what was sold
  * ([[InvoiceItemType]]).
+ *
+ * `net` is the whole line. More than one of a thing passes `quantity` and
+ * `unitPrice` as well, and leaves the quantity out of the description: the
+ * invoice prints both in columns of their own.
  */
 final class InvoiceLine
 {
@@ -29,6 +33,8 @@ final class InvoiceLine
 		public readonly string $discount = '0.00',
 		public readonly ?string $reference = null,
 		public readonly ?Model $itemable = null,
+		public readonly int $quantity = 1,
+		public readonly ?string $unitPrice = null,
 	) {}
 
 	/** @return array<string, mixed> */
@@ -39,6 +45,8 @@ final class InvoiceLine
 			'description' => $this->description,
 			'reference' => $this->reference,
 			'position' => $position,
+			'quantity' => $this->quantity,
+			'unit_price' => $this->unitPrice,
 			'net' => $this->net,
 			'discount' => $this->discount,
 			'vat_rate' => $this->type->vatRate(),

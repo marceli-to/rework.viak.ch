@@ -7,6 +7,7 @@ namespace App\Support\Accounting;
 use App\Enums\InvoiceItemType;
 use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -137,11 +138,11 @@ class RunMyAccounts implements AccountingSystem
 			'ar_accno' => '1100',
 			'transdate' => $invoice->date->toIso8601String(),
 			'duedate' => $invoice->due_at?->toIso8601String(),
-			'description' => $invoice->items->pluck('description')->implode('; ').' (<a href="'.route('documents.public-invoice', $invoice).'" target="_blank">Rechnung</a>)',
+			'description' => $invoice->items->map(fn (InvoiceItem $item) => $item->label())->implode('; ').' (<a href="'.route('documents.public-invoice', $invoice).'" target="_blank">Rechnung</a>)',
 			'taxincluded' => 'false',
 			'customer' => [
 				'customernumber' => $this->customerNumber($invoice),
-				'name' => $invoice->customerName(),
+				'name' => $this->customerName($invoice),
 			],
 			'incomeentries' => [
 				'incomeentry' => $this->incomeEntries($invoice, $cancellation),
@@ -216,6 +217,20 @@ class RunMyAccounts implements AccountingSystem
 	private function customerNumber(Invoice $invoice): string
 	{
 		return $invoice->company_course_id !== null ? $this->prefix.'F'.$invoice->company_course_id : $this->prefix.$invoice->user_id;
+	}
+
+	/**
+	 * The account's company where it has one, as the bookkeeping names the
+	 * customers it files itself; the person otherwise (Christoph, 2026-12-17).
+	 * The account's and not the invoice address's: the number is the
+	 * account's, and one account billed to its employer and then to a RAV
+	 * would change names from entry to entry. `name` holds 64 characters.
+	 */
+	private function customerName(Invoice $invoice): string
+	{
+		$company = trim((string) $invoice->user?->company);
+
+		return mb_substr($company !== '' ? $company : (string) $invoice->customerName(), 0, 64);
 	}
 
 	private function number(Invoice $invoice): string

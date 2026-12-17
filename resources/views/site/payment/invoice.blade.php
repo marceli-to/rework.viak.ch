@@ -8,7 +8,7 @@
 	**Rows from the invoice's lines, not from a booking.** Legacy drew the
 	booking's event row (course, dates, place, experts), which a licence
 	invoice has none of; a line's frozen description says what was bought for
-	both. Settled or cancelled, the page says so instead (legacy's `info`).
+	both, with the quantity in front ([[InvoiceItem::label]]). Settled or cancelled, the page says so instead (legacy's `info`).
 	Back from Stripe's *Zurück*, legacy's cancel page's sentence is on top.
 --}}
 <x-layout.site title="Online bezahlen" heading="Online bezahlen" auth>
@@ -45,7 +45,7 @@
 			@foreach ($invoice->items as $item)
 				<div class="mt-16 border-t border-black pt-8 leading-[1.5] sm:mt-32 sm:pt-16 sm:text-lg sm:leading-[1.4] lg:text-xl">
 					<div class="sm:grid sm:grid-cols-12 sm:gap-16 lg:gap-40">
-						<div class="sm:col-span-8">{{ $item->description }}</div>
+						<div class="sm:col-span-8">{{ $item->label() }}</div>
 						<div class="sm:col-span-4 sm:text-right">CHF {{ $item->total }}</div>
 					</div>
 				</div>

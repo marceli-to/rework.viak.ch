@@ -65,7 +65,14 @@ it('enters an order with a variant and a free line, and invoices it at once with
 		->and($invoice->grand_total)->toBe('1167.48')
 		->and($invoice->status)->toBe(InvoiceStatus::Open)
 		->and($invoice->items->pluck('type')->all())->toBe([InvoiceItemType::Licence, InvoiceItemType::Licence])
-		->and($invoice->items[0]->description)->toBe('2 × V-Ray, Solo, Jahresmietlizenz, Einzelplatz (named)')
+		// The quantity and the unit price beside the description, not in it:
+		// the invoice prints them in columns of their own ([[InvoiceItem]]).
+		->and($invoice->items[0]->description)->toBe('V-Ray, Solo, Jahresmietlizenz, Einzelplatz (named)')
+		->and($invoice->items[0]->quantity)->toBe(2)
+		->and($invoice->items[0]->unit_price)->toBe('450.00')
+		->and($invoice->items[0]->net)->toBe('900.00')
+		->and($invoice->items[0]->label())->toBe('2 × V-Ray, Solo, Jahresmietlizenz, Einzelplatz (named)')
+		->and($invoice->items[1]->quantity)->toBe(1)
 		->and($invoice->items[0]->itemable->is($order->items[0]))->toBeTrue()
 		->and($invoice->document)->not->toBeNull();
 });

@@ -405,6 +405,18 @@ app's own host before the switch.
   `<script type="application/ld+json">` begins `{"@context":"https://schema.org"`
   (until then: `{"\u003C?php $__contextArgs…`). Then a course and a licence
   page through Google's Rich Results Test.
+- **The pull with the invoice's quantity columns** (2026-12-17,
+  `03-invoices.md` *Quantity on the line, and the VAT number*) needs only the
+  usual: `migrate --force` adds `quantity` and `unit_price` to
+  `invoice_items` and moves the licence lines already issued over (`3 × `
+  out of the description, into the quantity). Check in `php artisan tinker`:
+  `DB::table('invoice_items')->where('quantity', '>', 1)->count()` is the
+  number of such lines, and
+  `DB::table('invoice_items')->where('description', 'like', '% × %')->count()`
+  is 0. A PDF already sent still opens by its link and is unchanged. The
+  same pull names an account's company as the customer in Run My Accounts:
+  see *The customer's name in the books* there for what the first such entry
+  wants looked at.
 - **The old app** stays in the visualisierungs-akademie.ch subscription as the
   rollback for a few weeks after the cutover. Then: a dump of its database and
   a zip of its storage kept, the folder and database removed, with the shop

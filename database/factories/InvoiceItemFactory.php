@@ -31,6 +31,20 @@ class InvoiceItemFactory extends Factory
 		];
 	}
 
+	/** A licence line of one: taxed, with its article number as the reference. */
+	public function licence(): static
+	{
+		return $this->state(fn () => [
+			'type' => InvoiceItemType::Licence,
+			'description' => 'Rhino 8, Upgrade',
+			'reference' => 'RH80-UPG',
+			'net' => '360.00',
+			'vat_rate' => '8.10',
+			'vat' => '29.16',
+			'total' => '389.16',
+		]);
+	}
+
 	/** A laptop rental line: the one thing VIAK has ever charged VAT on. */
 	public function rental(): static
 	{
