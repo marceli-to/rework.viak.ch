@@ -275,7 +275,7 @@ Angebot pages' result matters more than the licence pages':
   the result could read *CHF 0.00*. **Fixed 2026-12-17**: a variant that
   costs nothing is no offer, as *ab CHF …* already leaves it out
   ([[LicenceProduct::fromPrice]]); a product with only a demo is no
-  `Product`. `SitemapTest` holds it. Not deployed yet.
+  `Product`. `SitemapTest` holds it.
 - **`Product` has no `image`** on 22 of 23 (Rhinoceros has one) **and no
   `description`** on 22 (Bongo has one). Google's product snippet wants
   both; the page's hero picture and the licence block's text would do.
@@ -293,7 +293,10 @@ Angebot pages' result matters more than the licence pages':
    is out of the offers, above.)
 4. Lengthen the five shortest licence leads and shorten V-Ray's under 155.
 
-**As built, 2026-12-17** (not deployed yet). Three columns on `software`,
+**As built, 2026-12-17, and deployed the same day.** Checked on production
+after the pull, all 145 pages of the sitemap: every graph has its
+`@context`, no offer at `0.00`, and the 23 licence pages carry the new title
+and a price in the description, the `h1` unchanged. Three columns on `software`,
 each under *Metatags + SEO* of its page's form:
 
 - ***SEO - Titel* on the Angebot** (`seo_title`): the `<title>` alone. Empty,
@@ -333,6 +336,20 @@ are schema.org's, so most likely none of it counted (not checked in Google's
 own tools). **Fixed 2026-12-17** with `@@context`
 (`layout/site.blade.php`); `LayoutTest` holds it. After the deploy, check a
 course and a licence page in Google's Rich Results Test (`Deploy.md`).
+
+**Google's Rich Results Test, 2026-12-17 after the deploy** (Christoph), no
+error on either page:
+
+| Page | Valid items |
+|---|---|
+| `/de/angebote/software/rhinoceros` | 5: *Product snippets*, *Merchant listings*, *Breadcrumbs*, *Local businesses*, *Organization* |
+| `/de/angebote/kurse/rhino-einstiegskurs-basics-fur-praktikerinnen` | 4: *Course list item*, *Breadcrumbs*, *Local businesses*, *Organization* |
+
+*Non-critical issues* (optional fields, not read out one by one) on the two
+product items and on *Local businesses*. For the product they will be what
+is noted above, `image` and `description`, and what a merchant listing likes
+to have besides (shipping, returns); for the school, opening hours and the
+like. Nothing to do before those are wanted in the result.
 
 ### Watching the rankings — 2026-12-17
 

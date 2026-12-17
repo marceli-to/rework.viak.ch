@@ -396,7 +396,8 @@ app's own host before the switch.
   owed by Güneş on 2026-12-15: the articles file, the Gmail values, the
   mailbox and the cutoff.
 - **The pull with the SEO titles** (2026-12-17, `18-seo.md` *Titles and
-  descriptions of the licence pages*) needs only the usual: `migrate --force`
+  descriptions of the licence pages*; **pulled the same day**, both checks
+  below pass and the Rich Results Test finds no error) needs only the usual: `migrate --force`
   adds three columns to `software`, `view:cache` brings the layout's fixed
   JSON-LD. Check:
   `curl -s https://visualisierungs-akademie.ch/de/angebote/software/rhinoceros | grep -o '<title>.*</title>'`
