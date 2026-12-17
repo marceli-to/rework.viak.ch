@@ -15,6 +15,12 @@ questions*; prices and article numbers are the one that blocks an import.
 article numbers. Nothing blocks the import any more; see *The client's answers*
 right below, which supersedes parts of *The real catalogue*.
 
+**2026-12-17: one reseller has an API after all.** McNeel's licence warehouse
+eLIS, where VIAK holds its Rhino stock, has a Remote API that reads the stock
+and delivers a licence to a customer. Read and measured that day, nothing
+built: `20-elis.md`. It corrects *Fulfilment is manual, and there is no
+reseller API* below for McNeel only.
+
 **Built 2026-10-08, first slice: the catalogue.** What is there:
 
 - **Schema** (`2026_10_08_000001_create_licence_catalogue`): `manufacturers`
@@ -320,6 +326,23 @@ history. What is left is a catalogue with variants, an order line, and an admin
 worklist. Chunk 03 owns the money and is where the real weight sits.
 
 ## Fulfilment is manual, and there is no reseller API — answered 2026-09-17
+
+**Corrected 2026-12-17 for McNeel: there is one.** Rhino is not ordered from a
+reseller per sale. VIAK holds a stock of Rhino licences in McNeel's warehouse
+eLIS, and step 3 and 4 below are one act there: a person hands a licence from
+the stock to the customer's address in the eLIS app. eLIS has a Remote API
+that does exactly that (`POST /orders`), with a sandbox. It was read and its
+reading calls tried on 2026-12-17; nothing is built and nothing is decided.
+Everything about it is in `20-elis.md`, including what it would take to
+automate the step in Software Ops (`app/Swops`), where eLIS is a path run by
+hand today.
+
+What that does **not** change: this section holds for every other maker
+(ComLine's are Software Ops' own subject, by mail), the worklist and the
+*Versendet* tick stay the record of a dispatch, a paid and not yet fulfilled
+line stays a normal state, and the two decisions further down stand until
+somebody decides otherwise: *we never hold a licence key* (eLIS's answer
+carries the keys, nothing needs to keep them) and *Meine Lizenzen is history*.
 
 The whole loop, as the client described it:
 
@@ -791,3 +814,6 @@ Not blocking:
   which a human-in-the-loop process cannot honour, and *Meine Lizenzen* shows
   validity we do not track. Nothing to decide, but the real copy has to say that
   a licence arrives by email once VIAK has ordered it.
+- **Rhino's delivery through eLIS** (2026-12-17): whether it is automated, on
+  what trigger, and who writes to the customer. `20-elis.md`, *Open
+  questions*; 89 to 91 in `Open-Questions.md`.
