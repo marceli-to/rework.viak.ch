@@ -82,7 +82,7 @@
 		{{-- Signing in, the basket, the checkout and the portals: legacy's
 		     `is-auth` screens, none of them a page anyone searches for. The
 		     basket and the sign-up form were indexable on the live site, under
-		     the default description ([[09-public-site]], *SEO audit
+		     the default description ([[18-seo]], *SEO audit
 		     2026-12-16*). `follow`: their links lead back into the site. --}}
 		<meta name="robots" content="noindex">
 	@endif
@@ -107,10 +107,15 @@
 	     the school and the website on every page a search engine may see,
 	     and what the page adds. One `@graph`, so the nodes refer to each
 	     other by `@id`. `JSON_HEX_TAG` keeps a `</script>` in a course text
-	     from ending the tag. --}}
+	     from ending the tag.
+
+	     **`@@context`, the `@` doubled**: Blade has a directive of that name
+	     and compiled the key into PHP source, so until 2026-12-17 every page
+	     sent its graph without a `@context`, which is what tells a reader the
+	     types are schema.org's. --}}
 	@unless ($noindex || $auth)
 		<script type="application/ld+json">{!! json_encode([
-			'@context' => 'https://schema.org',
+			'@@context' => 'https://schema.org',
 			'@graph' => [\App\Support\StructuredData::organization(), \App\Support\StructuredData::website(), ...$schema],
 		], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 	@endunless

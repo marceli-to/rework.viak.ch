@@ -80,6 +80,34 @@ it('gives every page in it structured data that parses, naming the school', func
 	}
 });
 
+/**
+ * A free *Demoversion* is a variant like the rest and costs 0. As an offer it
+ * was the lowest on the page, the one Google shows as the price ([[18-seo]],
+ * *Titles and descriptions of the licence pages*, 2026-12-17).
+ */
+it('offers a licence at its price and leaves the free demo out of the offers', function () {
+	$software = Software::create(['title' => ['de' => 'Enscape'], 'publish' => true]);
+	$product = LicenceProduct::factory()->create(['software_id' => $software->id, 'slug' => ['de' => 'enscape']]);
+	LicenceVariant::factory()->create(['licence_product_id' => $product->id, 'price' => '520.00']);
+	LicenceVariant::factory()->demo()->create(['licence_product_id' => $product->id]);
+
+	// Only a demo to order: a page, but nothing for sale on it.
+	$demoOnly = Software::create(['title' => ['de' => 'Karamba3D'], 'publish' => true]);
+	LicenceVariant::factory()->demo()->create(['licence_product_id' => LicenceProduct::factory()->create(['software_id' => $demoOnly->id])->id]);
+
+	$products = fn (string $path) => collect(json_decode(
+		str($this->get($path)->assertOk()->getContent())->betweenFirst('<script type="application/ld+json">', '</script>')->toString(),
+		true,
+		flags: JSON_THROW_ON_ERROR,
+	)['@graph'])->where('@type', 'Product')->values();
+
+	$enscape = $products('/de/angebote/software/enscape');
+
+	expect($enscape)->toHaveCount(1)
+		->and(collect($enscape[0]['offers'])->pluck('price')->all())->toBe(['520.00'])
+		->and($products('/de/angebote/software/karamba3d'))->toBeEmpty();
+});
+
 it('is named in robots.txt in production, where everything may be crawled', function () {
 	app()->detectEnvironment(fn () => 'production');
 

@@ -32,6 +32,9 @@ final class SoftwareOfferPageSchema extends Schema
 			Field::section('Bilder', [Field::custom('images')->with(['owner' => 'software'])]),
 
 			Field::section('Metatags + SEO', [
+				// The `<title>` apart from the Angebot's name (#87, [[18-seo]]).
+				Field::text('seo_title')->label('SEO - Titel')->rules(['max:255'])
+					->with(['hint' => 'Der Titel im Google-Resultat. Leer: der Name des Angebots.']),
 				Field::textarea('seo_description')->label('SEO - Beschreibung')->rules(['max:1000']),
 				Field::textarea('seo_tags')->label('SEO - Keywords')->rules(['max:1000']),
 			]),
@@ -42,7 +45,7 @@ final class SoftwareOfferPageSchema extends Schema
 	{
 		return [
 			'subtitle' => '', 'short_description' => '', 'audiences' => '', 'intro' => '', 'courses_intro' => '', 'licences_intro' => '',
-			'licence_note' => '', 'quote' => '', 'seo_description' => '', 'seo_tags' => '',
+			'licence_note' => '', 'quote' => '', 'seo_title' => '', 'seo_description' => '', 'seo_tags' => '',
 		];
 	}
 }

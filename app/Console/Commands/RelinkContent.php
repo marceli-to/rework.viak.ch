@@ -19,7 +19,7 @@ use Throwable;
 
 /**
  * Points the links inside the site's copy at where they lead now
- * ([[09-public-site]], *The audit after the switch*, 2026-12-16).
+ * ([[18-seo]], *The audit after the switch*, 2026-12-16).
  *
  * Copy written on legacy links legacy's URLs: `/de/kurs/{slug}/{uuid}`, or
  * relatively, `../../de/kontakt`, which from a course page is `/de/de/…`. Both

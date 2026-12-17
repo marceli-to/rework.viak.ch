@@ -493,7 +493,7 @@ Route::prefix('{locale}')
 
 			/*
 			 * **The locale twice, `/de/de/…`, 301s to the path with it once**
-			 * ([[09-public-site]], *SEO audit 2026-12-16*). Course descriptions
+			 * ([[18-seo]], *SEO audit 2026-12-16*). Course descriptions
 			 * written on legacy link `../../de/kurs/…` and `../../de/kontakt`,
 			 * relative links that resolve to `/de/de/…` from a course page and
 			 * were 404s on the live site. A legacy course URL is sent straight

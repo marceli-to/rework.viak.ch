@@ -331,7 +331,7 @@ app's own host before the switch.
   its document root. Check: `curl -sI https://production.viak.ch/de` answers
   301 to `https://visualisierungs-akademie.ch/de`.
 - **The old WordPress site's paths skip it too** (2026-12-16,
-  [[OldSiteRedirects]], `09-public-site.md` *Old WordPress URLs*): Google Ads
+  [[OldSiteRedirects]], `18-seo.md` *Old WordPress URLs*): Google Ads
   sends people to `/category/bildung/`. Nothing to set in Plesk; the deploy
   is a pull. Check: `curl -sI "https://visualisierungs-akademie.ch/category/bildung/?gclid=x"`
   answers 301 straight to `https://visualisierungs-akademie.ch/de/angebote/kurse?gclid=x`,
@@ -395,6 +395,15 @@ app's own host before the switch.
   only). Off again: `SWOPS_ENABLED=false`, and the cache as in step 3. Still
   owed by Güneş on 2026-12-15: the articles file, the Gmail values, the
   mailbox and the cutoff.
+- **The pull with the SEO titles** (2026-12-17, `18-seo.md` *Titles and
+  descriptions of the licence pages*) needs only the usual: `migrate --force`
+  adds three columns to `software`, `view:cache` brings the layout's fixed
+  JSON-LD. Check:
+  `curl -s https://visualisierungs-akademie.ch/de/angebote/software/rhinoceros | grep -o '<title>.*</title>'`
+  reads *Rhinoceros kaufen: Lizenzen &amp; Preise • …*, and the page's
+  `<script type="application/ld+json">` begins `{"@context":"https://schema.org"`
+  (until then: `{"\u003C?php $__contextArgs…`). Then a course and a licence
+  page through Google's Rich Results Test.
 - **The old app** stays in the visualisierungs-akademie.ch subscription as the
   rollback for a few weeks after the cutover. Then: a dump of its database and
   a zip of its storage kept, the folder and database removed, with the shop
@@ -558,7 +567,7 @@ app's own host before the switch.
    map does not name loses the article-number fallback (2026-12-15). Not
    built; a command that writes it from `ShopRedirects` is a small job.
 
-   **Search Console, around the switch** (`09-public-site.md`, *SEO and
+   **Search Console, around the switch** (`18-seo.md`, *SEO and
    GEO*). Whoever holds VIAK's Google account; the steps are Google's:
    - **Export *Leistung*** (queries and pages, the 3 months before the
      switch) for both properties, visualisierungs-akademie.ch and
@@ -574,11 +583,17 @@ app's own host before the switch.
      rankings for *rhino*, *rhinoceros*, *zbrush*, *cinema 4d*, *enscape*,
      *twinmotion*. A few weeks of movement is the 301s settling; a page that
      stays down is a content question (`Open-Questions.md` #84).
+   - **Semrush, weekly until the end of January 2027** (Christoph;
+     `18-seo.md`, *Watching the rankings*): Position Tracking has
+     both domains on the same 54 keywords, daily, so the shop's positions
+     before the switch are on record (project *3D Software*) beside ours
+     (*VisAk - Software*). What the set missed of the shop's keywords
+     (*cinema 4d*, *enscape*, *lumion* …) is tracked since 2026-12-17.
    - **Core Web Vitals**: PageSpeed Insights on `/de`, a course and an
      Angebot, mobile, once production answers; not measured before
      (staging is another server).
    - **Links in the copy, once `seo-geo` is deployed**
-     (`09-public-site.md`, *The audit after the switch*): `php artisan
+     (`18-seo.md`, *The audit after the switch*): `php artisan
      content:relink` on production, read the list, then `php artisan
      content:relink --write`. It rewrites links that reach their page through
      a redirect (legacy's `/de/kurs/…/{uuid}`, the relative `../../de/…`) to

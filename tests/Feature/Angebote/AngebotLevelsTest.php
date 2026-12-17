@@ -137,7 +137,7 @@ it('sells an Angebot\'s licences on its licence page, each licence a block, with
 
 	$this->get('/de/angebote/software/rhinoceros')
 		->assertOk()
-		->assertSeeInOrder(['Rhinoceros Lizenzen', 'Offizieller Schweizer Reseller.', 'Alles zu Rhinoceros', 'Lizenzen',
+		->assertSeeInOrder(['<h1 class="min-w-0 font-bold">Rhinoceros Lizenzen</h1>', 'Alles zu Rhinoceros', '<p>Offizieller Schweizer Reseller.</p>', 'Lizenzen',
 			'id="rhinoceros-8"', 'Rhinoceros 8', 'Nur mit einer Neulizenz.', 'In den Warenkorb',
 			'Systemvoraussetzungen', 'Windows 11, macOS 26', '«Unsicher, welche Lizenz die richtige ist?»'], false)
 		->assertSee('href="/de/angebote/rhinoceros"', false);
@@ -228,4 +228,68 @@ it('gives the licence page the title and subtitle VIAK writes, «… Lizenzen» 
 	$this->get('/de/angebote/software/rhinoceros')->assertOk()
 		->assertSee('<title>Rhino kaufen', false)
 		->assertSeeInOrder(['<h1 class="min-w-0 font-bold">Rhino kaufen</h1>', '<h2>Offizieller Reseller in der Schweiz.</h2>', 'Alles zu Rhinoceros'], false);
+});
+
+/**
+ * Title and description for search, apart from heading and Einleitung (#87,
+ * [[18-seo]] *Titles and descriptions of the licence pages*, 2026-12-17):
+ * all 23 pages said *{Angebot} Lizenzen*, and none *kaufen* or a price.
+ */
+it('tells search that the licence page is where to buy and from what price, until VIAK writes its own (#87)', function () {
+	$rhino = angebot('Rhinoceros', licence: true);
+	$rhino->products()->first()->variants()->first()->update(['price' => '1195.00']);
+	LicenceVariant::factory()->demo()->create(['licence_product_id' => $rhino->products()->first()->id]);
+	$page = fn () => $this->get('/de/angebote/software/rhinoceros')->assertOk();
+
+	// Nothing written: *kaufen* in the title, the heading with the price as the description. The `h1` stays.
+	$page()
+		->assertSee('<title>Rhinoceros kaufen: Lizenzen &amp; Preise • Visualisierungs-Akademie</title>', false)
+		->assertSee('<meta name="description" content="Rhinoceros Lizenzen. Ab CHF 1&#039;195.00 exkl. MWST.">', false)
+		->assertSee('<h1 class="min-w-0 font-bold">Rhinoceros Lizenzen</h1>', false);
+
+	// The Einleitung, and the price after it; a long one is cut so the price still fits in 160.
+	$rhino->update(['licences_lead' => ['de' => 'Offizieller Schweizer Reseller']]);
+	$page()->assertSee('content="Offizieller Schweizer Reseller. Ab CHF 1&#039;195.00 exkl. MWST."', false);
+
+	$rhino->update(['licences_lead' => ['de' => str_repeat('Lizenzen für Einzelpersonen und Teams. ', 6)]]);
+	$description = str($page()->getContent())->betweenFirst('<meta name="description" content="', '">')->toString();
+	expect(html_entity_decode($description, ENT_QUOTES))->toEndWith("… Ab CHF 1'195.00 exkl. MWST.")
+		->and(mb_strlen(html_entity_decode($description, ENT_QUOTES)))->toBeLessThanOrEqual(160);
+
+	// VIAK's heading is VIAK's title, before the generated one.
+	$rhino->update(['licences_title' => ['de' => 'Rhino Lizenzen']]);
+	$page()->assertSee('<title>Rhino Lizenzen • Visualisierungs-Akademie</title>', false);
+
+	// Its own for search: neither touches the page.
+	$rhino->update([
+		'licences_lead' => ['de' => 'Offizieller Schweizer Reseller.'],
+		'licences_seo_title' => ['de' => 'Rhino 8 kaufen in der Schweiz'],
+		'licences_seo_description' => ['de' => 'Rhinoceros 8 für Windows und macOS, vom offiziellen Schweizer Reseller.'],
+	]);
+	$page()
+		->assertSee('<title>Rhino 8 kaufen in der Schweiz • Visualisierungs-Akademie</title>', false)
+		->assertSee('<meta name="description" content="Rhinoceros 8 für Windows und macOS, vom offiziellen Schweizer Reseller.">', false)
+		->assertSee('<h1 class="min-w-0 font-bold">Rhino Lizenzen</h1>', false)
+		->assertSee('<p>Offizieller Schweizer Reseller.</p>', false);
+});
+
+it('promises no price where the licence page has none to show (#87)', function () {
+	$karamba = Software::create(['title' => ['de' => 'Karamba3D'], 'order' => 0, 'publish' => true, 'licences_lead' => ['de' => 'Statik in Grasshopper.']]);
+	LicenceVariant::factory()->demo()->create(['licence_product_id' => LicenceProduct::factory()->create(['software_id' => $karamba->id])->id]);
+
+	$this->get('/de/angebote/software/karamba3d')->assertOk()
+		->assertSee('<title>Karamba3D Lizenzen • Visualisierungs-Akademie</title>', false)
+		->assertSee('<meta name="description" content="Statik in Grasshopper.">', false);
+});
+
+it('gives the Angebot page the title VIAK writes for search, its name while there is none (#87)', function () {
+	$rhino = angebot('Rhinoceros', licence: true);
+
+	$this->get('/de/angebote/rhinoceros')->assertOk()->assertSee('<title>Rhinoceros • Visualisierungs-Akademie</title>', false);
+
+	$rhino->update(['seo_title' => ['de' => 'Rhinoceros 8: Lizenzen und Kurse in Zürich']]);
+
+	$this->get('/de/angebote/rhinoceros')->assertOk()
+		->assertSee('<title>Rhinoceros 8: Lizenzen und Kurse in Zürich • Visualisierungs-Akademie</title>', false)
+		->assertSee('<h1 class="min-w-0 font-bold">Rhinoceros</h1>', false);
 });

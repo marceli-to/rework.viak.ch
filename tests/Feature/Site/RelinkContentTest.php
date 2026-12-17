@@ -10,7 +10,7 @@ use App\Models\Software;
 use App\Support\Slug;
 
 /**
- * `content:relink` ([[RelinkContent]], [[09-public-site]] *The audit after the
+ * `content:relink` ([[RelinkContent]], [[18-seo]] *The audit after the
  * switch*): links in the copy that reach their page through a redirect point
  * at the page itself, and nothing else in the text moves.
  */

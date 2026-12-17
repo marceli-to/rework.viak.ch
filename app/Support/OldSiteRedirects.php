@@ -6,7 +6,7 @@ namespace App\Support;
 
 /**
  * Where a URL of the WordPress site that was visualisierungs-akademie.ch
- * before legacy goes (2026-12-16, `.rework/09-public-site.md` *Old WordPress
+ * before legacy goes (2026-12-16, `.rework/18-seo.md` *Old WordPress
  * URLs*). They answered 404 on the canonical host, and Google Ads still
  * sends people to some: `/category/bildung/` (about 1000 ads, disapproved as
  * *Destination not working*) and nine `/bildung/{course}/` pages.

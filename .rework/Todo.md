@@ -311,11 +311,11 @@ page calls exactly that URL canonical. Left for cutover: submitting it in
 Search Console (`Deploy.md`, step 6, since 2026-12-15).
 
 **2026-12-15, branch `seo-geo`:** the check before go-live
-(`09-public-site.md`, *SEO and GEO*). Shop URLs by article number, unlisted
+(`18-seo.md`, *SEO and GEO*). Shop URLs by article number, unlisted
 experts 301 to Über uns, the *Was ist …?* pages in the sitemap, JSON-LD on
 every public page. Copy is Oliver's (`Open-Questions.md` #84, #85).
 
-**2026-12-16, after the audit on production** (`09-public-site.md`, *The audit
+**2026-12-16, after the audit on production** (`18-seo.md`, *The audit
 after the switch*): `/de/de/…` 301s, the `auth` screens are `noindex`,
 `/de/angebote` is in the sitemap, descriptions are one line of 160. Open:
 

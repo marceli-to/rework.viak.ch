@@ -79,6 +79,18 @@ it('titles a page with its name and the site name', function () {
 });
 
 /**
+ * Blade has a `@context` directive, and compiled the JSON-LD's key of that
+ * name into PHP source: until 2026-12-17 every page's graph went out without
+ * saying its types are schema.org's ([[18-seo]]).
+ */
+it('says that its structured data is schema.org\'s', function () {
+	$json = str($this->get('/de')->assertOk()->getContent())->betweenFirst('<script type="application/ld+json">', '</script>')->toString();
+
+	expect(json_decode($json, true, flags: JSON_THROW_ON_ERROR))->toHaveKeys(['@context', '@graph'])
+		->and(json_decode($json, true)['@context'])->toBe('https://schema.org');
+});
+
+/**
  * The path already begins with the locale, so prepending it again emitted
  * `/de/de` on every page — which pointed every alternate at a 404.
  */

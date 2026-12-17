@@ -30,10 +30,12 @@
 	No breadcrumb (the site has none): the way back to the Angebot is the
 	link under the title. The hero takes the Angebot's picture.
 --}}
+{{-- Title and description for search are their own since #87 ([[Seo::licencesTitle]]):
+     the `h1` stays `$title`, the breadcrumb too. --}}
 <x-layout.site
-	:title="$title"
+	:title="\App\Support\Seo::licencesTitle($software)"
 	heading="Software"
-	:description="$lead ?: null"
+	:description="\App\Support\Seo::licencesDescription($software)"
 	:image="$og ? '/storage/uploads/'.$og->file : null"
 	:schema="[
 		...\App\Support\StructuredData::licences($software),

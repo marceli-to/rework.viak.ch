@@ -6,7 +6,7 @@ use App\Models\Course;
 use App\Models\Media;
 
 /**
- * Alt texts per picture ([[ImportMediaAlts]], [[09-public-site]] *Alt texts
+ * Alt texts per picture ([[ImportMediaAlts]], [[18-seo]] *Alt texts
  * per image*): written once for what the public pages showed, filled in where
  * a picture has none, never over one an editor gave it.
  */

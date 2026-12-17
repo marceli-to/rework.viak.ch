@@ -45,8 +45,9 @@ class Software extends Model
 		'slug', 'title', 'subtitle', 'short_description', 'full_description',
 		'audiences', 'intro', 'courses_intro', 'licences_intro', 'quote',
 		'licences_title', 'licences_subtitle', 'licences_lead', 'requirements', 'licences_quote',
+		'licences_seo_title', 'licences_seo_description',
 		'about_title', 'about_subtitle',
-		'information', 'licence_note', 'seo_description', 'seo_tags',
+		'information', 'licence_note', 'seo_title', 'seo_description', 'seo_tags',
 		'order', 'publish', 'featured', 'plugin', 'logo',
 	];
 
@@ -54,8 +55,9 @@ class Software extends Model
 		'slug', 'title', 'subtitle', 'short_description', 'full_description',
 		'audiences', 'intro', 'courses_intro', 'licences_intro', 'quote',
 		'licences_title', 'licences_subtitle', 'licences_lead', 'requirements', 'licences_quote',
+		'licences_seo_title', 'licences_seo_description',
 		'about_title', 'about_subtitle',
-		'information', 'licence_note', 'seo_description', 'seo_tags',
+		'information', 'licence_note', 'seo_title', 'seo_description', 'seo_tags',
 	];
 
 	protected function casts(): array

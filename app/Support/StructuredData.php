@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * **JSON-LD for the public site** ([[09-public-site]] *SEO and GEO*,
+ * **JSON-LD for the public site** ([[18-seo]] *SEO and GEO*,
  * 2026-12-15). New, not parity: legacy and 3d-software.ch send none.
  *
  * Every public page carries the organisation and the website; a page adds
@@ -175,6 +175,11 @@ final class StructuredData
 	 * listed variant an `Offer` at the price the page shows: **excluding VAT**,
 	 * as every licence price on the site, which the price specification says.
 	 *
+	 * **A free *Demoversion* is no offer** (2026-12-17, [[18-seo]] *Titles and
+	 * descriptions of the licence pages*): at `0.00` it was the lowest offer on
+	 * ten pages, the one Google shows as the price. As *ab CHF …* leaves it out
+	 * ([[LicenceProduct::fromPrice]]).
+	 *
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function licences(Software $software): array
@@ -187,7 +192,7 @@ final class StructuredData
 			$url = $page.'#'.$product->getTranslation('slug', $locale);
 
 			$offers = $product->variants
-				->filter(fn (LicenceVariant $variant) => $variant->listed && $variant->price !== null)
+				->filter(fn (LicenceVariant $variant) => $variant->listed && $variant->price !== null && bccomp((string) $variant->price, '0', 2) > 0)
 				->map(fn (LicenceVariant $variant) => array_filter([
 					'@type' => 'Offer',
 					'name' => $variant->shopLabel() ?: null,
@@ -219,7 +224,7 @@ final class StructuredData
 				'offers' => $offers->isNotEmpty() ? $offers->all() : null,
 			], fn ($value) => $value !== null);
 		})
-			// A product without a price (*Preis auf Anfrage*) is no offer.
+			// A product without a price (*Preis auf Anfrage*, or only a demo) is no offer.
 			->filter(fn (array $product) => isset($product['offers']))
 			->values()
 			->all();

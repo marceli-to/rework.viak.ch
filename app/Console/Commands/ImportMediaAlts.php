@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Alt texts for the pictures on the public site, from
- * `database/data/media-alts.json` ([[09-public-site]], *Alt texts per image*,
+ * `database/data/media-alts.json` ([[18-seo]], *Alt texts per image*,
  * 2026-12-16).
  *
  * 661 of 737 images on production had none. The file holds one text per

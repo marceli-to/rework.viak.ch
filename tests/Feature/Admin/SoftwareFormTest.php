@@ -106,6 +106,26 @@ it('saves the licence page and the Was ist page from their own forms', function 
 		->putJson("/api/admin/software/{$software->uuid}/seite/was-ist", ['full_description' => ''])->assertForbidden();
 });
 
+it('saves the titles and the description for search from the pages\' forms (#87)', function () {
+	$software = Software::create(['title' => ['de' => 'Rhinoceros']]);
+	$this->actingAs($this->admin);
+
+	$this->putJson("/api/admin/software/{$software->uuid}/seite/lizenzen", [
+		'licences_seo_title' => ' Rhino 8 kaufen ', 'licences_seo_description' => 'Vom offiziellen Schweizer Reseller.',
+	])->assertOk()
+		->assertJsonPath('data.licences_seo_title', 'Rhino 8 kaufen')
+		->assertJsonPath('data.licences_seo_description', 'Vom offiziellen Schweizer Reseller.');
+
+	$this->putJson("/api/admin/software/{$software->uuid}/seite/angebot", ['seo_title' => 'Rhinoceros 8: Lizenzen und Kurse'])
+		->assertOk()
+		->assertJsonPath('data.seo_title', 'Rhinoceros 8: Lizenzen und Kurse')
+		->assertJsonPath('data.licences_seo_title', 'Rhino 8 kaufen');
+
+	// Emptied, the page writes its own again.
+	$this->putJson("/api/admin/software/{$software->uuid}/seite/lizenzen", ['licences_seo_title' => ''])->assertOk();
+	expect($software->refresh()->getTranslation('licences_seo_title', 'de', false))->toBe('');
+});
+
 it('refuses a name another software has, whatever its case', function () {
 	Software::create(['title' => ['de' => 'Rhinoceros']]);
 

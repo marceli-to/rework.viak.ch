@@ -28,7 +28,7 @@ use Illuminate\Database\Eloquent\Builder;
  * - `path:/de/kontakt`: a fixed page.
  *
  * **A product path the map does not name goes by its article number**
- * (2026-12-15, `.rework/09-public-site.md` *SEO and GEO*). Shopware serves
+ * (2026-12-15, `.rework/18-seo.md` *SEO and GEO*). Shopware serves
  * one product under every name it ever had, `/public/{name}/{article}`, and
  * Google holds some of the other names: four that rank were missing from the
  * map, among them `Enscape-ArchDesign-Collection-…/ENC-1012` where the map

@@ -52,8 +52,9 @@
 
 	As on a course page, the phone's header row says the list's name.
 --}}
+{{-- *SEO - Titel* for the `<title>` alone (#87, [[18-seo]]); empty, the name as before. --}}
 <x-layout.site
-	:title="$title"
+	:title="$text('seo_title') ?: $title"
 	heading="Angebote"
 	:description="$software->getTranslation('seo_description', $locale, false) ?: null"
 	:keywords="$software->getTranslation('seo_tags', $locale, false) ?: null"
