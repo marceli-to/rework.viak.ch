@@ -147,17 +147,6 @@ class CourseController extends Controller
 	}
 
 	/**
-	 * The indexed legacy URL, 301'd to the slug form.
-	 *
-	 * Resolves by **uuid**, exactly as legacy did, because that is the half of
-	 * the old URL that identifies anything — and because a slug can be edited
-	 * while the uuid cannot. `01-schema.md` carries legacy uuids across rather
-	 * than regenerating them, precisely so links like this keep working.
-	 *
-	 * About 60 URLs across the site depend on this, so it is small; it is also
-	 * the difference between keeping three years of ranking and starting again.
-	 */
-	/**
 	 * Legacy's `/de/kurse`, 301 to `/de/angebote/kurse` with its query
 	 * string, so a filtered link stays filtered ([[14-angebote]]).
 	 */
@@ -174,9 +163,32 @@ class CourseController extends Controller
 		return redirect(SiteUrl::course($slug), 301);
 	}
 
+	/**
+	 * The indexed legacy URL, 301'd to the slug form.
+	 *
+	 * Resolves by **uuid**, exactly as legacy did, because that is the half of
+	 * the old URL that identifies anything — and because a slug can be edited
+	 * while the uuid cannot. `01-schema.md` carries legacy uuids across rather
+	 * than regenerating them, precisely so links like this keep working.
+	 *
+	 * About 60 URLs across the site depend on this, so it is small; it is also
+	 * the difference between keeping three years of ranking and starting again.
+	 *
+	 * **A course we hold but do not publish 301s to the course list**, as an
+	 * unlisted expert does to Über uns ([[ExpertController]]). Search Console's
+	 * export before the switch had four such URLs answering 404, *Facebook &
+	 * Instagram Ads* with 931 impressions ([[18-seo]], *Search Console
+	 * baseline*). Published again, the course takes its URL back by itself. A
+	 * uuid we never had stays a 404; so does a deleted course, which `query()`
+	 * leaves out.
+	 */
 	public function redirectLegacy(string $slug, string $uuid): RedirectResponse
 	{
-		$course = Course::query()->published()->where('uuid', $uuid)->firstOrFail();
+		$course = Course::query()->where('uuid', $uuid)->firstOrFail();
+
+		if (! $course->publish) {
+			return redirect(SiteUrl::courses(), 301);
+		}
 
 		return redirect(
 			SiteUrl::course($course->getTranslation('slug', app()->getLocale())),

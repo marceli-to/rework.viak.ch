@@ -70,6 +70,36 @@ it('redirects even when the legacy slug was wrong', function () {
 
 it('404s a legacy URL whose course is gone', function () {
 	$this->get('/de/kurs/weg/'.fake()->uuid())->assertNotFound();
+
+	$deleted = Course::factory()->create(['publish' => true]);
+	$deleted->delete();
+
+	$this->get("/de/kurs/weg/{$deleted->uuid}")->assertNotFound();
+});
+
+/**
+ * Search Console's export before the switch had four legacy course URLs that
+ * now 404ed, the courses held but unpublished; *Facebook & Instagram Ads* had
+ * 931 impressions ([[18-seo]], *Search Console baseline*).
+ */
+it('301s the legacy URL of an unpublished course to the course list', function () {
+	$course = Course::factory()->create([
+		'slug' => ['de' => 'facebook-und-instagram-ads'],
+		'publish' => false,
+	]);
+
+	$this->get("/de/kurs/facebook-und-instagram-ads/{$course->uuid}")
+		->assertRedirect('/de/angebote/kurse')
+		->assertStatus(301);
+	$this->get("/de/de/kurs/facebook-und-instagram-ads/{$course->uuid}")
+		->assertRedirect('/de/angebote/kurse')
+		->assertStatus(301);
+
+	// Published again, it takes its URL back.
+	$course->update(['publish' => true]);
+
+	$this->get("/de/kurs/facebook-und-instagram-ads/{$course->uuid}")
+		->assertRedirect('/de/angebote/kurse/facebook-und-instagram-ads');
 });
 
 /**
