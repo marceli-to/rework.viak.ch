@@ -689,16 +689,26 @@ Not verified, because nothing here may post to the live books:
 - **`RENTAL` and `OTHER` lines stay on 3400**, where they have always been.
   The bookkeeping named only courses and licences; not asked.
 
-Still owed:
+**The invoices already posted wrong are posted again — 2026-12-17.** They
+were the two licence invoices of 2026-12-15, `VIAK_000616` and `VIAK_000617`;
+the fix has been live since that evening, so only that day's entries were
+wrong. `php artisan invoices:repost 000616 000617` ([[RepostInvoices]]), run
+in production, and read back from Run My Accounts:
 
-- **The invoices already posted wrong** (the licence invoices of 2026-12-15,
-  two by the bookkeeping's count, `VIAK_000617` among them): the bookkeeping
-  deletes the entries in Run My Accounts, then, in production and after the
-  deploy of this fix, `php artisan invoices:repost 000617 <the other>`
-  ([[RepostInvoices]]) posts each again with its card payment. It refuses an
-  invoice the books still answer for. **Not run yet** (planned for Thursday
-  2026-12-17, once the bookkeeping has deleted the entries). The fix has been
-  live since the evening of 2026-12-15, so only that day's entries are wrong.
+| | Net on 3200 | VAT on 22011 | Total | Payment |
+|---|---:|---:|---:|---|
+| `VIAK_000616` | 360.00 | 29.16 | 389.16 | none, open (bought on invoice) |
+| `VIAK_000617` | 1'080.00 | 87.48 | 1'167.48 | 1'167.48 on 1107, 2026-12-15, *Zahlung via Kreditkarte* |
+
+- **The old entries were renamed, not deleted first**: the bookkeeping gave
+  them the numbers `VIAK_000616_Zum_Löschen` and `VIAK_000617_Zum_Löschen`,
+  which frees the number as a deletion does. The command refuses an invoice
+  the books still answer for under its own number, and did not refuse.
+  **Christoph deleted both the same day**, after the new entries were read
+  back; each number now answers with one entry, 000616 `OPEN` and 000617
+  `PAID`. Nothing is owed here any more.
+- **From the jailed shell the command needs a CA bundle**, or every call to
+  Run My Accounts fails on the certificate; see `Deploy.md`, *Production*.
 
 ### The invoice link, and the old ones — decided 2026-12-15 (Marcel)
 

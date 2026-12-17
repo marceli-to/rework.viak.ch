@@ -351,6 +351,17 @@ app's own host before the switch.
   answers 200 with `content-type: application/pdf`. The entries Run My
   Accounts receives depend on `APP_URL` being the live domain: the link in
   each entry is built from it.
+- **An artisan command that talks to Run My Accounts needs a CA bundle from
+  the jailed shell** (2026-12-17): the jail has no `/etc/pki/tls`, so PHP's
+  certificate check fails (`SSL operation failed … certificate verify
+  failed`) and nothing is sent. The web PHP is outside the jail and not
+  affected (the checkout posted 000618 to 000621); the crontab's
+  `invoices:sync` logged no error at 09:00 that day, which is all that was
+  checked of it. Stripe's bundle in `vendor/` does it, with the
+  check still on:
+  `CA=/httpdocs/production.viak.ch/vendor/stripe/stripe-php/data/ca-certificates.crt; php -d openssl.cafile=$CA -d curl.cainfo=$CA artisan invoices:repost <numbers>`.
+  Used for `invoices:repost 000616 000617` (`03-invoices.md`); `invoices:sync`
+  by hand needs the same.
 - **Logs are daily** (`LOG_STACK=daily`): `storage/logs/laravel-<date>.log`,
   written in Swiss time, and there is no `laravel.log`. A day without a file
   is a day without an error. `grep "production.ERROR" storage/logs/laravel-*.log`.
