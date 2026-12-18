@@ -9,6 +9,7 @@ use App\Http\Requests\Site\SendTrainingEnquiryRequest;
 use App\Mail\TrainingEnquiry;
 use App\Models\Page;
 use App\Support\SiteUrl;
+use App\Support\Tracking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
@@ -56,6 +57,9 @@ class TrainingController extends Controller
 		$data = $request->validated();
 
 		Mail::to(config('mail.admin'))->send(new TrainingEnquiry($data['company'], $data['name'], $data['email'], $data['phone'] ?? null, $data['message']));
+
+		// Sent, so counted ([[Tracking]]); the honeypot's `sent` above is not.
+		Tracking::lead('firmenschulung');
 
 		return $back->with('training', 'sent');
 	}

@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Site\SendContactMessageRequest;
 use App\Mail\ContactMessage;
 use App\Support\SiteUrl;
+use App\Support\Tracking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
@@ -48,6 +49,9 @@ class ContactController extends Controller
 		['name' => $name, 'email' => $email, 'message' => $text] = $request->validated();
 
 		Mail::to(config('mail.admin'))->send(new ContactMessage($name, $email, $text));
+
+		// Sent, so counted ([[Tracking]]); the honeypot's `sent` above is not.
+		Tracking::lead('kontakt');
 
 		return $back->with('contact', 'sent');
 	}

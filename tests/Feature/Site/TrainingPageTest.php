@@ -150,3 +150,12 @@ it('leaves the fields empty for a signed-in visitor', function () {
 		->assertDontSee('value="Remo Kast"', false)
 		->assertDontSee('value="remo@example.test"', false);
 });
+
+/** `generate_lead` for Google ([[Tracking]], [[19-conversion-tracking]]). */
+it('counts a sent enquiry as a Firmenschulung lead, and a bot’s not at all', function () {
+	$this->post('/de/firmenschulung', trainingPayload(['website' => 'x']));
+	$this->get('/de/firmenschulung')->assertDontSee('generate_lead', false);
+
+	$this->post('/de/firmenschulung', trainingPayload());
+	$this->get('/de/firmenschulung')->assertSee('"event":"generate_lead","form_name":"firmenschulung"', false);
+});

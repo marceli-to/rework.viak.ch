@@ -281,6 +281,9 @@ it('pushes the sale to the dataLayer once, net and without VAT', function () {
 		->and($purchase['ecommerce']['currency'])->toBe('CHF')
 		->and(array_column($purchase['ecommerce']['items'], 'item_id'))->toBe([$event->number(), 'laptop']);
 
+	// Enhanced conversions: the address hashed on the server, never in plain.
+	expect($purchase['user_data']['sha256_email_address'])->toBe(hash('sha256', $user->email));
+
 	$page->assertSee('dataLayer.push({ ecommerce: null })', false);
 
 	// A reload is not a second sale.

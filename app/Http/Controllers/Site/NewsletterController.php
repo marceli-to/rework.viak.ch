@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Site\SubscribeNewsletterRequest;
 use App\Support\Newsletter\NewsletterList;
 use App\Support\SiteUrl;
+use App\Support\Tracking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\RateLimiter;
 use Throwable;
@@ -21,7 +22,8 @@ use Throwable;
  * Kontakt's form is.
  *
  * A Mailchimp failure is reported and the visitor still thanked, as legacy's
- * `spatie/laravel-newsletter` swallowed it.
+ * `spatie/laravel-newsletter` swallowed it. Only a signup Mailchimp took is
+ * `newsletter_signup` for Google ([[19-conversion-tracking]]).
  */
 class NewsletterController extends Controller
 {
@@ -46,6 +48,9 @@ class NewsletterController extends Controller
 
 		try {
 			app(NewsletterList::class)->subscribe($request->string('email')->value(), $request->string('firstname')->value(), $request->string('name')->value());
+
+			// Counted only once Mailchimp took the address ([[Tracking]]).
+			Tracking::push(['event' => 'newsletter_signup']);
 		} catch (Throwable $e) {
 			report($e);
 		}

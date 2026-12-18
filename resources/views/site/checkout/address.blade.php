@@ -34,6 +34,9 @@
 		</aside>
 	</article>
 
+	{{-- `begin_checkout` for Google, once per basket ([[19-conversion-tracking]]). --}}
+	<div hidden x-data x-init="$store.basket.beginCheckout()"></div>
+
 	<div class="mt-48 lg:mt-64"
 		x-data="{
 			separate: {{ $selected || $errors->has('invoice_address') || $formFailed ? 'true' : 'false' }},

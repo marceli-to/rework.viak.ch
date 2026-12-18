@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Software;
+use App\Support\AnalyticsItem;
 use App\Support\Recommendations;
 use App\Support\SiteUrl;
 use Illuminate\Database\Eloquent\Builder;
@@ -63,6 +64,8 @@ class SoftwareController extends Controller
 			'recommended' => Recommendations::for([$software], $courses->modelKeys(), [$software->id]),
 			'testimonials' => $software->testimonialsAbout()->published()->ordered()->get(),
 			'browse' => $this->browse($software),
+			// `view_item`, its own listed licences as the items ([[AnalyticsItem]]).
+			'viewItem' => AnalyticsItem::viewItem(AnalyticsItem::licences($software->products->filter->isListed())),
 		]);
 	}
 

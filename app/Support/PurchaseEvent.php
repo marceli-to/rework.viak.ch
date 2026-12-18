@@ -20,12 +20,21 @@ use App\Models\LicenceOrder;
  * - `transaction_id` is the checkout's uuid, or the licence order's when the
  *   basket held licences only; Google drops a second push with the same id.
  * - The item prices are list prices; what the code took off is in `value`
- *   and named in `coupon`.
+ *   and named in `coupon`. The items are [[AnalyticsItem]]'s, as every
+ *   e-commerce event's.
+ * - **Enhanced conversions** ([[19-conversion-tracking]], decided
+ *   2026-12-17): `user_data.sha256_email_address`, the buyer's address
+ *   normalised and hashed **here**, so the plain address never sits in
+ *   `dataLayer` where every tag of the container could read it. Google's tags
+ *   send it only with `ad_user_data` granted.
  */
 final class PurchaseEvent
 {
-	/** @return array<string, mixed>|null null when nothing was sold for money (a free demo licence) */
-	public static function from(Basket $basket, ?Checkout $checkout, ?LicenceOrder $order): ?array
+	/**
+	 * @param  string|null  $email  the buyer's, hashed here for enhanced conversions
+	 * @return array<string, mixed>|null null when nothing was sold for money (a free demo licence)
+	 */
+	public static function from(Basket $basket, ?Checkout $checkout, ?LicenceOrder $order, ?string $email = null): ?array
 	{
 		$value = bcadd(
 			bcsub($basket->net(), $basket->discount, 2),
@@ -42,33 +51,15 @@ final class PurchaseEvent
 		$items = [];
 
 		foreach ($basket->items as $item) {
-			$items[] = [
-				'item_id' => $item->event->number(),
-				'item_name' => (string) $item->event->course->title,
-				'item_category' => 'Kurs',
-				'price' => (float) $item->courseFee,
-				'quantity' => 1,
-			];
+			$items[] = AnalyticsItem::course($item->event, $item->courseFee);
 
 			if ($item->rental) {
-				$items[] = [
-					'item_id' => 'laptop',
-					'item_name' => 'Laptop-Miete',
-					'item_category' => 'Laptop',
-					'price' => (float) $item->rentalFee,
-					'quantity' => 1,
-				];
+				$items[] = AnalyticsItem::laptop($item->rentalFee);
 			}
 		}
 
 		foreach ($basket->licences as $line) {
-			$items[] = [
-				'item_id' => (string) $line->variant->sku,
-				'item_name' => trim($line->variant->product->title.' '.$line->variant->title),
-				'item_category' => 'Lizenz',
-				'price' => (float) $line->variant->price,
-				'quantity' => $line->quantity,
-			];
+			$items[] = AnalyticsItem::licence($line->variant, $line->quantity);
 		}
 
 		$ecommerce = [
@@ -82,6 +73,34 @@ final class PurchaseEvent
 			$ecommerce['coupon'] = $basket->discountCode->code;
 		}
 
-		return ['event' => 'purchase', 'ecommerce' => $ecommerce];
+		$event = ['event' => 'purchase', 'ecommerce' => $ecommerce];
+
+		if ($email !== null && ($hash = self::hashEmail($email)) !== null) {
+			$event['user_data'] = ['sha256_email_address' => $hash];
+		}
+
+		return $event;
+	}
+
+	/**
+	 * The buyer's address for enhanced conversions, as Google normalises it
+	 * before hashing: trimmed and lower-cased, and for `gmail.com` and
+	 * `googlemail.com` without the dots before the `@`. Then SHA-256, hex.
+	 */
+	public static function hashEmail(string $email): ?string
+	{
+		$email = mb_strtolower(trim($email));
+
+		if (! str_contains($email, '@')) {
+			return null;
+		}
+
+		[$local, $domain] = explode('@', $email, 2);
+
+		if (in_array($domain, ['gmail.com', 'googlemail.com'], true)) {
+			$email = str_replace('.', '', $local).'@'.$domain;
+		}
+
+		return hash('sha256', $email);
 	}
 }

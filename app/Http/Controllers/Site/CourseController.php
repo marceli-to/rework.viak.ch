@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\Event;
+use App\Support\AnalyticsItem;
 use App\Support\CourseFilter;
 use App\Support\Recommendations;
 use App\Support\SiteUrl;
@@ -101,6 +103,11 @@ class CourseController extends Controller
 			 */
 			'bookmarked' => $user?->bookmarks()->pluck('events.id')->all() ?? [],
 			'booked' => $user?->bookings()->active()->pluck('event_id')->all() ?? [],
+			// `view_item`, its dates as the items ([[AnalyticsItem]]).
+			'viewItem' => AnalyticsItem::viewItem($course->events
+				->filter(fn (Event $event) => $event->state->acceptsBookings())
+				->map(fn (Event $event) => AnalyticsItem::course($event->setRelation('course', $course)))
+				->values()->all()),
 		]);
 	}
 

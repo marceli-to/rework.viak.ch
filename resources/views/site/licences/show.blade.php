@@ -34,6 +34,7 @@
      the `h1` stays `$title`, the breadcrumb too. --}}
 <x-layout.site
 	:title="\App\Support\Seo::licencesTitle($software)"
+	:tracking="[$viewItem]"
 	heading="Software"
 	:description="\App\Support\Seo::licencesDescription($software)"
 	:image="$og ? '/storage/uploads/'.$og->file : null"
