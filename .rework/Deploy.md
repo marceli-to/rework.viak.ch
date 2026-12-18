@@ -395,6 +395,27 @@ app's own host before the switch.
   only). Off again: `SWOPS_ENABLED=false`, and the cache as in step 3. Still
   owed by Güneş on 2026-12-15: the articles file, the Gmail values, the
   mailbox and the cutoff.
+- **Software Ops' eLIS path** (`20-elis.md`, built 2026-12-17 on branch
+  `swops-elis`, not merged) is **off** until `ELIS_KEY` is set. It has no
+  mode of its own (Günes, 2026-12-18): with Software Ops enabled and in
+  shadow, as in production, a key makes it `approve`, every delivery by the
+  button; Software Ops' later live mode makes it `alone`. The deploy that
+  brings it needs the usual `migrate --force` (five columns on
+  `swops_orders`, the table `swops_elis_stock`). To switch it on in
+  production (the sandbox is skipped, Günes 2026-12-18):
+  1. A **new** API key in the eLIS app (*Warehouse Settings*); the key of
+     2026-12-17 was printed into a session and must not be used.
+  2. `.env`: `ELIS_KEY`; `ELIS_GROUP` only if the warehouse is not
+     `0-4-26`. Then `php artisan config:cache` where the configuration is
+     cached (production's was not, on 2026-12-15).
+  3. Prove the key by opening an eLIS order on `/software-ops`: its
+     *Freigabe* shows the stock. **Not** with `swops:elis-stock` over SSH:
+     the jailed shell has no CA certificates, so every HTTPS call from it
+     fails; the scheduled run at 08:10 is not jailed. Whatever fails prints
+     only an error code, never eLIS's answer (a wrong key is repeated in it).
+  The queue worker must run (it does, for the mails): in `alone` the delivery
+  is a queued job. Off again, eLIS alone: an empty `ELIS_KEY=` and the cache;
+  the rest of Software Ops keeps running.
 - **The pull with the SEO titles** (2026-12-17, `18-seo.md` *Titles and
   descriptions of the licence pages*; **pulled the same day**, both checks
   below pass and the Rich Results Test finds no error) needs only the usual: `migrate --force`
