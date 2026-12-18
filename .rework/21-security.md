@@ -1,0 +1,243 @@
+# 21 — Security: what was checked, what was hardened, what is still open
+
+A spot check of the code and the live site on 2026-12-18 (Christoph asked how
+the site holds up against attacks run with AI), then a plan in stages. This
+document holds the findings with their measurements, what was built against
+them, and what waits for a decision. Question 92 in `Open-Questions.md` is its
+short form.
+
+## Status
+
+| | |
+|---|---|
+| Checked | 2026-12-18: `composer audit`, `npm audit`, the routes without a limit, the message path, the live site's headers, cookies and exposed paths, DNS; the same evening the server itself, read-only over SSH (*The server*) |
+| Stage 1, live | 2026-12-18, master `323ddcf9`, production at `4831656c`: the packages current (`Deploy.md`, *The pull with the package update*), the messages API cleans its body on the way in |
+| Stage 2, built | 2026-12-18 on branch `hardening`, **not merged**: the output gate, the headers, the limits, the password rule, `security.txt` (*What stage 2 builds*) |
+| Not built | two-factor sign-in for admins (decided: build it, Christoph 2026-12-18), the authorisation review of every route, a scheduled audit of the packages (question 93) |
+| Waiting on | **the old shop's database dump is public** (*The server*, 1): Christoph. The rest under *To decide* |
+
+## What the spot check found (2026-12-18)
+
+| | Finding | Now |
+|---|---|---|
+| 1 | The locked PHP packages were 130 advisories behind in 20 production packages; `laravel/framework` 13.31.0, fixes from 13.46.0. `npm audit`: 4, one critical (Vite's dev server, not served in production) | fixed, live: framework 13.48.0, both audits report nothing |
+| 2 | `POST /api/events/{event}/messages` stored its body as sent, and `RichText` kept attributes on the way out: an expert's account could store script that ran in the dashboard of every admin and in every student's course page | the way in fixed and live; the way out built (stage 2) |
+| 3 | No response carries HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` or a CSP | built (stage 2) |
+| 4 | Registration, `POST /api/basket/price` and `/api/basket/recommendations` have no limit | built (stage 2) |
+| 5 | Passwords: `min:8`, no check against known breaches, written out in five places | built (stage 2) |
+| 6 | Admins sign in with a password alone | to build (two-factor, decided) |
+| 7 | staging.viak.ch stood open with the dev accounts, whose password is in this repository, beside production on one host | in maintenance mode since that evening (`Deploy.md`, *Staging*) |
+| 8 | DMARC is `p=none` on both domains, SPF ends in `~all`, no CAA record | to decide |
+
+What held: `/.env`, `/.git/HEAD`, `/telescope`, the logs, `composer.json` and
+`vendor/` all answer 404 on the live site; the cookies are `secure`,
+`httponly`, `samesite=lax`; TLS 1.1 and older are refused.
+
+## The server (2026-12-18, read-only)
+
+Over `ssh viak-metanet`, with `SELECT` and `SHOW` only, and no value of any
+secret printed: two `.env` files were compared key by key for *same* or
+*different*.
+
+**What is in order**
+
+- Production: `APP_ENV=production`, `APP_DEBUG=false`, the session cookie
+  secure. `public/` holds nothing but the app's own files: no PHP besides
+  `index.php`, no archive, no dump. `storage/app/public` holds 381 files, none
+  of them PHP, HTML, script or SVG. Nothing in either app is world-writable,
+  and the app folders are closed to other system users (`drwxr-x---`).
+- The database listens on `127.0.0.1` for the app; its user may only reach
+  `viak_production`, has no global right, and sees no other database.
+- **Staging and production do not share their database user, password,
+  `APP_KEY`, Stripe keys, Run My Accounts key or Mailchimp key.** Staging's
+  Stripe key is a test key. Shared: the SMTP account (staging can send mail as
+  the academy) and the Maps key.
+- None of the dev accounts exists in production (0 of 2439 users on
+  `@viak.test`). No OAuth client is registered there, and one personal MCP
+  token exists (Marcel's, last used 2026-12-17).
+- **Laravel sees each visitor's own address** (220 distinct addresses in 707
+  sessions of one day, none of them the server's): the limits keyed on
+  `$request->ip()` count per visitor, and no `trustProxies` is needed.
+- The day's access log (7519 requests, 1555 addresses): no 5xx, 19 requests
+  for scanner paths (`.env`, `.git`, `wp-login` and the like), all 404; six
+  sign-ins, one registration.
+- SSH: two keys are authorised (Marcel's and Christoph's).
+
+**What is not**
+
+1. **A dump of the old shop's database is on the public web.**
+   `https://update.3d-software.ch/3d-software-update.sql` answers 200 with
+   62 303 560 bytes of `application/sql`, the size of the file in
+   `/httpdocs/update.3d-software.ch/`; beside it
+   `dsoftwa-latest_2024-01-12_14-45-30.sql.zip` (5 MB), `files/media_original.zip`
+   and `public/media_neww.zip`. Seen by `HEAD` only, nothing was downloaded, so
+   what is in it is not confirmed: by name and date it is the Shopware shop of
+   January 2024, with its customers, their addresses and password hashes.
+   The subdomain is a copy of the old shop whose document root is its project
+   folder. **Not yet looked at: whether the web server's log shows anyone
+   fetching it.**
+2. **Six old copies of the shop are still served from the same system user as
+   production**: `update.`, `before.`, `latest.`, `live.`, `new.3d-software.ch`
+   (the last four answer 403 at `/`), and `wootest.3d-software.ch`, a
+   WordPress that answers 200. Whoever takes over one of them reads
+   production's `.env`: the apps are separated from other customers of the
+   host, not from each other.
+3. **Old dumps lie in the vhost's root**: eight `3d-software*.sql.zip` of 2021
+   to 2024, `stand_live.zip` (3.8 GB) in `/httpdocs`, and
+   `3d-software-update.sql` again in `/httpdocs/3d-software.ch`. Not on the
+   web (that folder is no document root since the switch), but one mistake in
+   Plesk away from it.
+4. **PHP is 8.3.21 of May 2025**; 8.3.38 came out on 2026-12-17. The host
+   updates it, not us.
+5. **Staging runs with `APP_DEBUG=true`**. In maintenance mode nothing shows
+   it. To set to `false` before staging comes back.
+6. `.env.bak-elis-20261218` in production's folder is a second copy of every
+   secret (it differs from `.env` in `ELIS_KEY` only). Not on the web. To
+   delete once the new eLIS key has settled.
+7. Nine accounts hold the admin role; the `users` table has no last sign-in,
+   so which of them are still used is a question for VIAK (the list went to
+   Christoph, not into this repository).
+
+**What could not be seen from the shell**: Plesk's backups (schedule,
+retention, where they are kept, whether one restores), the crontab, whether
+Plesk's own sign-in has a second factor, PHP's settings for the web (the shell
+shows the command line's), and where the **old academy app** runs now: the
+runbook keeps it "in the visualisierungs-akademie.ch subscription", which this
+shell is not part of. `08-accounts.md` records that app's hole (a password set
+without signing in), so whether any hostname still reaches it matters.
+
+**The check itself locked us out.** About forty `HEAD` requests for scanner
+paths on the old shop's subdomains within a minute, and the host's protection
+(nginx `limit_req` zone `scanhard`, then the firewall) dropped every
+connection from the office's address, SSH included. The site stayed up for
+everyone else (five outside probes, 200). Next time: such paths one host at a
+time and slowly, or ask the host first.
+
+## What stage 2 builds (branch `hardening`)
+
+### The output
+
+`RichText` is the one gate every stored text passes on its way into a page,
+the dashboard and a mail. It was `strip_tags` with a list of tags, which keeps
+every attribute of a tag it keeps. It is Symfony's `HtmlSanitizer` now, with
+the same fifteen tags, a link's `href`, `target`, `rel` and `title`, and
+`http`, `https`, `mailto`, `tel` and relative addresses.
+
+Measured before the change, on production's data with production's PHP, old
+output against new, for every text column that holds a `<` (723 values in 14
+columns: the course's copy, `courses.facts`, experts, software, licence
+products, projects, pages, and 278 messages):
+
+| | |
+|---|---|
+| Values whose text differs | 0 |
+| Values whose sequence of tags differs | 0 |
+| Values that lose an attribute | 12, all in `messages.body`: styles and classes pasted from another program (`p.style` 130 times, `p.class` 91, `strong.style` 16, `li.style` 11, `a.style` 7) |
+| Values that lose a link's address | 4 messages of 2023 and 2024, one link each, which never worked (`%22https:/…`, `google:%22http://…`) |
+| Values over Symfony's default limit of 20 000 bytes | 2 messages, hence no limit |
+
+So the twelve messages read in the site's own type from here on, and nothing
+else on the site changes.
+
+Two things to know. A tag that is not on the list is removed and its text
+stays (`Block`), as `strip_tags` did: a `<script>`'s source would show as
+text, not run. And the two PHP versions parse differently: 8.4 with PHP's own
+HTML5 parser, the server's 8.3 with masterminds/html5, which swallows a `<`
+that opens no tag. Nine hand-made attack strings came out the same from both.
+
+### The headers
+
+`SecurityHeaders` is a global middleware and the outermost one, not a member
+of the `web` and `api` groups: twelve routes are in neither, `/mcp` and the
+OAuth routes among them. Every response Laravel sends carries
+
+| Header | Value |
+|---|---|
+| `Strict-Transport-Security` | `max-age=31536000`, on https only. No `includeSubDomains`, no preload: the other names under the domain are not ours to promise for |
+| `X-Content-Type-Options` | `nosniff` |
+| `X-Frame-Options` | `SAMEORIGIN` (laravel/mcp's `DENY` on the OAuth consent screen stays) |
+| `Referrer-Policy` | `strict-origin-when-cross-origin`, the browsers' default said out loud; it changes nothing for the attribution |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=()` |
+
+A header a response already has is left alone. HSTS goes out on every host
+Laravel answers on, `3d-software.ch` included, so those hosts need their
+certificate for a year after a visitor's last visit.
+
+Static files never reach Laravel. `public/.htaccess` sets `nosniff` for all of
+them, and `Content-Security-Policy: sandbox` for an SVG under `/storage/`: an
+admin may upload an SVG logo, and opened by its own address an SVG is a
+document that runs its script on our origin. **Untested until it is on a
+server**: if Plesk's nginx serves static files itself, the rules do not reach
+them (`Deploy.md` has the check).
+
+**The CSP is sent as `Content-Security-Policy-Report-Only` and blocks
+nothing.** An enforcing one would break the site today: Tag Manager loads
+tags we do not list in the code (Ads, the Meta pixel), Alpine needs
+`'unsafe-eval'`, and the pages carry inline scripts and styles. The policy in
+`config/security.php` is a first reading of what the code loads, and the hosts
+Tag Manager and Maps bring were written from memory, not measured. What a
+browser would have blocked is posted to `/csp-report` and written to
+`storage/logs/csp-<date>.log`, one line per violation and nothing but the
+directive, the blocked scheme and host, and the page's path (a uuid or a token
+in the path becomes `*`). Thirty reports a minute per address, 16 KB a body,
+fourteen days kept. `SECURITY_CSP_REPORT_ONLY=false` in `.env` takes the
+header away without a deploy. It goes on pages only, not on JSON, PDFs or
+images.
+
+`/.well-known/security.txt` (RFC 9116) names `hallo@visualisierungs-akademie.ch`
+from `config/site.php`, and its `Expires` is computed, the end of the next
+quarter. **The address is to confirm.**
+
+### The limits
+
+- `POST /api/basket/price` and `/api/basket/recommendations`: sixty a minute
+  each, per account when signed in and per address otherwise, with a German
+  sentence in the 429. A named limiter (`basket`), because the plain
+  `throttle:60,1` counts every route that uses it in one counter per address:
+  the two endpoints and the search would have spent each other's allowance.
+- Registration: twenty accounts an hour from one address, generous because a
+  class signs up from one network before a course. **Only an account that was
+  made counts**, so typos lock nobody out. The 21st is told so on the form.
+  `POST /de/registration` is the only public path that makes an account: the
+  checkout sends a guest to the login, the invitation only sets a password on
+  an account that exists, and an admin's *Neuer Kunde* is not counted.
+
+### Passwords
+
+One rule, `Password::defaults()`, in the five places a password is set
+(registration, the reset link, the invitation, the portals' profile, the
+dashboard's): **ten characters**, and in production **not one known from a
+breach** (`uncompromised()`: the first five characters of the password's SHA-1
+go to api.pwnedpasswords.com and the comparison happens here; if the service
+does not answer within five seconds the password passes). Stored passwords are
+never checked against it: an account with eight characters keeps signing in
+and meets the rule when its password next changes.
+
+### Noticed on the way, not changed
+
+- `PUT /user/password` and `PUT /user/profile-information` answer 500 for a
+  signed-in user: `config/fortify.php` switches the two features on and
+  nothing binds their contracts. Nothing changes through them. Switching the
+  features off makes them 404.
+- `POST /password/email` has no limit per address of the sender, only the
+  broker's sixty seconds per mail address.
+- The registration form still tells anyone whether a mail address has an
+  account (*schon vergeben*), as often as they ask.
+- `/password/reset/{token}` carries the token in its path, on a page that
+  loads Tag Manager.
+- The registration, reset and invitation forms do not state the minimum
+  length; a person learns it from the error.
+
+## To decide
+
+| | | Who |
+|---|---|---|
+| 1 | **The public dump**: take the four files out of `update.3d-software.ch`, switch the six old subdomains off in Plesk, and judge whether the shop's customers of January 2024 have to be told (nDSG) | Christoph |
+| 2 | The old academy app: is it still reachable, and when does it go | Christoph, Marcel |
+| 3 | Backups: schedule, retention, and one restore tried | Marcel, Metanet |
+| 4 | The nine admins: which stay | VIAK |
+| 5 | PHP 8.3.21: ask Metanet for the current patch release | Marcel |
+| 6 | Two-factor for admins: build, then the day it becomes a must | Christoph, VIAK |
+| 7 | The CSP: read its reports for two weeks, then enforce it | Christoph |
+| 8 | DMARC to `quarantine`, a CAA record | whoever holds the DNS |
+| 9 | Staging's SMTP account: its own, or none | Marcel |
