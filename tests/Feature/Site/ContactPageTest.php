@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Support\SiteUrl;
+
 /**
  * The Kontakt page ([[09-public-site]]).
  *
@@ -87,7 +89,7 @@ it('sends legacy’s privacy PDFs to the policy on this page', function (string 
 	$this->get('/media/downloads/'.$file)->assertStatus(301)->assertRedirect('/de/kontakt');
 })->with(['Visualisierungs-Akademie_Datenschutzerklaerung.pdf', 'Visualisierungs-Akademie_Datenschutzerklaerung_Feb23.pdf']);
 
-it('draws the map’s box without a key, and loads Google only with one', function () {
+it('draws the map’s box without a key, and nothing of Google’s', function () {
 	config(['services.google_maps.key' => null]);
 
 	$this->get('/de/kontakt')
@@ -111,4 +113,21 @@ it('gives Oliver’s directions: the tram to Löwenbräu, the Parkhaus KVZ', fun
 		->assertSee('Bis Tramhaltestelle «Löwenbräu»')
 		->assertSee('Die nächste Möglichkeit ist das kostenpflichtige Parkhaus KVZ.')
 		->assertDontSee('Escher-Wyss-Platz');
+});
+
+/**
+ * The cookie banner's *Datenschutzerklärung* landed at the top of Kontakt
+ * until 2026-12-18. Its address is a string in JavaScript, so nothing but
+ * this holds it to [[SiteUrl::privacy]]; and `public/build` is committed, so
+ * the bundle the site serves has to have been rebuilt with it.
+ */
+it('sends the cookie banner’s link to the policy itself, in the bundle that is served too', function () {
+	$privacy = SiteUrl::privacy('de');
+
+	expect($privacy)->toBe('/de/kontakt#datenschutz')
+		->and(file_get_contents(resource_path('js/site/components/cookie-consent.js')))->toContain("const privacy = '{$privacy}';");
+
+	$manifest = json_decode(file_get_contents(public_path('build/manifest.json')), true);
+
+	expect(file_get_contents(public_path('build/'.$manifest['resources/js/site/site.js']['file'])))->toContain($privacy);
 });
