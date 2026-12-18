@@ -244,7 +244,10 @@ homepage (homepage marker 1). First pass, built to be reshaped:
     legacy's 20 published hero images across and is now rerunnable (rows
     already ported are skipped).
   - The footer (homepage only, as in legacy): *Newsletter* with the reveal
-    form, *Kontakt* with address, phone, mail, Instagram, Facebook. The
+    form, *Kontakt* with address, phone, mail, Instagram, Facebook.
+    **Since 2026-12-18** the social links sit under the newsletter, LinkedIn
+    with them, and *Kontakt* ends in *Impressum* and *Datenschutz*
+    (`19-conversion-tracking.md`, *The banner and the Datenschutzerklärung*). The
     signup subscribes to Mailchimp in production (#13, answered 2026-10-30;
     `08-accounts.md`, *The newsletter sync*), after Turnstile, a honeypot and
     5/h; everywhere else it is logged.

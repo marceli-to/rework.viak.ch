@@ -4,7 +4,7 @@
 
 	An `article.content-text` — *Get in touch* in the aside, the address and the
 	map in the column, all of it bold teal — then two collapsibles: Anreise open,
-	Impressum shut. The copy is legacy's, carried across verbatim from its
+	Impressum (*Impressum und Datenschutz* since 2026-12-18) shut. The copy is legacy's, carried across verbatim from its
 	partials into `_directions` and `_imprint`. *Anreise* has Oliver's texts
 	since 2026-12-03 (tram to Löwenbräu, Parkhaus KVZ).
 
@@ -52,7 +52,12 @@
 		@include('site.contact._directions')
 	</x-ui.collapsible>
 
-	<x-ui.collapsible title="Impressum" :expanded="false" last>
+	{{-- *Impressum und Datenschutz* since 2026-12-18 (Christoph,
+	     `19-conversion-tracking.md`): legacy's *Impressum* held the
+	     Datenschutzerklärung without saying so. `#impressum` and
+	     `#datenschutz` open it, which is where the homepage's footer and
+	     the cookie banner link to ([[SiteUrl::privacy]]). --}}
+	<x-ui.collapsible title="Impressum und Datenschutz" id="impressum" class="scroll-mt-16" :expanded="false" :opens-on="['impressum', 'datenschutz']" last>
 		@include('site.contact._imprint')
 	</x-ui.collapsible>
 </x-layout.site>

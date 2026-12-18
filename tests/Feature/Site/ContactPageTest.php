@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Support\SiteUrl;
+
 /**
  * The Kontakt page ([[09-public-site]]).
  *
@@ -32,9 +34,30 @@ it('opens Anreise and leaves Impressum shut, without a flash', function () {
 
 	expect($html)
 		->toContain('x-data="{ open: true }"')
-		->and(substr_count($html, 'x-data="{ open: false }"'))->toBe(1)
+		->and(substr_count($html, 'x-data="{ open: false'))->toBe(1)
 		// A shut block is cloaked, or it paints open for a frame first.
 		->and(preg_match_all('/<div x-show="open"\s+x-cloak\s*>/', $html))->toBe(1);
+});
+
+/**
+ * The policy is the last block of the page, shut, and nothing said it was
+ * there (Christoph, 2026-12-18). The homepage's footer and the cookie banner
+ * link to these two fragments; a browser cannot scroll to a hidden element,
+ * so the block opens for them first.
+ */
+it('names the Datenschutz in the block that holds it, and opens it for either fragment', function () {
+	$html = $this->get('/de/kontakt')->assertSee('Impressum und Datenschutz')->getContent();
+
+	// The block itself, and the policy's card inside it.
+	expect($html)->toMatch('/<section[^>]*\bid="impressum"/')
+		->toMatch('/<article[^>]*\bid="datenschutz"/')
+		->toContain('.includes(id)) { this.open = true;')
+		->toContain('x-init="reveal()"')
+		->toContain('@hashchange.window="reveal()"')
+		// Only that block listens: the two above it open as they always did.
+		->and(substr_count($html, 'reveal()"'))->toBe(2);
+
+	expect(strpos($html, 'id="impressum"'))->toBeLessThan(strpos($html, 'id="datenschutz"'));
 });
 
 it('leaves Über uns to its own page', function () {
@@ -66,16 +89,33 @@ it('sends legacy’s privacy PDFs to the policy on this page', function (string 
 	$this->get('/media/downloads/'.$file)->assertStatus(301)->assertRedirect('/de/kontakt');
 })->with(['Visualisierungs-Akademie_Datenschutzerklaerung.pdf', 'Visualisierungs-Akademie_Datenschutzerklaerung_Feb23.pdf']);
 
-it('draws the map’s box without a key, and loads Google only with one', function () {
+it('draws the map’s box without a key, and nothing of Google’s', function () {
 	config(['services.google_maps.key' => null]);
 
 	$this->get('/de/kontakt')
 		->assertSee('id="js-map"', false)
-		->assertDontSee('maps.googleapis.com');
+		->assertDontSee('maps.googleapis.com')
+		->assertDontSee('Karte laden');
+});
 
+/**
+ * Until 2026-12-18 the script tag was in the page, so every visit to Kontakt
+ * went to Google whatever the cookie banner had been told.
+ */
+it('asks Google for the map on a click, not with the page', function () {
 	config(['services.google_maps.key' => 'test-key']);
 
-	$this->get('/de/kontakt')->assertSee('maps.googleapis.com/maps/api/js?key=test-key', false);
+	$html = $this->get('/de/kontakt')
+		->assertSee('Karte laden')
+		->assertSee('Die Karte kommt von Google Maps.')
+		->assertSee('onclick="loadMap()"', false)
+		->getContent();
+
+	// No tag a browser would fetch: the address is a string in `loadMap()`.
+	expect($html)->not->toMatch('/<script[^>]+src="[^"]*maps\.googleapis\.com/')
+		->not->toMatch('/<(link|img|iframe)[^>]+(googleapis|gstatic|google\.com\/maps)/')
+		->toContain("script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(")
+		->toContain('test-key');
 });
 
 /** Invisible Turnstile requires the privacy policy to cite Cloudflare's addendum. */
@@ -90,4 +130,21 @@ it('gives Oliver’s directions: the tram to Löwenbräu, the Parkhaus KVZ', fun
 		->assertSee('Bis Tramhaltestelle «Löwenbräu»')
 		->assertSee('Die nächste Möglichkeit ist das kostenpflichtige Parkhaus KVZ.')
 		->assertDontSee('Escher-Wyss-Platz');
+});
+
+/**
+ * The cookie banner's *Datenschutzerklärung* landed at the top of Kontakt
+ * until 2026-12-18. Its address is a string in JavaScript, so nothing but
+ * this holds it to [[SiteUrl::privacy]]; and `public/build` is committed, so
+ * the bundle the site serves has to have been rebuilt with it.
+ */
+it('sends the cookie banner’s link to the policy itself, in the bundle that is served too', function () {
+	$privacy = SiteUrl::privacy('de');
+
+	expect($privacy)->toBe('/de/kontakt#datenschutz')
+		->and(file_get_contents(resource_path('js/site/components/cookie-consent.js')))->toContain("const privacy = '{$privacy}';");
+
+	$manifest = json_decode(file_get_contents(public_path('build/manifest.json')), true);
+
+	expect(file_get_contents(public_path('build/'.$manifest['resources/js/site/site.js']['file'])))->toContain($privacy);
 });

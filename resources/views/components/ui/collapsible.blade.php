@@ -1,4 +1,4 @@
-@props(['title', 'expanded' => true, 'count' => null, 'last' => false, 'dashboard' => false])
+@props(['title', 'expanded' => true, 'count' => null, 'last' => false, 'dashboard' => false, 'opensOn' => []])
 
 {{--
 	`components/_collapsible.scss` and `components/lists/_global.scss:53`
@@ -40,7 +40,26 @@
      the login, which draw what the dashboard draws (Marcel, 2026-09-30): 16px
      above and 6px below at a line height of 1, nothing under the `<h2>`, and
      the triangle 20px down rather than centred. The public site keeps legacy's taller heading. --}}
-<section {{ $attributes->class(['border-t border-gray-600 sm:border-t-2 sm:text-lg lg:text-xl', $last ? 'mb-0' : 'mb-64']) }} x-data="{ open: @js($expanded) }">
+{{-- `opensOn` is a list of fragments that open a shut block: its own id, or
+     one inside it (Kontakt's *Impressum und Datenschutz*, 2026-12-18,
+     `19-conversion-tracking.md`). A browser cannot scroll to what is not
+     shown, so the block opens first and scrolls then; `hashchange` is a link
+     to it clicked on the page itself, the cookie banner's on Kontakt.
+     **The scroll waits two frames, not `$nextTick`**: Alpine's `x-show`
+     shows in a `requestAnimationFrame` of its own, so a tick or a timeout
+     later the block is still hidden, and scrolling to it does nothing (seen
+     in a browser, 2026-12-18: the block opened and the page stayed where it
+     was). The first frame is the one Alpine shows in, the second comes
+     after it. --}}
+<section {{ $attributes->class(['border-t border-gray-600 sm:border-t-2 sm:text-lg lg:text-xl', $last ? 'mb-0' : 'mb-64']) }}
+	@if ($opensOn)
+		x-data="{ open: @js($expanded), reveal() { const id = location.hash.slice(1); if (@js($opensOn).includes(id)) { this.open = true; requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView())); } } }"
+		x-init="reveal()"
+		@hashchange.window="reveal()"
+	@else
+		x-data="{ open: @js($expanded) }"
+	@endif
+>
 	<h2 @class([
 		'text-md leading-none font-bold text-gray-600 sm:text-lg lg:text-xl',
 		'mb-4' => ! $dashboard,

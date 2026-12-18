@@ -134,7 +134,9 @@ runs the ads then wires networks to those events in GTM without touching code.
   today, so parity applies: measure it there first.
 - The Google map and the Elfsight widgets are third-party loads on page view;
   whether they wait for consent is the question already open under #18 and in
-  `x-ui.map`. Settle it here, once, for all of them.
+  `x-ui.map`. Settle it here, once, for all of them. **Settled 2026-12-18**:
+  the widgets are gone (#18), the map asks Google on a click
+  (`19-conversion-tracking.md`, *The banner and the Datenschutzerklärung*).
 
 ### Step 1 as built — 2026-10-20
 
