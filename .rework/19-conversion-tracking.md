@@ -19,7 +19,7 @@ from the one `purchase` event to the soft conversions (Christoph, 2026-12-17).
 | Not readable yet | GA4 (access is being set up), Meta's Events Manager |
 | Decided 2026-12-17 (Christoph) | one Ads account; one `Kauf` at the whole net value; enhanced conversions yes; **Meta ads run, on and off, so Meta gets its events with this work**; the Firmenschulung enquiry stays secondary; the newsletter signup is a soft conversion (*Decisions* 1 to 5, 7) |
 | Waiting on | decision 6, which GA4 property stays: answerable once GA4 can be read |
-| Noted 2026-12-18 | a review of the cookie banner: its wording, a permanent link to the policy and the settings, Google Maps and Adobe Fonts loading unasked (*The banner and the Datenschutzerklärung*, below). **Not built, nothing decided** |
+| Noted 2026-12-18 | a review of the cookie banner: its wording, a permanent link to the policy and the settings, Google Maps and Adobe Fonts loading unasked (*The banner and the Datenschutzerklärung*, below). **Decided the same day (Christoph), not built**: no link in the menu or a footer, the policy stays on Kontakt and the banner's link opens it; Consent Mode stays advanced and the bar's sentence changes |
 
 ## What is set up today (measured 2026-12-17)
 
@@ -246,7 +246,8 @@ No client input needed except decisions 2 and 3. Tests beside
 ## The banner and the Datenschutzerklärung (noted 2026-12-18)
 
 A review of the cookie banner in three points, passed on by Christoph on
-2026-12-18 to be kept with this work. **Noted, not built, nothing decided.**
+2026-12-18 to be kept with this work. **Noted and not built; decided the same
+day what of it is wanted** (*Decided 2026-12-18*, under each point).
 Each point was checked the same day against the code and the live page
 (`/de/kontakt`, fetched 2026-12-18). Two hold; the first does not hold as
 written.
@@ -270,8 +271,9 @@ the point is why a reader does not find it:
   the provider's company name. One wording in both.
 - [ ] **The banner's link does not land on the policy.** `privacy` in
   `cookie-consent.js` is `/de/kontakt`: the top of the page, with the policy
-  14,000px long inside *Impressum*, the last collapsible, closed. Goes with
-  the anchor of point 2.
+  14,000px long inside *Impressum*, the last collapsible, closed. **Decided
+  2026-12-18: the link goes straight to the policy and opens it** (the
+  anchor of point 2).
 - [ ] **8.1 *Cookies* names no service and none of the banner's three
   categories**; the services are ten sections further down.
 - [ ] **The policy names more than runs**: *LinkedIn Ads* with the Insight
@@ -293,17 +295,23 @@ small links in the footer, *Datenschutz* with an anchor to the section on
 homepage's (`site/landing/_footer.blade.php`: newsletter and address, as
 legacy), and that one carries neither link.
 
-- [ ] **Where.** A footer on every page is new, not parity: legacy has none
+- ~~**Where.** A footer on every page is new, not parity: legacy has none
   (`layout/site.blade.php`). The two places that exist: the homepage's
   footer, which most visitors never see again, and the menu's bottom row
   (`layout/header.blade.php`: mail, Instagram, Facebook), which is on every
-  page. To decide before building.
+  page. To decide before building.~~
+  **Decided 2026-12-18 (Christoph): no link, in the menu or in a footer.**
+  The policy on Kontakt is enough as a place; the review's two links are not
+  built. What makes it findable instead:
+- [ ] **The collapsible is titled *Impressum und Datenschutz***, not
+  *Impressum*: the word a visitor looks for is on the page.
 - [ ] **The anchor**: an `id` on the *Datenschutzerklärung* heading in
   `_imprint.blade.php`, and the *Impressum* collapsible opening when the URL
   carries it (`x-ui.collapsible` is closed and `x-cloak`ed). The banner's
   `privacy` then points there too.
-- [ ] *Cookie-Einstellungen* calls `showCookiePreferences()`, as the button
-  in 8.1 does.
+- ~~*Cookie-Einstellungen* calls `showCookiePreferences()`, as the button
+  in 8.1 does.~~ Not built: the button in 8.1 stays the way back to the
+  choice.
 
 ### 3. The banner promises more than the site does
 
@@ -328,11 +336,22 @@ Turnstile was not in the review; it is listed so the table is whole.
 
 - [ ] **The sentence** on the bar (`consentModal.description`): the review's
   wording is true in either Consent Mode, since it speaks of cookies, not of
-  tracking.
-- [ ] **Advanced or basic Consent Mode** is a decision, not a bug. Basic (the
-  container held back until a choice) would make today's sentence true, and
-  costs the modelled conversions of everybody who refuses. Recommendation:
-  stay advanced, change the sentence.
+  tracking. **Decided 2026-12-18: this sentence**, *«Cookies für Analyse und
+  Werbung setzen wir nur mit deiner Zustimmung.»*
+- **Advanced or basic Consent Mode. Decided 2026-12-18 (Christoph): it stays
+  advanced.** Basic (the container held back until a choice) would make
+  today's sentence true and send Google nothing before a choice. What
+  advanced buys is Google's modelling of those who refuse, and that only
+  runs above a threshold: for Ads 700 ad clicks in 7 days per country and
+  domain (Google Ads Help, *About consent mode modeling*). VIAK's account had
+  1,117 clicks in 90 days, about 87 a week; with *3D Software*'s 5,811 moved
+  into it, about 540. So today the pings of a visitor who refuses most
+  likely reach no report, and nothing is lost either way; advanced keeps the
+  modelling to start by itself once the volume is there, which is why it
+  stays. Not seen, only reckoned from the clicks: Ads says which it is under
+  *Conversions → Diagnose*. GA4's threshold (commonly given as 1,000
+  consenting users a day on 7 of 28 days) is not confirmed from Google's own
+  page, and GA4 cannot be read yet.
 - [ ] **Google Maps.** `11-tracking.md` step 1 left this "to settle here,
   once". Loading on a click needs no category and no change to the banner: a
   placeholder at the map's size (16:10) with *Karte laden*, the address is
@@ -345,11 +364,15 @@ Turnstile was not in the review; it is listed so the table is whole.
 ### What it comes to
 
 - Code, small: the bar's sentence, the banner's wording for Meta, the anchor
-  and the two links, the map on a click.
+  with the banner's link on it, the collapsible's title, the map on a click.
+  **After the `tracking-events` branch is merged**: the banner's text is
+  JavaScript, and both would rebuild `public/build`.
 - Text of the policy: VIAK's, or their privacy advisor's. One round, with the
-  enhanced-conversions sentence above.
-- To decide first: where the two links go (point 2), advanced or basic
-  (point 3).
+  enhanced-conversions sentence above and the attribution's
+  (`11-tracking.md`, *Step 3 as built*).
+- ~~To decide first: where the two links go (point 2), advanced or basic
+  (point 3).~~ Both decided 2026-12-18. Still open: the map on a click or in
+  a category, and how the fonts are named (point 3).
 
 ## The work, in order
 
