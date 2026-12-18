@@ -90,6 +90,12 @@ final class LineView
 		return $this->manufacturer;
 	}
 
+	/** An education licence (EDU, lab, university), as the catalogue marks the variant. */
+	public function education(): bool
+	{
+		return (bool) $this->variant()?->education;
+	}
+
 	public function supplierPath(): ?string
 	{
 		return SupplierPath::forManufacturer($this->manufacturer());

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Swops\Dashboard;
 
 use App\Swops\Domain\Deadlines;
+use App\Swops\Elis\Elis;
 use App\Swops\Orders\LineStatus;
 use App\Swops\Orders\LineView;
 use App\Swops\Orders\OrderView;
@@ -135,6 +136,12 @@ final class NextStep
 		$paid = $sinceAt === null ? '' : " Bezahlt am {$sinceAt}.";
 		if ($path === null) {
 			return new Next('Team', $title === null ? 'Von Hand liefern' : "{$title}: von Hand liefern", 'Ohne Bezugsweg.'.$paid, false, 0, $since, null);
+		}
+		if ($path === 'elis' && Elis::on()) {
+			$text = $stuck ? ($title === null ? '' : "{$title}: ").'eLIS-Lieferung überfällig' : ($title === null ? 'Über eLIS liefern' : "{$title} über eLIS liefern");
+			$frist = is_array(config('swops.by_hand_deadlines.elis')) ? ' Frist: '.self::span(config('swops.by_hand_deadlines.elis')).'.' : '';
+
+			return new Next('Team', $text, 'Freigabe auf dieser Seite, Software Ops liefert dann über eLIS.'.$paid.$frist, $stuck, 0, $since, null);
 		}
 		$short = Format::path($path, short: true);
 		$spec = config("swops.by_hand_deadlines.{$path}");

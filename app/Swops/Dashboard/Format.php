@@ -15,9 +15,9 @@ use Carbon\CarbonInterface;
  */
 final class Format
 {
-	public const RULES = [0 => 'Tagesprüfung', 1 => 'Regel 1, Zahlung', 2 => 'Regel 2, Bestätigung', 3 => 'Regel 3, Lieferstatus', 4 => 'Regel 4, Rechnung'];
+	public const RULES = [0 => 'Tagesprüfung', 1 => 'Regel 1, Zahlung', 2 => 'Regel 2, Bestätigung', 3 => 'Regel 3, Lieferstatus', 4 => 'Regel 4, Rechnung', 6 => 'Regel 6, eLIS'];
 
-	public const STEPS = ['paid' => 'Bezahlt', 'ordered' => 'Bestellt', 'confirmed' => 'Bestätigt', 'issued' => 'Lizenz', 'delivered' => 'Geliefert'];
+	public const STEPS = ['paid' => 'Bezahlt', 'ordered' => 'Bestellt', 'confirmed' => 'Bestätigt', 'issued' => 'Lizenz', 'delivered' => 'Geliefert', 'approval' => 'Freigabe'];
 
 	/** A reason code not listed here shows as the code alone. */
 	public const REASONS = [
@@ -55,6 +55,22 @@ final class Format
 		'sender_not_authenticated' => 'Absender nicht bestätigt (DKIM), möglicherweise gefälscht',
 		'supplier_no_answer' => 'Keine Antwort von ComLine 2 Arbeitstage nach der Nachfrage',
 		'ai_no_action' => 'Nach der Übergabe an Claude 2 Arbeitstage ohne Fortschritt',
+		// rule 6, eLIS (`App\Swops\Elis`): what stops a delivery, then what asks for a person
+		'elis_off' => 'Der eLIS-Weg ist ausgeschaltet',
+		'elis_no_lines' => 'Die Bestellung hat keine eLIS-Positionen',
+		'elis_partly_ticked' => 'Ein Teil der eLIS-Positionen ist schon «Versendet»: bitte in der eLIS-App fertig liefern',
+		'elis_unmapped' => 'Für diesen Artikel ist kein eLIS-Produkt hinterlegt',
+		'elis_stock_short' => 'Kein Lager',
+		'elis_already_delivered' => 'In eLIS gibt es unter dieser Bestellnummer schon eine Lieferung',
+		'elis_mismatch' => 'Die Lieferung in eLIS passt nicht zur Bestellung',
+		'elis_unreachable' => 'eLIS hat nicht geantwortet, es wurde nichts geliefert',
+		'elis_refused' => 'eLIS hat die Lieferung abgelehnt, es wurde nichts geliefert',
+		'elis_unconfirmed' => 'Unklar, ob eLIS geliefert hat: keine Antwort. Später nochmals drücken, Software Ops sieht zuerst in eLIS nach',
+		'elis_busy' => 'Diese Bestellung wird gerade geliefert',
+		'elis_needs_approval' => 'Die Lieferung braucht eine Freigabe',
+		'elis_unpaid' => 'Die Bestellung ist nicht bezahlt',
+		'elis_above_quantity' => 'Mehr Lizenzen, als Software Ops ohne Freigabe liefert',
+		'elis_edu' => 'EDU- oder Lab-Lizenz: jemand prüft den Ausbildungsnachweis',
 	];
 
 	private const PATHS = [
@@ -64,6 +80,16 @@ final class Format
 		'avangate' => ['Avangate', 'Avangate'],
 		'direct' => ['direkt beim Hersteller', 'direkt'],
 	];
+
+	/** A reason in German with its detail, e.g. "Kein Lager: R90U (0)"; the code alone when it has no text. */
+	public static function reason(string $code, string $detail = ''): string
+	{
+		$text = $code === 'elis_above_quantity'
+			? 'Mehr als '.(int) config('swops.elis.max_quantity').' Lizenzen'
+			: (self::REASONS[$code] ?? $code);
+
+		return $detail === '' ? $text : "{$text}: {$detail}";
+	}
 
 	/** "Mo 07.12." */
 	public static function day(CarbonInterface $t): string

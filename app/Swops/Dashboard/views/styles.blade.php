@@ -132,7 +132,19 @@ div[data-live]{display:contents}    /* the live search's wrappers take no part i
 .step .name{font-weight:700;font-size:15px;margin-top:10px}
 .step .state{font-size:13px;color:var(--g600)}
 .step .real{font-size:14px;margin-top:4px}
-.step.manual{grid-column:span 3}
+.step.manual,.step.approval{grid-column:span 3}
+.step .hint{font-size:13.5px;color:var(--g600);margin-top:4px}
+.step .hint.warn{color:var(--black);border-left:3px solid var(--warn);padding-left:8px}
+.step form{margin:0}
+.act{margin-top:10px;background:var(--black);color:var(--white);border:1px solid var(--black);border-radius:4px;padding:7px 14px;font-size:15px;cursor:pointer}
+.act:hover{background:var(--teal-ink);border-color:var(--teal-ink)}
+.act[disabled]{background:var(--g200);border-color:var(--g200);color:var(--g600);cursor:not-allowed}
+.evdec.in-step{margin:8px 0 0}
+.confirm{padding:16px 20px 20px}
+.confirm p{margin:0 0 8px;font-size:16px}
+.flash{margin:16px 0 0;padding:10px 14px;font-size:15px;border-left:4px solid var(--teal);background:var(--teal-wash);max-width:72ch}
+.flash.error{border-left-color:var(--warn);background:#fff4ec}
+.stand.low{color:var(--black);border-left:4px solid var(--warn);padding-left:10px;margin-top:8px}
 /* A step with decisions is a button that opens them */
 button.step{width:100%;text-align:left;background:none;border:0;margin:0;padding:0 0 6px;cursor:pointer;border-radius:2px}
 button.step .declink{margin-top:8px;font-size:13.5px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
@@ -199,7 +211,7 @@ details.mail summary{cursor:pointer;font-size:13.5px;text-decoration:underline;t
   .wrap{padding:0 18px}
   .lines{grid-template-columns:1fr;row-gap:6px}
   .track-lg{grid-template-columns:1fr;gap:18px}
-  .step.manual{grid-column:auto}
+  .step.manual,.step.approval{grid-column:auto}
   .hist li{grid-template-columns:1fr;gap:4px}
   .row.is-stuck::before{left:-10px}
   .pop-h,.dec,.pop-note{padding-left:16px;padding-right:16px}

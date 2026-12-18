@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Swops\Console;
 
+use App\Swops\Elis\Elis;
+use App\Swops\Elis\Record;
 use App\Swops\Models\SwopsEvent;
 use App\Swops\Review\Decisions;
 use App\Swops\Review\Entry;
@@ -17,7 +19,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * `swops:report`: what Software Ops decided in a period, per rule and per order line and step, next
  * to what really happened, the paid lines done by hand that are late (`HandLines`, at the end of the
- * period) and the events that failed. Readable, or one JSON object with `--json`.
+ * period), the record of the eLIS path while it is on (`Elis\Record`) and the events that failed. Readable, or one JSON object with `--json`.
  * It prints customer data (mail texts), so it is for the people who review the shadow run, over SSH.
  * No Python counterpart.
  */
@@ -46,6 +48,8 @@ final class Report extends Command
 			'entries' => $decisions->between($from, $to),
 			'late_by_hand' => $handLines->late($to),
 			'failed_events' => SwopsEvent::whereNotNull('failed_at')->orderBy('failed_at')->get(),
+			// the record behind the switch of the eLIS delivery from approve to alone; null while that path is off
+			'elis' => Elis::on() ? Record::between($from, $to) : null,
 		];
 		$this->option('json') ? $this->json($data) : $this->readable($data);
 
@@ -65,6 +69,7 @@ final class Report extends Command
 			'counts' => $d['counts'],
 			'entries' => array_map(fn (Entry $e) => $e->toArray(), $d['entries']),
 			'late_by_hand' => array_map(fn (array $l) => [...$l, 'paid_at' => $time($l['paid_at'])], $d['late_by_hand']),
+			'elis' => $d['elis'],
 			'failed_events' => $d['failed_events']->map(fn (SwopsEvent $e) => [
 				'event_id' => $e->event_id, 'type' => $e->type, 'failed_at' => $time(CarbonImmutable::instance($e->failed_at)), 'error' => $e->error,
 			])->all(),
@@ -95,6 +100,15 @@ final class Report extends Command
 		$this->line('Late by hand: '.count($d['late_by_hand']));
 		foreach ($d['late_by_hand'] as $l) {
 			$this->line("  {$l['order_number']} {$l['title']} ({$l['supplier_path']}) paid {$this->date($l['paid_at'])}");
+		}
+		if ($d['elis'] !== null) {
+			$e = $d['elis'];
+			$this->newLine();
+			$this->line("eLIS (mode {$e['mode']}): {$e['proposals']} proposals, {$e['by_button']} delivered by the button, {$e['alone']} by Software Ops alone");
+			if ($e['refusals'] !== []) {
+				$this->line('  refused: '.implode(', ', array_map(fn (string $reason, int $n) => "{$reason} {$n}", array_keys($e['refusals']), $e['refusals'])));
+			}
+			$this->line("  approvals in a row: {$e['approvals_in_a_row']}");
 		}
 		$this->newLine();
 		$this->line('Failed events: '.$d['failed_events']->count());

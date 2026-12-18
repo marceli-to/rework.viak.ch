@@ -15,11 +15,14 @@
 	};
 	$city = $order->invoice_address['city'] ?? $order->user?->city;
 	$cancelled = $order->cancelled_at !== null;
+	$elisFirst = $elis === null ? null : collect($lines)->first(fn ($l) => $l['line']->uuid() === $elis['line'])['line']->title();
 @endphp
 
 @section('content')
 	<section class="wrap">
 		<a class="back" href="{{ $back }}">Alle Bestellungen</a>
+		@if (session('swops_ok'))<p class="flash ok" role="status">{{ session('swops_ok') }}</p>@endif
+		@if (session('swops_error'))<p class="flash error" role="alert">{{ session('swops_error') }}</p>@endif
 		<div class="dhead">
 			<h1>Bestellung {{ $view->number() }}</h1>
 			<p class="who">{{ $view->customerName() }}@if ($city), {{ $city }}@endif</p>
@@ -59,7 +62,10 @@
 				@if ($badges)
 					<div class="badges">@foreach ($badges as $b)<span class="badge">{{ $b }}</span>@endforeach</div>
 				@endif
-				@include('swops::partials.track', ['steps' => $l['steps'], 'size' => 'lg', 'path' => $l['path'], 'pops' => $pops['lines'][$i] ?? []])
+				@include('swops::partials.track', ['steps' => $l['steps'], 'size' => 'lg', 'path' => $l['path'], 'pops' => $pops['lines'][$i] ?? [],
+					'number' => $view->number(),
+					'elis' => $elis !== null && $line->uuid() === $elis['line'] ? $elis : null,
+					'elisWith' => $elis !== null && $elis['open'] && $line->uuid() !== $elis['line'] && $line->supplierPath() === 'elis' && ! $line->freeLine() ? $elisFirst : null])
 			</article>
 		@endforeach
 
@@ -92,6 +98,22 @@
 		</div>
 		<div style="height:64px"></div>
 	</section>
+	@if ($elis !== null && $elis['open'] && ! $elis['disabled'])
+		{{-- The one question before the dashboard's only write: a delivery out of the eLIS warehouse is not taken back. --}}
+		<div class="dec-pop" id="elis-confirm" popover role="dialog" aria-labelledby="elis-confirm-h">
+			<div class="pop-h">
+				<div><h3 id="elis-confirm-h">Über eLIS liefern</h3><p class="pop-sub">Bestellung {{ $view->number() }}, {{ $view->customerName() }}</p></div>
+				<button type="button" class="pop-x" popovertarget="elis-confirm" popovertargetaction="hide">Abbrechen</button>
+			</div>
+			<form class="confirm" method="post" action="{{ route('swops.dashboard.elis', $view->number()) }}">
+				@csrf
+				<p>{{ $elis['text'] }} an {{ $elis['to'] }} liefern?</p>
+				<p class="pop-sub">In eLIS unter der Nummer {{ $elis['number'] }}. McNeel schickt die Lizenz sofort an diese Adresse, danach geht unsere Hinweis-Mail hinaus. Das lässt sich nicht zurücknehmen.</p>
+				@foreach ($elis['notes'] as $note)<p class="pop-sub">Achtung: {{ $note }}.</p>@endforeach
+				<button type="submit" class="act">Jetzt liefern</button>
+			</form>
+		</div>
+	@endif
 	@foreach ($pops['overlays'] as $id => $pop)
 		@include('swops::partials.decisions', ['id' => $id, 'title' => $pop['title'], 'sub' => $pop['sub'], 'entries' => $pop['entries'], 'stepDone' => $pop['stepDone']])
 	@endforeach

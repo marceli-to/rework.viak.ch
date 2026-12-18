@@ -112,6 +112,12 @@ final class OrderView
 		return array_values(array_filter($this->lines, fn (LineView $l) => $l->supplierPath() === 'comline' && ! $l->freeLine()));
 	}
 
+	/** @return list<LineView> the lines delivered out of McNeel's eLIS warehouse (`App\Swops\Elis`) */
+	public function elisLines(): array
+	{
+		return array_values(array_filter($this->lines, fn (LineView $l) => $l->supplierPath() === 'elis' && ! $l->freeLine()));
+	}
+
 	public function line(string $uuid): ?LineView
 	{
 		foreach ($this->lines as $line) {

@@ -15,6 +15,9 @@
 	<section class="intro wrap">
 		<h1>Bestellungen</h1>
 		<p class="stand">Stand {{ Format::when($now) }}. Mails geholt {{ $moment($fetched) }}, Tagesprüfung {{ $moment($checked) }}.</p>
+		@if ($lowStock)
+			<p class="stand low">eLIS-Lager knapp: @foreach ($lowStock as $product => $left){{ $product }} {{ $left }}@if (! $loop->last), @endif @endforeach. Bitte bei McNeel Europe nachbestellen.</p>
+		@endif
 	</section>
 
 	<section class="wrap" aria-label="Bestellungen">

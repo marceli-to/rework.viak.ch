@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Swops\Dashboard;
 
+use App\Swops\Elis\Elis;
+use App\Swops\Elis\Plan;
+use App\Swops\Elis\Stock;
 use App\Swops\Orders\LineView;
 use App\Swops\Orders\OrderView;
 use App\Swops\Review\Decisions;
@@ -14,9 +17,11 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 /**
- * The Software Ops dashboard: the order list and one order's page. Read-only, for admins; the
- * design is `automation/sales-hub/dashboard-design.md` and mockup v5 in viak-docs. Nothing here
- * writes: the orders come through `Board` (`Orders::readOnly()`). No Python counterpart.
+ * The Software Ops dashboard: the order list and one order's page. For admins; the design is
+ * `automation/sales-hub/dashboard-design.md` and mockup v5 in viak-docs. Nothing here writes an
+ * order: they come through `Board` (`Orders::readOnly()`). The one write of the dashboard is the
+ * eLIS button (`ElisController`); the order page only stores the eLIS stock it reads. No Python
+ * counterpart.
  */
 final class DashboardController
 {
@@ -53,6 +58,8 @@ final class DashboardController
 			'now' => $signals->now(),
 			'fetched' => State::get(State::MAIL_FETCH),
 			'checked' => State::get(State::DAILY_CHECK),
+			// from the last read: the list never calls eLIS
+			'lowStock' => Elis::on() ? app(Stock::class)->low() : [],
 		]);
 	}
 
@@ -66,6 +73,13 @@ final class DashboardController
 			'path' => Format::path($l->supplierPath()),
 			'steps' => $track->line($view, $l, $signals),
 		], $view->lines());
+		$elis = $this->elis($view);
+		if ($elis !== null && $elis['short'] !== null) {    // no stock: the Freigabe hangs, whatever its deadline
+			foreach ($lines as $i => $l) {
+				$lines[$i]['steps'] = array_map(fn (Step $s) => $s->key === 'approval' && $s->state === 'wait'
+					? new Step('approval', 'stuck', $s->actor) : $s, $l['steps']);
+			}
+		}
 		$previous = url()->previous();
 
 		return view('swops::order', [
@@ -77,7 +91,58 @@ final class DashboardController
 			// back to the list as it was left; never to another order's page
 			'back' => strtok($previous, '?') === route('swops.dashboard') ? $previous : route('swops.dashboard'),
 			'pops' => $this->pops($view, $lines, (new Decisions)->forOrder($view->order())),
+			'elis' => $elis,
 		]);
+	}
+
+	/**
+	 * What the Freigabe step of an order's eLIS lines shows: the delivery Software Ops proposes, the
+	 * stock, and whether the button «Über eLIS liefern» may be pressed. Null while the eLIS path is
+	 * off or the order has no eLIS line. The stock is read from eLIS at most once a minute; when
+	 * eLIS does not answer it is unknown and the button stays (the delivery checks it again).
+	 *
+	 * @return array{line: string, text: string, to: ?string, stock: string, short: ?string, disabled: ?string, notes: list<string>,
+	 *     open: bool, delivered: bool, orderId: ?string, mailed: bool}|null
+	 */
+	private function elis(OrderView $view): ?array
+	{
+		if (! Elis::on()) {
+			return null;
+		}
+		$plan = Plan::for($view);
+		if ($plan->lines === []) {
+			return null;
+		}
+		$state = $view->state();
+		$stock = '';
+		$short = null;
+		if ($plan->deliverable()) {
+			$known = app(Stock::class)->recent(60);
+			if ($known === []) {
+				$stock = 'Lager unbekannt';
+			} else {
+				$left = array_map(fn (string $p) => $known[$p]['valid'] ?? 0, array_keys($plan->quantities));
+				$stock = 'an Lager '.implode(', ', $left);
+				$missing = array_filter(array_map(fn (string $p, int $n) => $n > ($known[$p]['valid'] ?? 0) ? "{$p} (".($known[$p]['valid'] ?? 0).')' : null,
+					array_keys($plan->quantities), $plan->quantities));
+				$short = $missing === [] ? null : Format::reason('elis_stock_short', implode(', ', $missing));
+			}
+		}
+
+		return [
+			'line' => $plan->lines[0]->uuid(),
+			'text' => $plan->text(),
+			'to' => $view->deliveryEmail(),
+			'number' => $plan->number,
+			'stock' => $stock,
+			'short' => $short,
+			'disabled' => $plan->blocker !== null ? Format::reason($plan->blocker, $plan->detail) : $short,
+			'notes' => array_map(fn (string $r) => Format::reason($r), $plan->needsPerson),
+			'open' => ! $plan->delivered(),
+			'delivered' => $state->elis_delivered_at !== null,
+			'orderId' => $state->elis_order_id,
+			'mailed' => $state->elis_mail_at !== null,
+		];
 	}
 
 	/**
@@ -108,6 +173,10 @@ final class DashboardController
 			// a line done by hand has one block for ordering, confirming and the licence
 			if ($step !== null && in_array('manual', $keys, true) && in_array($step, ['ordered', 'confirmed', 'issued'], true)) {
 				$step = 'manual';
+			}
+			// an eLIS line has the Freigabe there
+			if ($step !== null && in_array('approval', $keys, true) && in_array($step, ['ordered', 'confirmed', 'issued'], true)) {
+				$step = 'approval';
 			}
 			if ($i !== null && $step !== null && in_array($step, $keys, true)) {
 				$id = "d-{$i}-{$step}";

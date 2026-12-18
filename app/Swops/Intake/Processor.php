@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Swops\Intake;
 
+use App\Swops\Elis\ElisRule;
 use App\Swops\Engine\Engine;
 use App\Swops\Engine\Outcome;
 use App\Swops\Engine\OutcomeLog;
@@ -112,7 +113,11 @@ final class Processor
 		$payload = (array) $event->payload;
 
 		return match ($event->type) {
-			'paid' => [$engine->onPaid((string) $payload['order_number'], $event->event_id, $at)],
+			// rule 1 for the ComLine lines, then rule 6 for the eLIS lines (nothing while that path is off)
+			'paid' => array_values(array_filter([
+				$engine->onPaid((string) $payload['order_number'], $event->event_id, $at),
+				(new ElisRule)->onPaid((string) $payload['order_number'], $event->event_id, $at),
+			])),
 			'mail' => [$engine->onMail(SwopsMail::findOrFail($payload['swops_mail_id']), $at)],
 			'person_ordered', 'person_delivered', 'person_undelivered' => [$engine->onPerson($event->type, (string) $payload['order_number'],
 				isset($payload['item_uuid']) ? (string) $payload['item_uuid'] : null, $event->event_id, $at)],

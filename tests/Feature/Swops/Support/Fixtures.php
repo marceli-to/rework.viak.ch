@@ -188,6 +188,36 @@ final class Fixtures
 		return $order->refresh();
 	}
 
+	/** uuid, sku, article no (none: eLIS has no ComLine article), quantity */
+	public const RHINO_UPGRADE = ['u-r90u', 'RHN-1013', null, 2];
+
+	public const RHINO_FULL = ['u-r90', 'RHN-1003', null, 1];
+
+	public const RHINO_EDU = ['u-r90e', 'RHN-1091', null, 1];
+
+	public const RHINO_LAB = ['u-lab', 'RHN-1093', null, 1];
+
+	/** McNeel's products of the eLIS tests: Rhino 9 upgrade and full version, EDU and Lab (both marked as education). Safe to call again. */
+	public static function rhino(): void
+	{
+		foreach (['RHN-1013', 'RHN-1003', 'RHN-1091', 'RHN-1093'] as $sku) {
+			self::product('McNeel', $sku, null);
+		}
+		LicenceVariant::whereIn('sku', ['RHN-1091', 'RHN-1093'])->update(['education' => true]);
+	}
+
+	/**
+	 * An order of Rhino lines (path eLIS), paid unless said otherwise; other lines may be mixed in.
+	 *
+	 * @param  list<array{0: string, 1: ?string, 2: ?string, 3: int}>  $lines
+	 */
+	public static function rhinoOrder(string $number = '91001', array $lines = [self::RHINO_UPGRADE], string $payment = 'paid'): LicenceOrder
+	{
+		self::rhino();
+
+		return self::order($number, $lines, $payment);
+	}
+
 	/** Sets the invoice to paid and saves it, as the app does before a payment event. */
 	public static function paid(LicenceOrder $order): void
 	{
