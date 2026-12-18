@@ -439,7 +439,9 @@ app's own host before the switch.
   see *The customer's name in the books* there for what the first such entry
   wants looked at.
 - **The pull with the attribution** (2026-12-18, `11-tracking.md` *Step 3 as
-  built*) needs only the usual: `migrate --force` adds a nullable
+  built*; **pulled the same day**: both redirects keep the click, the three
+  columns exist, sessions hold `attribution`, the lifetime is 120) needs only
+  the usual: `migrate --force` adds a nullable
   `attribution` to `checkouts`, `licence_orders` and `users`. Check, each
   answering 301:
   `curl -sI 'https://visualisierungs-akademie.ch/?gclid=TEST' | grep -i '^location'`
