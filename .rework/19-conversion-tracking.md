@@ -518,8 +518,10 @@ Windsor can create and change them (`create_conversion_action`,
 `update_conversion_action`), so this can be done from a Claude session, each
 change confirmed first. Created as **secondary**, so nothing changes yet.
 
-- [ ] In 151-550-1040: rename `Kursbuchung` to `Kauf` (it counts licences
+- [x] In 151-550-1040: rename `Kursbuchung` to `Kauf` (it counts licences
   too); value *unterschiedliche Werte*, count *jede*, data-driven attribution.
+  **Renamed 2026-12-18**, by hand: still primary, goal *Purchases*, value,
+  count, window and attribution unchanged.
   ~~Set it secondary until phase 6.~~ **It stays primary** (2026-12-18): since
   version 13 it is the account's one primary sale, the old action secondary,
   and secondary would leave no sale to bid on. **By hand**: Windsor lists
@@ -532,8 +534,8 @@ change confirmed first. Created as **secondary**, so nothing changes yet.
   (*Registrierung*), not *Abonnieren*: the API's only subscribe category is
   `SUBSCRIBE_PAID`, a paid subscription, the reason Meta gets nothing for it.
 - [ ] Nothing in 317-836-5496: that account goes (phase 0).
-- [ ] Note each action's conversion id and label (*Tag einrichten → Google Tag
-  Manager verwenden*) under *Ids*, below. **By hand, in Google Ads**: Windsor
+- [x] Note each action's conversion id and label (*Tag einrichten → Google Tag
+  Manager verwenden*) under *Ids*, below. **Read 2026-12-18**, by hand. **By hand, in Google Ads**: Windsor
   creates an action and returns its id, but has no field for its tag
   snippet, so the label a Tag Manager tag needs cannot be read through it
   (checked 2026-12-18). The phase 3 Ads tags wait for these labels.
@@ -607,7 +609,9 @@ Tag Manager publishes this too**, so it should be the preview of phase 4.
 | Tag | `Meta \| Purchase` | 56 | 36; value, currency, `content_ids`, `num_items`, `eventID` the transaction id |
 | Tag | `Meta \| InitiateCheckout`, `\| AddToCart`, `\| ViewContent` | 57, 58, 59 | 46, 45, 44 |
 | Tag | `Meta \| Lead (Firmenschulung)`, `\| Contact (Kontakt)`, `\| CompleteRegistration` | 60, 61, 62 | 51, 50, 47 |
+| Tag | `Ads Conversion - Anfrage Firmenschulung (generate_lead)`, `… - Kontaktanfrage (generate_lead)`, `… - Konto erstellt (sign_up)`, `… - Warenkorb (add_to_cart)`, `… - Newsletter-Anmeldung (newsletter_signup)` | 63 to 67 | 51, 50, 47, 45, 48; conversion id and label, no value, Conversion Linker on |
 | Changed | `Meta Pixel` | 32 | All Pages **and** 52, **once per page** |
+| Changed | `Ads Conversion - Kauf (purchase)`, was `… - Kursbuchung (purchase)` | 37 | renamed with the action; nothing else |
 | Deleted | `Google Analytics Settings` (UA), `Datalayer URL` | 9, 18 | read by nothing |
 
 - **Every Meta tag requires `ad_storage`**, and each event tag calls `fbq`
@@ -623,8 +627,11 @@ Tag Manager publishes this too**, so it should be the preview of phase 4.
   which Meta then misses on that page (*As built*, above).
 - **The names follow the container's own style** (`GA4 | purchase`), not the
   `GA4 – purchase` proposed below.
-- Not built: **the Ads tags** of the five actions, waiting for their labels;
-  the user-provided data on `Kursbuchung`, waiting for the policy.
+- Not built: the user-provided data on `Kauf`, waiting for the policy. The
+  Ads tags of the five actions were added once their labels were read.
+- **The soft conversions carry no value** (*Only a purchase carries a value*,
+  above), and no consent setting of their own: Google's tags follow Consent
+  Mode, as tag 37 does.
 - To look at in the preview: `GA4 | sign_up, newsletter_signup` sends
   `method` empty with the newsletter, which should leave the parameter out.
 
@@ -703,5 +710,5 @@ side and `Kauf` matched the dashboard's orders:
 | Ads, to be closed down | account 317-836-5496 (*3D Software*), no conversion tracking |
 | Meta pixel | `1348356603888166` |
 | Tag Manager in Windsor | account `6003807049` (*ViAk*), container id `44491136` |
-| New labels | `Kursbuchung` / `Kauf`: `IIytCJKGx84dEOHctsAD`; the others to fill in, phase 2 |
-| New actions, created 2026-12-18 | `Anfrage Firmenschulung` 7951419814, `Kontaktanfrage` 7951248894, `Konto erstellt` 7951249422, `Warenkorb` 7951250121, `Newsletter-Anmeldung` 7951298282; labels to read in Ads |
+| Labels, conversion id `940420705` | `Kauf` (was `Kursbuchung`) `IIytCJKGx84dEOHctsAD`; `Anfrage Firmenschulung` `t-1iCKaTxM8dEOHctsAD`; `Kontaktanfrage` `SCpdCP7buc8dEOHctsAD`; `Konto erstellt` `rQhtCI7guc8dEOHctsAD`; `Warenkorb` `rSA0CMnluc8dEOHctsAD`; `Newsletter-Anmeldung` `w-u0COrdvM8dEOHctsAD` |
+| New actions, created 2026-12-18 | `Anfrage Firmenschulung` 7951419814, `Kontaktanfrage` 7951248894, `Konto erstellt` 7951249422, `Warenkorb` 7951250121, `Newsletter-Anmeldung` 7951298282 |
