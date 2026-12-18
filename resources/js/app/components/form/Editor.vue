@@ -30,6 +30,8 @@ const model = defineModel({ type: String, default: '' });
 const props = defineProps({
 	// H2 and H3 in the bar, for a page's subtitles (*Was ist …?*, Marcel 2026-11-12).
 	headings: { type: Boolean, default: false },
+	// 520px instead of 320, for a text to read whole ([[RentalReminder]]).
+	tall: { type: Boolean, default: false },
 	label: { type: String, default: null },
 	required: { type: Boolean, default: false },
 	error: { type: String, default: null },
@@ -148,7 +150,7 @@ const buttons = [
 			{{ label }}<template v-if="required"> *</template>
 		</label>
 
-		<div class="relative flex h-320 flex-col border bg-white" :class="error ? 'border-danger' : 'border-black'">
+		<div class="relative flex flex-col border bg-white" :class="[tall ? 'h-520' : 'h-320', error ? 'border-danger' : 'border-black']">
 			<div role="toolbar" aria-label="Formatierung" class="flex h-39 shrink-0 border-b border-black bg-white">
 				<div v-for="(button, index) in buttons" :key="button.state" class="flex items-start px-4" :class="{ 'border-r border-black': index < buttons.length - 1 }">
 					<button

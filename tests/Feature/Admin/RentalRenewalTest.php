@@ -10,6 +10,7 @@ use App\Models\LicenceOrderItem;
 use App\Models\LicenceProduct;
 use App\Models\LicenceVariant;
 use App\Models\User;
+use App\Support\MessageHtml;
 use App\Support\RentalRenewals;
 use App\Support\SiteUrl;
 use Carbon\CarbonImmutable;
@@ -85,29 +86,76 @@ it('shows the list to admins only', function () {
 		->assertJsonPath('data.0.reminded_at', null);
 });
 
-it('sends the reminder to the customer and records when and by whom', function () {
+it('hands the dashboard the mail it would send, to read and edit first', function () {
+	rentalLine($this->customer, '2025-12-20', $this->rental);
+
+	$mail = $this->actingAs($this->admin)->getJson('/api/admin/rental-renewals')->assertOk()->json('data.0.mail');
+
+	expect($mail['subject'])->toBe('Deine Jahresmietlizenz läuft bald ab')
+		->and($mail['body'])->toContain('Guten Tag Ada Muster')
+		->toContain('Deine Jahresmietlizenz läuft am 20.12.2026 ab')
+		->toContain('Beste Grüsse');
+});
+
+it('sends the customer the text as the admin left it, and records when and by whom', function () {
 	Mail::fake();
 	$line = rentalLine($this->customer, '2025-12-20', $this->rental);
 
-	$this->actingAs($this->admin)->postJson("/api/admin/licence-order-items/{$line->uuid}/remind")->assertOk()
+	$this->actingAs($this->admin)
+		->postJson("/api/admin/licence-order-items/{$line->uuid}/remind", ['body' => '<p>Liebe Ada, <strong>denk an Twinmotion</strong>.</p>'])
+		->assertOk()
 		->assertJsonPath('data.reminded_at', '2026-11-25')
 		->assertJsonPath('data.reminded_by', 'Oliver Büro');
 
-	Mail::assertQueued(RentalRenewalReminder::class, fn (RentalRenewalReminder $mail) => $mail->hasTo($this->customer->email));
+	Mail::assertQueued(RentalRenewalReminder::class, fn (RentalRenewalReminder $mail) => $mail->hasTo($this->customer->email)
+		&& str_contains($mail->render(), 'Liebe Ada, <strong')
+		&& ! str_contains($mail->render(), 'Guten Tag'));
 	expect($line->refresh()->reminded_by)->toBe($this->admin->id);
 });
 
-it('words the reminder with the end date and a link to renew', function () {
+it('sends no reminder without a text', function (?string $body) {
+	Mail::fake();
 	$line = rentalLine($this->customer, '2025-12-20', $this->rental);
 
-	expect((new RentalRenewalReminder($line))->render())->toContain('Deine Jahresmietlizenz läuft am 20.12.2026 ab')
+	$this->actingAs($this->admin)->postJson("/api/admin/licence-order-items/{$line->uuid}/remind", ['body' => $body])
+		->assertJsonValidationErrors(['body' => 'Nachricht muss ausgefüllt sein.']);
+
+	Mail::assertNothingQueued();
+	expect($line->refresh()->reminded_at)->toBeNull();
+})->with(['missing' => null, 'an emptied editor' => '<p></p>', 'only a script' => '<script>alert(1)</script>']);
+
+it('cleans the text of what the editor cannot write', function () {
+	Mail::fake();
+	$line = rentalLine($this->customer, '2025-12-20', $this->rental);
+
+	$this->actingAs($this->admin)
+		->postJson("/api/admin/licence-order-items/{$line->uuid}/remind", ['body' => '<p>Hallo</p><script>alert(1)</script><p><a href="javascript:alert(2)">hier</a></p>'])
+		->assertOk();
+
+	Mail::assertQueued(RentalRenewalReminder::class, fn (RentalRenewalReminder $mail) => str_contains($mail->render(), 'Hallo')
+		&& ! str_contains($mail->render(), 'alert('));
+});
+
+it('suggests a text with the end date and a link to renew, which survives being sent unedited', function () {
+	$sent = fn (LicenceOrderItem $line): string => html_entity_decode(
+		(new RentalRenewalReminder(MessageHtml::sanitize(RentalRenewalReminder::suggestion($line))))->render()
+	);
+
+	expect($sent(rentalLine($this->customer, '2025-12-20', $this->rental)))
+		->toContain('Deine Jahresmietlizenz läuft am 20.12.2026 ab')
 		->toContain('Twinmotion Jahresmietlizenz')
 		->toContain('Lizenz verlängern')
-		->toContain(e(url(SiteUrl::licence($this->product, 'de'))));
+		->toContain('href="'.url(SiteUrl::licence($this->product, 'de')).'"');
 
 	// A shop line with no variant on the site links the software list.
-	expect((new RentalRenewalReminder(rentalLine($this->customer, '2025-12-20', null)))->render())
-		->toContain(url(SiteUrl::softwareIndex('de')).'"');
+	expect($sent(rentalLine($this->customer, '2025-12-20', null)))
+		->toContain('href="'.url(SiteUrl::softwareIndex('de')).'"');
+});
+
+it('keeps the lines apart in the plain-text part, where the editor sends none', function () {
+	(new RentalRenewalReminder('<p>Guten Tag</p><p>Software: Twinmotion<br>Bestellung: 000101</p><ul><li><p>Punkt</p></li></ul><p>Beste Grüsse</p>'))
+		->assertSeeInText("Guten Tag\nSoftware: Twinmotion\nBestellung: 000101\nPunkt\n")
+		->assertSeeInText("\nBeste Grüsse");
 });
 
 it('gives a customer every rental still running, and one ended up to 30 days ago, soonest end first', function () {

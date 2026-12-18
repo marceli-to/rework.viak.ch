@@ -19,5 +19,5 @@ export const setDispatched = (item, dispatched) => client.patch(`/admin/licence-
 /** *Mietlizenzen, die bald auslaufen*, soonest first ([[RentalRenewalController]]). */
 export const fetchRenewals = () => client.get('/admin/rental-renewals').then((r) => r.data.data);
 
-/** *Erinnerung senden* for one line. Answers with its row. */
-export const sendRenewalReminder = (item) => client.post(`/admin/licence-order-items/${item}/remind`).then((r) => r.data.data);
+/** *Erinnerung senden* for one line, with the text the admin leaves in the box. Answers with its row. */
+export const sendRenewalReminder = (item, body) => client.post(`/admin/licence-order-items/${item}/remind`, { body }).then((r) => r.data.data);
