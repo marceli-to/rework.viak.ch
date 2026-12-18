@@ -629,7 +629,11 @@ Tag Manager publishes this too**, so it should be the preview of phase 4.
   page's one time. So the tag fires on every event of its triggers and its
   script runs `init` and `PageView` only while `window.viakMetaPageView` is
   unset. Tag Assistant therefore shows it *Fired* on each `consent_update`
-  too; one `facebook.com/tr?…ev=PageView` per page is what counts. A
+  too; one `facebook.com/tr?…ev=PageView` per page is what counts.
+- **Meta's automatic events off** (`fbq('set', 'autoConfig', false, …)`
+  before `init`): it sent `SubscribedButtonClick` with the button's text on
+  every click, and reads page metadata. Meta gets the events the site pushes
+  and nothing it guessed. A
   visitor's **first** acceptance still comes after the page's own events,
   which Meta then misses on that page (*As built*, above).
 - **The names follow the container's own style** (`GA4 | purchase`), not the
@@ -649,7 +653,12 @@ Tag Manager publishes this too**, so it should be the preview of phase 4.
   `view_item` and `add_to_cart` fire GA4, Meta and (cart) the Ads tag once,
   with their e-commerce data; the pixel did not fire on a first acceptance
   (fixed, *Phase 3 as built*); `begin_checkout` not reached, as it comes on
-  the address step behind the login; `Kauf` shows the order's net value
+  the address step behind the login. **Second run, same day, passed**: one
+  `PageView` per page, on the first acceptance too; `ViewContent`,
+  `AddToCart` (499 CHF, `14-080327`), and `begin_checkout` on the address
+  step with GA4 and `InitiateCheckout`, each once. Meta also sent
+  `SubscribedButtonClick`, its automatic events: switched off since
+  (`autoConfig` false in the pixel), not previewed again; `Kauf` shows the order's net value
   and its uuid; a reload of the confirmation page fires nothing.
 - [x] The same with the banner refused: Google's tags fire, consent reads
   *Abgelehnt*; **no Meta tag fires and nothing is requested from
