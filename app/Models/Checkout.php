@@ -26,7 +26,7 @@ class Checkout extends Model
 
 	protected $fillable = [
 		'user_id', 'discount_code_id', 'discount_amount', 'net',
-		'invoice_address', 'completed_at',
+		'invoice_address', 'completed_at', 'attribution',
 	];
 
 	protected function casts(): array
@@ -36,6 +36,8 @@ class Checkout extends Model
 			'net' => 'decimal:2',
 			'invoice_address' => 'array',
 			'completed_at' => 'datetime',
+			// Where the visit that booked came from ([[Attribution]]).
+			'attribution' => 'array',
 		];
 	}
 

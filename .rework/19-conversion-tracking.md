@@ -30,10 +30,11 @@ from the one `purchase` event to the soft conversions (Christoph, 2026-12-17).
 | The container `GTM-M3L7WVP` in `<head>`, production only | live, the homepage loads it |
 | `purchase` in `dataLayer` on the confirmation page: once per order, net value, `transaction_id`, items with `item_category` Kurs / Laptop / Lizenz | built 2026-12-14 ([[PurchaseEvent]]). **Nothing in the container reads it** |
 | `generate_lead`, `sign_up`, `add_to_cart`, `begin_checkout`, `view_item` | **not built**. The site pushes no soft conversion at all |
-| First-party attribution (`gclid`, `utm_*` kept with the checkout, `11-tracking.md` step 3) | **not built**. Every day without it is unrecoverable |
+| First-party attribution (`gclid`, `utm_*` kept with the checkout, `11-tracking.md` step 3) | ~~**not built**. Every day without it is unrecoverable~~ **built 2026-12-18** ([[Attribution]]; `11-tracking.md`, *Step 3 as built*) |
 | *Wie bist Du auf uns aufmerksam geworden?* | built, counted in the dashboard |
 | Old URLs keep `gclid` and `utm_*` through their 301 | built ([[OldSiteRedirects]]); `/de/kurse?gclid=…` checked |
-| `3d-software.ch` | 301s to `/de/angebote/software`, so its ads land on this site and this container |
+| `3d-software.ch` | 301s to `/de/angebote/software`, so its ads land on this site and this container. **Without their `gclid` and `utm_*` until 2026-12-18**: the redirect dropped the query string, so no click of the *3D Software* account could be matched to anything, by Google or by us. It keeps the click now ([[ShopRedirectController]]) |
+| `/` | 301s to `/de`, and dropped the query string the same way until 2026-12-18: an ad pointing at the root lost its click. Kept now |
 
 ### The container, live version 12
 
@@ -218,10 +219,13 @@ No client input needed except decisions 2 and 3. Tests beside
   the item as `/api/basket/price` returns it.
 - [ ] `begin_checkout` on the address step, `view_item` on the course and the
   licence page.
-- [ ] **Step 3 of `11-tracking.md`**: `gclid`, `gbraid`, `wbraid`, `utm_*` and
-  the referrer kept in the session and copied onto the `Checkout` and the
-  `LicenceOrder`. The only record that sees buyers who refuse cookies, and
-  what a later offline import into Ads would be built from.
+- [x] **Step 3 of `11-tracking.md`** (built 2026-12-18, *Step 3 as built*
+  there): `gclid`, `gbraid`, `wbraid`, `fbclid`, `msclkid`, `utm_*`, the
+  referring host and the landing page kept in the session and copied onto the
+  `Checkout`, the `LicenceOrder` and a new `User`. The only record that sees
+  buyers who refuse cookies, and what a later offline import into Ads would
+  be built from. It remembers a visit for two hours, not a click for ninety
+  days.
 - [ ] **Enhanced conversions** (decided 2026-12-17): `purchase` carries
   `user_data.sha256_email_address`, the buyer's address trimmed, lower-cased
   and hashed on the server, so the plain address never sits in `dataLayer`

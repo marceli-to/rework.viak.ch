@@ -4,6 +4,7 @@ use App\Exceptions\BasketPriceChanged;
 use App\Exceptions\DiscountCodeNotRedeemable;
 use App\Exceptions\SeatNotAvailable;
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\RecordAttribution;
 use App\Http\Middleware\SignOutDeactivated;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -51,6 +52,9 @@ return Application::configure(basePath: dirname(__DIR__))
 		// request, on the site and on the API alike (#16).
 		$middleware->appendToGroup('web', SignOutDeactivated::class);
 		$middleware->appendToGroup('api', SignOutDeactivated::class);
+
+		// Where a visit came from, noted on its first page ([[Attribution]]).
+		$middleware->appendToGroup('web', RecordAttribution::class);
 	})
 	->withExceptions(function (Exceptions $exceptions): void {
 		// `mcp` too: a client without a token is told 401, not sent to the login.

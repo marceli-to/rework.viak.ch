@@ -438,6 +438,18 @@ app's own host before the switch.
   same pull names an account's company as the customer in Run My Accounts:
   see *The customer's name in the books* there for what the first such entry
   wants looked at.
+- **The pull with the attribution** (2026-12-18, `11-tracking.md` *Step 3 as
+  built*) needs only the usual: `migrate --force` adds a nullable
+  `attribution` to `checkouts`, `licence_orders` and `users`. Check, each
+  answering 301:
+  `curl -sI 'https://visualisierungs-akademie.ch/?gclid=TEST' | grep -i '^location'`
+  reads `…/de?gclid=TEST`, and
+  `curl -sI 'https://3d-software.ch/?gclid=TEST&sort=1' | grep -i '^location'`
+  reads `https://visualisierungs-akademie.ch/de/angebote/software?gclid=TEST`.
+  Then, in `php artisan tinker` after the first order placed on the site:
+  `App\Models\Checkout::latest('id')->value('attribution')` (or
+  `LicenceOrder`) holds at least `landing` and `at`. And
+  `config('session.lifetime')`: 120 is what the doc assumes.
 - **The old app** stays in the visualisierungs-akademie.ch subscription as the
   rollback for a few weeks after the cutover. Then: a dump of its database and
   a zip of its storage kept, the folder and database removed, with the shop

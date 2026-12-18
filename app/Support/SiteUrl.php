@@ -427,6 +427,21 @@ final class SiteUrl
 		return '/'.($locale ?? app()->getLocale());
 	}
 
+	/**
+	 * A query string put onto a URL, in front of its fragment: what a redirect
+	 * carries on so that an ad's click still arrives ([[Attribution]]).
+	 */
+	public static function withQuery(string $url, ?string $query): string
+	{
+		if ($query === null || $query === '') {
+			return $url;
+		}
+
+		[$path, $fragment] = array_pad(explode('#', $url, 2), 2, null);
+
+		return $path.(str_contains($path, '?') ? '&' : '?').$query.($fragment !== null ? '#'.$fragment : '');
+	}
+
 	/** The absolute form, on the host the site is actually indexed under. */
 	public static function canonical(string $path): string
 	{

@@ -13,6 +13,7 @@ use App\Http\Resources\BasketResource;
 use App\Http\Resources\CheckoutResource;
 use App\Models\Course;
 use App\Models\Software;
+use App\Support\Attribution;
 use App\Support\Recommendations;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -85,6 +86,7 @@ class BasketController extends Controller
 			basket: $basket,
 			totalShown: $request->totalShown(),
 			invoiceAddress: $request->invoiceAddress(),
+			attribution: Attribution::current(),
 		);
 
 		return (new CheckoutResource($completed->load(['bookings.event.course', 'discountCode'])))

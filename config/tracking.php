@@ -15,8 +15,15 @@ declare(strict_types=1);
  *
  * `andere` is the one key that takes a text, and its field shows from the
  * start (VIAK): typing in it picks *Andere*.
+ *
+ * `ignored_referrers`: hosts a visit can come back from without having come
+ * *from* them (step 3, [[Attribution]]). A card payment returns from Stripe;
+ * if the session ran out on Stripe's page, the visit that follows did not
+ * start there. Our own hosts are left out without being listed.
  */
 return [
+	'ignored_referrers' => ['checkout.stripe.com'],
+
 	'heard_from' => [
 		'google' => 'Google-Suche',
 		'instagram' => 'Instagram',

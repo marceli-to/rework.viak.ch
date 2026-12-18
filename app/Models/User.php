@@ -75,6 +75,8 @@ class User extends Authenticatable implements MustVerifyEmail
 			'email_verified_at' => 'datetime',
 			'deactivated_at' => 'datetime',
 			'heard_from_at' => 'datetime',
+			// Where the visit that signed up came from ([[Attribution]]); not fillable.
+			'attribution' => 'array',
 			'password' => 'hashed',
 			'gender' => Gender::class,
 			'subscribe_newsletter' => 'boolean',

@@ -15,6 +15,7 @@ use App\Http\Requests\Accounts\StoreAddressRequest;
 use App\Http\Requests\Bookings\CompleteCheckoutRequest;
 use App\Http\Requests\Site\StoreHeardFromRequest;
 use App\Models\Country;
+use App\Support\Attribution;
 use App\Support\CheckoutSession;
 use App\Support\Payments\PaymentGateway;
 use App\Support\PurchaseEvent;
@@ -178,6 +179,9 @@ class CheckoutController extends Controller
 		$basket = $price->execute($request->selections(), $request->code(), $user, $request->licences());
 		$basket->assertShown($request->totalShown());
 
+		// Where this visit came from, onto what it buys ([[Attribution]]).
+		$attribution = Attribution::current();
+
 		$record = null;
 
 		if ($basket->hasCourses()) {
@@ -185,6 +189,7 @@ class CheckoutController extends Controller
 				user: $user,
 				basket: $basket,
 				invoiceAddress: $address?->toSnapshot(),
+				attribution: $attribution,
 			);
 		}
 
@@ -198,6 +203,7 @@ class CheckoutController extends Controller
 				deliveryEmail: $user->licence_email,
 				discountCode: $basket->discountCode,
 				checkout: $record,
+				attribution: $attribution,
 			);
 
 			LicenceOrderPlaced::dispatch($order);
