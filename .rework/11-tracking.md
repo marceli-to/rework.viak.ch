@@ -11,6 +11,11 @@ conversions, and the work in order. One thing below is out of date since: the
 container's Ads conversion no longer fires on any form submit but on the
 confirmation page's URL, still at a flat CHF 100.
 
+**2026-12-18: a review of step 1's banner is noted there too** (*The banner
+and the Datenschutzerklärung*): the bar's sentence, a permanent link to the
+policy and the settings, and the map and the fonts loading unasked, which
+step 1 left open. Not built.
+
 **Step 1 built 2026-10-20** (*Step 1 as built*, below): GTM and the cookie
 banner come across, with findings 2, 4 and 5 fixed. Steps 2 to 5 wait on #29 to
 #32. **Step 2's `purchase` event worked out 2026-11-02 and deliberately not

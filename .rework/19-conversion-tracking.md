@@ -19,6 +19,7 @@ from the one `purchase` event to the soft conversions (Christoph, 2026-12-17).
 | Not readable yet | GA4 (access is being set up), Meta's Events Manager |
 | Decided 2026-12-17 (Christoph) | one Ads account; one `Kauf` at the whole net value; enhanced conversions yes; **Meta ads run, on and off, so Meta gets its events with this work**; the Firmenschulung enquiry stays secondary; the newsletter signup is a soft conversion (*Decisions* 1 to 5, 7) |
 | Waiting on | decision 6, which GA4 property stays: answerable once GA4 can be read |
+| Noted 2026-12-18 | a review of the cookie banner: its wording, a permanent link to the policy and the settings, Google Maps and Adobe Fonts loading unasked (*The banner and the Datenschutzerklärung*, below). **Not built, nothing decided** |
 
 ## What is set up today (measured 2026-12-17)
 
@@ -230,11 +231,121 @@ No client input needed except decisions 2 and 3. Tests beside
 - [ ] **The Datenschutzerklärung** (`site/contact/_imprint.blade.php`) names
   it: a hashed e-mail address goes to Google Ads with a purchase, with
   marketing consent. The banner's *Marketing* text may need the same half
-  sentence. **Before** the tag that sends it is published.
+  sentence. **Before** the tag that sends it is published. One round of
+  changes to the policy with what *The banner and the Datenschutzerklärung*
+  lists, below.
 - [ ] **A way to test before publishing.** GTM loads in production only, so a
   new tag can be watched there only with a real order. Either a flag that
   lets staging load the container (with GA4's developer-traffic filter on),
   or one real test order, by invoice, cancelled in the dashboard afterwards.
+
+## The banner and the Datenschutzerklärung (noted 2026-12-18)
+
+A review of the cookie banner in three points, passed on by Christoph on
+2026-12-18 to be kept with this work. **Noted, not built, nothing decided.**
+Each point was checked the same day against the code and the live page
+(`/de/kontakt`, fetched 2026-12-18). Two hold; the first does not hold as
+written.
+
+### 1. «Die Datenschutzerklärung nennt Google Ads und Meta nicht» (marked important)
+
+The review: the banner's *Marketing* text says *«Mit Google Ads und Meta
+messen wir…»*, the policy names neither, but Mailchimp, LinkedIn, Notion and
+Stripe; add them to the policy, or change the banner if Meta is not in use.
+
+**Checked: it names both.** Section 11.11 *Werbung* of
+`site/contact/_imprint.blade.php` lists *Facebook-Werbung (Facebook Ads)* and
+*Instagram Ads*, each with Meta Platforms as the provider and the
+*Facebook-Pixel* by name, *Google Ads*, and *LinkedIn Ads*. Section 12 lists
+Google Analytics and Google Tag Manager. The live page has the same text. And
+Meta is in use: VIAK runs its ads on and off (*Decisions* 5). What is left of
+the point is why a reader does not find it:
+
+- [ ] **Two words for one thing.** The banner says *Meta*; the policy says
+  *Facebook-Werbung*, *Facebook-Pixel*, *Instagram Ads*, with *Meta* only in
+  the provider's company name. One wording in both.
+- [ ] **The banner's link does not land on the policy.** `privacy` in
+  `cookie-consent.js` is `/de/kontakt`: the top of the page, with the policy
+  14,000px long inside *Impressum*, the last collapsible, closed. Goes with
+  the anchor of point 2.
+- [ ] **8.1 *Cookies* names no service and none of the banner's three
+  categories**; the services are ten sections further down.
+- [ ] **The policy names more than runs**: *LinkedIn Ads* with the Insight
+  Tag, and the container holds no LinkedIn tag (version 13). VIAK's call, or
+  their privacy advisor's, whether it stays for later.
+- Enhanced conversions are not in it yet: the item above. The policy says
+  *Sie*, the banner *du*; that is how it came from legacy.
+
+### 2. No permanent link to the policy and the cookie settings
+
+The review: nothing in the footer links *Datenschutz* or
+*Cookie-Einstellungen*, both are reachable only through Kontakt; put two
+small links in the footer, *Datenschutz* with an anchor to the section on
+`/de/kontakt`, and *Cookie-Einstellungen*.
+
+**Checked: holds.** Once the banner is answered, the only way back is Kontakt
+→ *Impressum* → 8.1 *Cookie-Einstellungen ändern*
+(`window.showCookiePreferences`). The site has no footer except the
+homepage's (`site/landing/_footer.blade.php`: newsletter and address, as
+legacy), and that one carries neither link.
+
+- [ ] **Where.** A footer on every page is new, not parity: legacy has none
+  (`layout/site.blade.php`). The two places that exist: the homepage's
+  footer, which most visitors never see again, and the menu's bottom row
+  (`layout/header.blade.php`: mail, Instagram, Facebook), which is on every
+  page. To decide before building.
+- [ ] **The anchor**: an `id` on the *Datenschutzerklärung* heading in
+  `_imprint.blade.php`, and the *Impressum* collapsible opening when the URL
+  carries it (`x-ui.collapsible` is closed and `x-cloak`ed). The banner's
+  `privacy` then points there too.
+- [ ] *Cookie-Einstellungen* calls `showCookiePreferences()`, as the button
+  in 8.1 does.
+
+### 3. The banner promises more than the site does
+
+The review: *«Das Tracking wird nur aktiviert, wenn du ausdrücklich
+zustimmst»* is not quite true. With Consent Mode in the advanced mode
+Google's tags send cookieless signals before any choice, and Google Maps
+(Kontakt) and Adobe Fonts (Typekit) load without consent and are not in the
+banner. A more careful sentence: *«Cookies für Analyse und Werbung setzen wir
+nur mit deiner Zustimmung.»* Google Maps should load after a click, or get a
+category.
+
+**Checked: holds, all of it.**
+
+| What loads before, or without, a choice | Where | In the banner | In the policy |
+|---|---|---|---|
+| The container and Google's tags, all four signals `denied`: cookieless pings (advanced Consent Mode) | every page, production (`tracking/head.blade.php`); phase 4 tests for exactly this | no | 12 |
+| Google Maps JavaScript API, `maps.googleapis.com` | every view of Kontakt (`x-ui.map`, whose comment says nothing is asked) | no | 11.6 |
+| Adobe Fonts, `use.typekit.net/bmx5jih.css` | every page (`layout/fonts.blade.php`), and every mail's layout | no | 11.8 |
+| Cloudflare Turnstile | the pages with a form | *Notwendig*: «der Schutz der Formulare» | 11.1 |
+
+Turnstile was not in the review; it is listed so the table is whole.
+
+- [ ] **The sentence** on the bar (`consentModal.description`): the review's
+  wording is true in either Consent Mode, since it speaks of cookies, not of
+  tracking.
+- [ ] **Advanced or basic Consent Mode** is a decision, not a bug. Basic (the
+  container held back until a choice) would make today's sentence true, and
+  costs the modelled conversions of everybody who refuses. Recommendation:
+  stay advanced, change the sentence.
+- [ ] **Google Maps.** `11-tracking.md` step 1 left this "to settle here,
+  once". Loading on a click needs no category and no change to the banner: a
+  placeholder at the map's size (16:10) with *Karte laden*, the address is
+  beside it already. A category of its own (*Externe Inhalte*) is the larger
+  change and makes a fourth switch for one map.
+- [ ] **Adobe Fonts**: name them in the banner's *Notwendig* text. Hosting
+  Effra ourselves would take the request away, but an Adobe Fonts kit does
+  not, as far as known, allow it: to check before anybody proposes it.
+
+### What it comes to
+
+- Code, small: the bar's sentence, the banner's wording for Meta, the anchor
+  and the two links, the map on a click.
+- Text of the policy: VIAK's, or their privacy advisor's. One round, with the
+  enhanced-conversions sentence above.
+- To decide first: where the two links go (point 2), advanced or basic
+  (point 3).
 
 ## The work, in order
 
