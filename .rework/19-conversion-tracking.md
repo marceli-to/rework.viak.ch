@@ -21,6 +21,7 @@ from the one `purchase` event to the soft conversions (Christoph, 2026-12-17).
 | Waiting on | decision 6, which GA4 property stays: answerable once GA4 can be read |
 | Built 2026-12-18 | **the app's events** (*What the app still has to push*, *As built*): `generate_lead`, `newsletter_signup`, `sign_up`, `add_to_cart`, `begin_checkout`, `view_item`, and `purchase` with the hashed address. Branch `tracking-events`. And a saved consent is restored before anything is pushed, which `purchase` lacked |
 | Noted 2026-12-18 | a review of the cookie banner: its wording, a permanent link to the policy and the settings, Google Maps and Adobe Fonts loading unasked (*The banner and the Datenschutzerklärung*, below). **Decided the same day (Christoph), not built**: no link in the menu or a footer, the policy stays on Kontakt and the banner's link opens it; Consent Mode stays advanced and the bar's sentence changes |
+| Deployed 2026-12-18 | both branches and the bar's sentence, `f7d5f186` (phase 1; `Deploy.md` has the checks). **Nothing counts differently yet**: the container reads only `purchase` |
 | Built 2026-12-18, branch `footer-privacy` | of that review: **two links in the homepage's footer after all** (*Impressum*, *Datenschutz*; Christoph, later the same day, in place of *no link*), still no text link in the menu; the collapsible on Kontakt is *Impressum und Datenschutz* and opens for `#impressum` and `#datenschutz`; the banner's link goes to `#datenschutz`; LinkedIn beside Instagram and Facebook, in the footer and as the menu row's third icon; **the map on Kontakt asks Google on a click**. Not in it: the bar's sentence, the wording for Meta, the fonts |
 
 ## What is set up today (measured 2026-12-17)
@@ -502,8 +503,13 @@ Phases 1 and 2 change nothing that counts today. Phase 3 does, on publishing.
 
 ### 1. The app's events
 
-- [ ] The list above, deployed. Check in the browser console on the live site:
-  `dataLayer` holds the event after each action.
+- [x] The list above, deployed 2026-12-18 (`f7d5f186`). `view_item` seen in
+  the served pages of a course and of Rhinoceros.
+- [ ] Check in the browser console on the live site: `dataLayer` holds
+  `add_to_cart` and `begin_checkout` after each action (`Deploy.md`).
+- [ ] `item_name` of a licence repeats the software:
+  *Rhinoceros 9 Rhino 9 Commercial*. Readable in a report, not pretty; the
+  licence's own name would do.
 
 ### 2. Google Ads: the conversion actions
 
@@ -519,7 +525,10 @@ change confirmed first. Created as **secondary**, so nothing changes yet.
   *eine*, no value, all secondary and staying so.
 - [ ] Nothing in 317-836-5496: that account goes (phase 0).
 - [ ] Note each action's conversion id and label (*Tag einrichten → Google Tag
-  Manager verwenden*) under *Ids*, below.
+  Manager verwenden*) under *Ids*, below. **By hand, in Google Ads**: Windsor
+  creates an action and returns its id, but has no field for its tag
+  snippet, so the label a Tag Manager tag needs cannot be read through it
+  (checked 2026-12-18). The phase 3 Ads tags wait for these labels.
 - [ ] Enhanced conversions: accept the customer data terms in the account and
   switch them on for `Kauf`, method *Google Tag Manager*.
 
@@ -547,7 +556,11 @@ pixel. What is left of each item below is the rest.
   (*Vom Nutzer bereitgestellte Daten einbeziehen* on the tag).
 - [ ] **Names** that sort: `GA4 – purchase`, `Ads – Kauf`, `CE – purchase`,
   `DLV – ecommerce.value`.
-- [ ] **Delete**: the three UA tags and their settings variable, `Course_Form_Sent`.
+- [ ] **Delete**: ~~the three UA tags~~ (gone already: workspace 16, read
+  2026-12-18, holds 11 tags and none of them is UA), their settings variable
+  `Google Analytics Settings` (id 9) and the variable `Datalayer URL` (id 18)
+  if nothing reads it, `Course_Form_Sent` (tag 17, at phase 6 with its
+  trigger).
 - [ ] **Meta** (decided 2026-12-17: with this work, not later). Every Meta
   tag gets the consent requirement `ad_storage` under *Zusätzliche
   Einwilligungsprüfungen*, so nothing of Meta's loads for a visitor who

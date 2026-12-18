@@ -455,7 +455,7 @@ app's own host before the switch.
 - **The pull with the footer's links and the map on a click** (branch
   `footer-privacy`, 2026-12-18, `19-conversion-tracking.md` *The banner and
   the Datenschutzerklärung*; merged the same day, and pulled with the
-  tracking events below, in one go) needs only
+  tracking events below, in one go, at `f7d5f186`) needs only
   the usual: no migration, no new setting, and the bundle is committed.
   Check:
   `curl -s https://visualisierungs-akademie.ch/de/kontakt | grep -c '<script[^>]*src="https://maps.googleapis.com'`
@@ -467,7 +467,12 @@ app's own host before the switch.
   Datenschutz* at the policy. The bar reads *«Cookies für Analyse und Werbung
   setzen wir nur mit deiner Zustimmung.»*
 - **The pull with the tracking events** (branch `tracking-events`,
-  2026-12-18, `19-conversion-tracking.md` *As built*, phase 1) needs only the
+  2026-12-18, `19-conversion-tracking.md` *As built*, phase 1; **pulled the
+  same day**, `f7d5f186`: by `curl`, Kontakt makes no request to Maps, the
+  homepage links `kontakt#datenschutz`, the served bundle holds the bar's
+  new sentence, the head carries the consent update, a course page and
+  Rhinoceros's push `view_item`, all 145 sitemap URLs 200, no error logged;
+  the steps in a browser below still to look at) needs only the
   usual: no migration, no new setting. Nothing counts differently until the
   container reads the new events. Check in a browser on the live site, the
   banner accepted, with `dataLayer.filter(e => e.event)` in the console after
