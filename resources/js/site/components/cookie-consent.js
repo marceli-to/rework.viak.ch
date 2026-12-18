@@ -16,11 +16,14 @@ import '../../../css/cookie-consent.css';
  *   saved choice reaches GTM before its tags fire on each page.
  * - **The links**: the privacy policy is on the Kontakt page (legacy linked a
  *   2023 PDF and `#`), and *Kontakt* is VIAK's, not `chamgroup.ch` (finding 5).
+ *   **At its own fragment** since 2026-12-18: the policy is the last block of
+ *   that page, shut, and the link landed at the top. `#datenschutz` opens it
+ *   (`x-ui.collapsible`, `opensOn`); [[SiteUrl::privacy]] is the same string.
  *
  * The Meta pixel ignoring consent (finding 3) is the container's to fix, not
  * this file's: a GTM tag is told which consent it waits for.
  */
-const privacy = '/de/kontakt';
+const privacy = '/de/kontakt#datenschutz';
 
 function grant(category) {
 	return CookieConsent.acceptedCategory(category) ? 'granted' : 'denied';

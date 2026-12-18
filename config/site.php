@@ -161,7 +161,8 @@ return [
 
 		/*
 		 * The school in structured data ([[StructuredData::organization]],
-		 * 2026-12-15): what the Kontakt page and the homepage's links say.
+		 * 2026-12-15): what the Kontakt page and the homepage's links say,
+		 * LinkedIn with them since 2026-12-18 (`site/landing/_footer`).
 		 * The address comes from `documents.creditor`.
 		 */
 		'organization' => [
@@ -170,6 +171,7 @@ return [
 			'same_as' => [
 				'https://www.facebook.com/ViAkSchweiz',
 				'https://www.instagram.com/viak.ch/',
+				'https://www.linkedin.com/company/visualization-academy-switzerland-llc/',
 			],
 		],
 	],

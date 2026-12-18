@@ -32,9 +32,30 @@ it('opens Anreise and leaves Impressum shut, without a flash', function () {
 
 	expect($html)
 		->toContain('x-data="{ open: true }"')
-		->and(substr_count($html, 'x-data="{ open: false }"'))->toBe(1)
+		->and(substr_count($html, 'x-data="{ open: false'))->toBe(1)
 		// A shut block is cloaked, or it paints open for a frame first.
 		->and(preg_match_all('/<div x-show="open"\s+x-cloak\s*>/', $html))->toBe(1);
+});
+
+/**
+ * The policy is the last block of the page, shut, and nothing said it was
+ * there (Christoph, 2026-12-18). The homepage's footer and the cookie banner
+ * link to these two fragments; a browser cannot scroll to a hidden element,
+ * so the block opens for them first.
+ */
+it('names the Datenschutz in the block that holds it, and opens it for either fragment', function () {
+	$html = $this->get('/de/kontakt')->assertSee('Impressum und Datenschutz')->getContent();
+
+	// The block itself, and the policy's card inside it.
+	expect($html)->toMatch('/<section[^>]*\bid="impressum"/')
+		->toMatch('/<article[^>]*\bid="datenschutz"/')
+		->toContain('.includes(id)) { this.open = true;')
+		->toContain('x-init="reveal()"')
+		->toContain('@hashchange.window="reveal()"')
+		// Only that block listens: the two above it open as they always did.
+		->and(substr_count($html, 'reveal()"'))->toBe(2);
+
+	expect(strpos($html, 'id="impressum"'))->toBeLessThan(strpos($html, 'id="datenschutz"'));
 });
 
 it('leaves Über uns to its own page', function () {

@@ -50,11 +50,24 @@ it('draws the intro on black without images', function () {
 	$this->get('/de')->assertOk()->assertSee('für digitales Gestalten')->assertDontSee('<picture', false);
 });
 
-it('has legacy’s footer, on the homepage only', function () {
+/**
+ * Legacy's, with the changes of 2026-12-18 (Christoph): the social links under
+ * the newsletter, LinkedIn among them, and *Impressum* and *Datenschutz* under
+ * *Kontakt*, each to its fragment of the block on Kontakt that opens for it.
+ */
+it('has the footer on the homepage only: social links left, Impressum and Datenschutz right', function () {
 	$this->get('/de')
-		->assertSeeInOrder(['Newsletter', 'Regelmässig über neue Kurse und Angebote informiert werden:', 'Abonnieren', 'Kontakt', 'Limmatstrasse 291', 'hallo@visualisierungs-akademie.ch', 'Instagram', 'Facebook']);
+		->assertSeeInOrder([
+			'Newsletter', 'Regelmässig über neue Kurse und Angebote informiert werden:', 'Abonnieren',
+			'Instagram', 'Facebook', 'LinkedIn',
+			'Kontakt', 'Limmatstrasse 291', 'hallo@visualisierungs-akademie.ch',
+			'Impressum', 'Datenschutz',
+		])
+		->assertSee('href="https://www.linkedin.com/company/visualization-academy-switzerland-llc/"', false)
+		->assertSee('<a href="/de/kontakt#impressum">Impressum</a>', false)
+		->assertSee('<a href="/de/kontakt#datenschutz">Datenschutz</a>', false);
 
-	$this->get('/de/angebote/kurse')->assertDontSee('Regelmässig über neue Kurse');
+	$this->get('/de/angebote/kurse')->assertDontSee('Regelmässig über neue Kurse')->assertDontSee('kontakt#datenschutz', false);
 });
 
 it('takes a signup, and outside production only logs it', function () {

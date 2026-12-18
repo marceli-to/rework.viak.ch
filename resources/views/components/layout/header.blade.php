@@ -332,6 +332,8 @@
 				<a href="mailto:hallo@visualisierungs-akademie.ch" title="Kontakt"><x-icon.mail /></a>
 				<a href="https://www.instagram.com/viak.ch/" target="_blank" rel="noopener" title="Instagram"><x-icon.instagram /></a>
 				<a href="https://www.facebook.com/ViAkSchweiz" target="_blank" rel="noopener" title="Facebook"><x-icon.facebook /></a>
+				{{-- New on 2026-12-18 (Christoph), as in the homepage's footer. --}}
+				<a href="https://www.linkedin.com/company/visualization-academy-switzerland-llc/" target="_blank" rel="noopener" title="LinkedIn"><x-icon.linkedin /></a>
 			</div>
 			<button type="button" @click="close()" aria-label="Menü schliessen" class="mr-12">
 				<x-icon.cross size="large" />

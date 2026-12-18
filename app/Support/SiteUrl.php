@@ -142,6 +142,22 @@ final class SiteUrl
 	}
 
 	/**
+	 * The Impressum and the Datenschutzerklärung, which are one collapsible
+	 * at the foot of Kontakt, shut. The fragment opens it
+	 * (`site/contact/index.blade.php`); the cookie banner holds the second
+	 * one as a string of its own (`site/components/cookie-consent.js`).
+	 */
+	public static function imprint(?string $locale = null): string
+	{
+		return self::contact($locale).'#impressum';
+	}
+
+	public static function privacy(?string $locale = null): string
+	{
+		return self::contact($locale).'#datenschutz';
+	}
+
+	/**
 	 * A checkout step — `/de/checkout/basket`.
 	 *
 	 * **Legacy's own URLs, English step names and all.** `config/site.php`

@@ -35,7 +35,9 @@ it('adds Profil to the mobile menu', function () {
 	expect($panel)->toContain('Profil')
 		->toContain('mailto:hallo@visualisierungs-akademie.ch')
 		->toContain('instagram.com/viak.ch')
-		->toContain('facebook.com/ViAkSchweiz');
+		->toContain('facebook.com/ViAkSchweiz')
+		// The third icon since 2026-12-18, as in the homepage's footer.
+		->toContain('linkedin.com/company/visualization-academy-switzerland-llc');
 });
 
 /**
