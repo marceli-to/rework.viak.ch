@@ -651,9 +651,14 @@ Tag Manager publishes this too**, so it should be the preview of phase 4.
   (fixed, *Phase 3 as built*); `begin_checkout` not reached, as it comes on
   the address step behind the login; `Kauf` shows the order's net value
   and its uuid; a reload of the confirmation page fires nothing.
-- [ ] The same with the banner refused: Google's tags fire, consent reads
+- [x] The same with the banner refused: Google's tags fire, consent reads
   *Abgelehnt*; **no Meta tag fires and nothing is requested from
-  `facebook.net`**.
+  `facebook.net`**. **Passed 2026-12-18**: all four denied on every event;
+  GA4 and `Ads Conversion - Warenkorb` fired; the pixel and every Meta tag
+  under *Blocked by Consent Settings*; no request to Facebook, `fbq`
+  undefined. An `_fbp` was there before the test though the saved choice
+  refused: most likely from before version 13, when the pixel ignored consent
+  (`autoClear` clears it when a choice changes, not on a later load).
 - [ ] Meta's Events Manager, *Events testen*: each event arrives once,
   `Purchase` with its value in CHF.
 - [ ] Publish, with a version name and a note that points here.
