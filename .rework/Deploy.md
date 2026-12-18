@@ -112,6 +112,19 @@ app in `/httpdocs/staging.viak.ch` (absolute
 its `public/`. Database `viak_rework_staging`; the old legacy staging's
 `viak_staging` is left alone.
 
+**In maintenance mode since 2026-12-18** (Christoph: not needed after the
+relaunch, and it stood open with the dev accounts, whose password is in this
+repository, beside production on one host). `php artisan down` there: every
+page, the login, the API and `/mcp` answer 503 and the scheduler skips its
+tasks; `/up` and the static files under `public/` still answer. **On again:
+`php artisan up`**, then the update line below, because nothing was deleted.
+It was updated to `323ddcf9` first (58 commits and seven migrations behind
+since 2026-12-14). Two things this does not do, both in Plesk and both still
+owed: deactivate the subdomain, and remove staging's crontab line. And **a
+claude.ai connector was signed in to staging's `/mcp`** as `dev-admin@viak.test`
+until that evening (`storage/logs/mcp-*.log`, daily calls): whoever uses it
+connects to production instead.
+
 - **Jailed SSH shell**, `$HOME` is `/` (the vhost root). The default `php` is
   7.4; `~/.bashrc` puts `/opt/plesk/php/8.3/bin` first and `~/.bash_profile`
   sources it. Cron and the domain's PHP setting are separate: the crontab line
@@ -482,6 +495,14 @@ app's own host before the switch.
   after the defaults, before any push. `generate_lead` (it mails VIAK),
   `sign_up`, `newsletter_signup` and `purchase` with `user_data` are seen
   with the first real ones, not made up for the check.
+- **The pull with the package update** (branch `security`, 2026-12-18,
+  `Open-Questions.md` 92; **on staging the same day, not on production
+  yet**) needs only the usual: no migration of its own, no new setting, and
+  the bundle is committed (new script hashes, the stylesheets byte for byte
+  the same). `composer install` changes 94 packages. Check after it:
+  `php artisan --version` reads 13.48 or later and
+  `composer audit --locked --no-dev` finds nothing. One thing behaves
+  differently: a failed login takes 200 ms whatever the reason (Fortify 1.45).
 - **The old app** stays in the visualisierungs-akademie.ch subscription as the
   rollback for a few weeks after the cutover. Then: a dump of its database and
   a zip of its storage kept, the folder and database removed, with the shop
