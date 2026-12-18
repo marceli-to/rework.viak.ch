@@ -110,14 +110,16 @@ class Stage
 	/**
 	 * A student who signs up on the site: [[RegisterUser]] and then the
 	 * `Registered` event Fortify fires after it, which is what sends
-	 * *Bestätigung Anmeldung*.
+	 * *Bestätigung Anmeldung*. `register()`, not Fortify's `create()`: that one
+	 * counts registrations per address, and every run here would count as the
+	 * console's 127.0.0.1 (2026-12-18).
 	 */
 	public function register(string $firstName): User
 	{
 		$email = $this->email($firstName);
 		$country = Country::query()->where('code', 'CH')->value('code') ?? Country::query()->value('code');
 
-		$user = app(RegisterUser::class)->create([
+		$user = app(RegisterUser::class)->register([
 			'gender' => 'female',
 			'first_name' => $firstName,
 			'last_name' => 'Muster',

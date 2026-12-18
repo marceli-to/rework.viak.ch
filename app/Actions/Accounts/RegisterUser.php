@@ -12,7 +12,10 @@ use App\Support\Attribution;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 /**
@@ -36,8 +39,62 @@ use Laravel\Fortify\Contracts\CreatesNewUsers;
  */
 class RegisterUser implements CreatesNewUsers
 {
-	/** @param  array<string, mixed>  $input */
+	/**
+	 * **Twenty accounts an hour from one address** ([[21-security]],
+	 * 2026-12-18). Registration had no limit of its own, so a script could
+	 * fill the customer list and send a verification mail to every address it
+	 * made up. Twenty is generous on purpose: a whole class signs up from one
+	 * school or company network before a course.
+	 */
+	public const PER_HOUR = 20;
+
+	/** Said on the form in place of a 429 page, as [[ContactController]] does. */
+	public const TOO_MANY = 'Von diesem Internetanschluss wurden in der letzten Stunde zu viele Konten eröffnet. Bitte versuche es später nochmals oder melde dich bei uns.';
+
+	/**
+	 * A visitor's registration: Fortify's entry, the only public path that
+	 * makes an account, limited per address ([[PER_HOUR]]) and then
+	 * [[register]].
+	 *
+	 * **Only an account that was made counts.** A form sent back for a typo
+	 * uses nothing up, or a class of twenty with a few mistyped addresses would
+	 * lock itself out before the last one was in. A refused attempt makes no
+	 * row and sends no mail, which is what the limit is for. It does still say
+	 * whether an address has an account (*schon vergeben*), and this does not
+	 * slow that down.
+	 *
+	 * The limit sits here rather than on Fortify's route so that it holds for
+	 * whatever calls the contract: a checkout that registered on the way would
+	 * be counted without knowing about it. An account an admin creates
+	 * ([[CreateAccount]]) and an invitation accepted ([[InviteController]],
+	 * which only sets a password on an account that exists) never come through
+	 * here.
+	 *
+	 * @param  array<string, mixed>  $input
+	 */
 	public function create(array $input): User
+	{
+		$key = 'register:'.request()->ip();
+
+		if (RateLimiter::tooManyAttempts($key, self::PER_HOUR)) {
+			throw ValidationException::withMessages(['registration' => self::TOO_MANY]);
+		}
+
+		$user = $this->register($input);
+
+		RateLimiter::hit($key, 3600);
+
+		return $user;
+	}
+
+	/**
+	 * The registration itself, with no limit: what [[create]] does once the
+	 * address is within its allowance, and what a scenario played from the
+	 * console calls ([[Stage]]), which is nobody's visit.
+	 *
+	 * @param  array<string, mixed>  $input
+	 */
+	public function register(array $input): User
 	{
 		Validator::make($input, [
 			'gender' => ['required', 'string', 'in:'.implode(',', array_column(Gender::cases(), 'value'))],
@@ -63,7 +120,8 @@ class RegisterUser implements CreatesNewUsers
 				},
 				'unique:users,email',
 			],
-			'password' => ['required', 'string', 'confirmed', 'min:8'],
+			// The one rule every password meets ([[AppServiceProvider::passwordRule]]).
+			'password' => ['required', 'string', 'confirmed', Password::defaults()],
 			'accept_tos' => ['accepted'],
 			'subscribe_newsletter' => ['nullable', 'boolean'],
 		], [

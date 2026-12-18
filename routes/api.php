@@ -32,9 +32,15 @@ Route::get('events/{event}', [EventController::class, 'show']);
  * Pricing a basket, guest or not ([[13-checkout]]): the basket is open to
  * everyone and the login comes at *Weiter*. A signed-in customer still gets
  * the line they already booked marked ([[PriceBasket]]).
+ *
+ * Sixty a minute each, per address for a guest and per account when signed
+ * in (2026-12-18, [[21-security]]): a spot check found the two open to
+ * everyone with no limit at all, and pricing runs queries for every line it
+ * is sent. The `basket` limiter is in [[AppServiceProvider]], because its
+ * refusal is a sentence the basket shows.
  */
-Route::post('basket/price', [BasketController::class, 'price']);
-Route::post('basket/recommendations', [BasketController::class, 'recommendations']);
+Route::post('basket/price', [BasketController::class, 'price'])->middleware('throttle:basket');
+Route::post('basket/recommendations', [BasketController::class, 'recommendations'])->middleware('throttle:basket');
 
 // The site search ([[15-search]]), asked as a visitor types.
 Route::get('search', SearchController::class)->middleware('throttle:120,1');

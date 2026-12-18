@@ -12,8 +12,15 @@ use App\Support\Newsletter\NewsletterList;
 use App\Support\Payments\FakePaymentGateway;
 use App\Support\Payments\PaymentGateway;
 use App\Support\Payments\StripeGateway;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
+use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\NotPwnedVerifier;
+use Illuminate\Validation\Rules\Password;
 use Laravel\Passport\Passport;
 use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\Sanctum;
@@ -141,6 +148,8 @@ class AppServiceProvider extends ServiceProvider
 	public function boot(): void
 	{
 		$this->catchMailOutsideProduction();
+		$this->passwordRule();
+		$this->limitBasket();
 
 		// A token opens `/mcp` and nothing else ([[McpAccess]]).
 		Sanctum::authenticateAccessTokensUsing(
@@ -176,5 +185,75 @@ class AppServiceProvider extends ServiceProvider
 		}
 
 		Mail::alwaysTo(config('mail.catch_all') ?: 'catch-all@viak.test');
+	}
+
+	/**
+	 * **One password rule, for every place a password is set**
+	 * ([[21-security]], [[08-accounts]]): registration, the reset link, the
+	 * invite, the portals' profile and the dashboard's. Each asks for
+	 * `Password::defaults()`. Until 2026-12-18 the five wrote `min:8` out
+	 * separately, with no further check.
+	 *
+	 * **Ten characters**, and in production **not a password known from a
+	 * breach**. `uncompromised()` asks api.pwnedpasswords.com for every breached
+	 * hash that starts with the same five characters as the SHA-1 of this one
+	 * and compares the rest here, so neither the password nor its whole hash
+	 * leaves the server. It runs only once the length passes.
+	 *
+	 * **When that service cannot be reached the password passes**: Laravel
+	 * reports the failure and carries on, so an outage there does not close
+	 * registration here. Its own wait is 30 seconds, as long as PHP's default
+	 * limit for a whole request and far longer than anyone waits on a form.
+	 * Five here.
+	 *
+	 * **Production only**, read when a rule is asked for: tests and a laptop
+	 * never call out. A stored password is never checked against this. Login
+	 * compares the hash and nothing else ([[FortifyServiceProvider]]), so an
+	 * account with eight characters from before keeps signing in and meets the
+	 * rule the next time its password is changed.
+	 *
+	 * The forms that state the minimum say ten as well: the portals' *min. 10
+	 * Zeichen* and [[ProfileSchema]]'s hint. `PasswordRuleTest` reads the
+	 * number from the rule and looks for it in all three.
+	 */
+	private function passwordRule(): void
+	{
+		Password::defaults(function (): Password {
+			$rule = Password::min(10);
+
+			return $this->app->isProduction() ? $rule->uncompromised() : $rule;
+		});
+
+		// `extend`, not a binding: the validator's provider is deferred and
+		// binds its own verifier when it loads, over anything bound here.
+		$this->app->extend(
+			UncompromisedVerifier::class,
+			fn (UncompromisedVerifier $verifier, $app) => new NotPwnedVerifier($app[HttpFactory::class], 5),
+		);
+	}
+
+	/**
+	 * Sixty a minute for each of the basket's two public endpoints
+	 * (`routes/api.php`, [[21-security]], 2026-12-18), counted per account when
+	 * signed in and per address otherwise.
+	 *
+	 * The basket asks for its price on every change, and once on every page
+	 * while it holds something (`resources/js/site/stores/basket.js`), so
+	 * sixty is far above one person and still stops a loop.
+	 *
+	 * **A named limiter rather than `throttle:60,1`**, for two reasons. The
+	 * plain form counts every route that uses it in one counter per address, so
+	 * the two endpoints and the site search would have spent each other's
+	 * allowance: the path is part of the key here. And its refusal is Laravel's
+	 * English *Too Many Attempts.*, which the basket prints as it comes: this
+	 * one answers in German.
+	 */
+	private function limitBasket(): void
+	{
+		RateLimiter::for('basket', fn (Request $request) => Limit::perMinute(60)
+			->by($request->path().'|'.($request->user()?->getAuthIdentifier() ?? $request->ip()))
+			->response(fn (Request $request, array $headers) => response()->json([
+				'message' => 'Zu viele Anfragen in kurzer Zeit. Bitte versuche es in einer Minute nochmals.',
+			], 429, $headers)));
 	}
 }

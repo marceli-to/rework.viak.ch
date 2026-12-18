@@ -92,7 +92,22 @@ return [
     'not_in' => 'Der gewählte Wert für :attribute ist ungültig.',
     'not_regex' => ':attribute hat ein ungültiges Format.',
     'numeric' => ':attribute muss eine Zahl sein.',
-    'password' => 'Das Passwort ist falsch.',
+    /*
+     * Laravel's `Password` rule reads its messages under this key
+     * ([[AppServiceProvider::passwordRule]], 2026-12-18), so it is a list now.
+     * Only `uncompromised` is asked for; the length is `min.string` above.
+     *
+     * The key held one sentence, *Das Passwort ist falsch.*: the message of
+     * the old `password` rule, which Laravel has since renamed
+     * `current_password`. Nothing read it under the old name, and a wrong
+     * current password in the portal came out as the bare key,
+     * `validation.current_password` (the fallback locale is German too). It
+     * is under the name that is read.
+     */
+    'current_password' => 'Das Passwort ist falsch.',
+    'password' => [
+        'uncompromised' => 'Dieses Passwort ist in einem bekannten Datenleck aufgetaucht. Bitte wähle ein anderes.',
+    ],
     'present' => ':attribute muss vorhanden sein.',
     'regex' => ':attribute Format ist ungültig.',
     'required' => ':attribute muss ausgefüllt sein.',

@@ -149,7 +149,7 @@
 				<x-form.field name="email" label="E-Mail" type="email" :value="$user->email" autocomplete="email" />
 
 				<x-form.field name="password" label="Passwort" type="password"
-					hint="min. 8 Zeichen" autocomplete="new-password" />
+					hint="min. 10 Zeichen" autocomplete="new-password" />
 				<x-form.field name="password_confirmation" label="Passwort wiederholen" type="password"
 					autocomplete="new-password" />
 

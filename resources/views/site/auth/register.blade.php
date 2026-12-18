@@ -120,6 +120,13 @@
 				<div class="mb-16 text-md text-danger lg:text-lg">{{ $message }}</div>
 			@enderror
 
+			{{-- Too many accounts from one address in an hour ([[RegisterUser]],
+			     2026-12-18). It belongs to no field, so it is said here, above
+			     the button, in the terms' own error line. --}}
+			@error('registration')
+				<div class="mb-16 text-md text-danger lg:text-lg">{{ $message }}</div>
+			@enderror
+
 			<x-ui.button type="submit" class="w-full">Registrieren</x-ui.button>
 		</form>
 	</x-layout.article>
