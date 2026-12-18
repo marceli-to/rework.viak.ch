@@ -496,8 +496,13 @@ app's own host before the switch.
   `sign_up`, `newsletter_signup` and `purchase` with `user_data` are seen
   with the first real ones, not made up for the check.
 - **The pull with the package update** (branch `security`, 2026-12-18,
-  `Open-Questions.md` 92; **on staging the same day, not on production
-  yet**) needs only the usual: no migration of its own, no new setting, and
+  `Open-Questions.md` 92; **on staging and on production the same day**,
+  production at `4831656c`: Laravel 13.48.0, `composer audit` clean on the
+  server, all 145 sitemap URLs 200, the 98 built files served, `/mcp`
+  and the messages API 401 without a sign-in, no error logged, the scheduler
+  lists its tasks; **not seen yet: a real payment, a mail, Run My Accounts'
+  09:00 run and an eLIS delivery on the new HTTP client and mailer**) needs
+  only the usual: no migration of its own, no new setting, and
   the bundle is committed (new script hashes, the stylesheets byte for byte
   the same). `composer install` changes 94 packages. Check after it:
   `php artisan --version` reads 13.48 or later and
