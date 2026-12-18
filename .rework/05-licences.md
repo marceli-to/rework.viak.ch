@@ -465,10 +465,18 @@ order ([[RentalRenewals]]).
 - **Renewed**: the same customer ordered the same variant (or a line of the
   same title) later, on an order not cancelled. The row goes.
 - **The reminder is a button** (Marcel, 2026-11-25: option 2 of none, a
-  button, automatic). *Erinnerung senden*, with a confirm, sends
-  [[RentalRenewalReminder]] to the order's customer: the line, the order,
-  the end date and *Lizenz verlängern*, which opens the product's block on
-  its licence page (the software list for a line without a variant).
+  button, automatic). *Erinnerung senden* sends [[RentalRenewalReminder]] to
+  the order's customer: the line, the order, the end date and *Lizenz
+  verlängern*, which opens the product's block on its licence page (the
+  software list for a line without a variant).
+- **The admin reads the mail before it goes, and may change it** (asked for
+  2026-12-17; until then a confirm only described it). The button opens a box
+  with the recipient, the subject (fixed) and **one editor holding the whole
+  text** ([[RentalReminder]]), filled from `mail/licence/renewal-text`. What
+  is left there, cleaned ([[MessageHtml]]), is the mail; nothing keeps it, and
+  the next reminder starts from the suggestion. The editor writes paragraphs,
+  bold, lists and links only, so the mail's table is now three lines and its
+  button a link.
   `reminded_at` / `reminded_by` on the line; the row shows *Erinnert am … von
   …*, and *Nochmals erinnern* sends again.
 
