@@ -452,6 +452,18 @@ app's own host before the switch.
   `App\Models\Checkout::latest('id')->value('attribution')` (or
   `LicenceOrder`) holds at least `landing` and `at`. And
   `config('session.lifetime')`: 120 is what the doc assumes.
+- **The pull with the footer's links and the map on a click** (branch
+  `footer-privacy`, 2026-12-18, `19-conversion-tracking.md` *The banner and
+  the Datenschutzerklärung*; **not merged when this was written**) needs only
+  the usual: no migration, no new setting, and the bundle is committed.
+  Check:
+  `curl -s https://visualisierungs-akademie.ch/de/kontakt | grep -c '<script[^>]*src="https://maps.googleapis.com'`
+  reads 0, and
+  `curl -s https://visualisierungs-akademie.ch/de | grep -c 'kontakt#datenschutz'`
+  reads 1. Then in a browser, once each: *Karte laden* on Kontakt draws the
+  map (the first time the real key is used this way), and the cookie banner's
+  *Datenschutzerklärung*, in a private window, opens *Impressum und
+  Datenschutz* at the policy.
 - **The old app** stays in the visualisierungs-akademie.ch subscription as the
   rollback for a few weeks after the cutover. Then: a dump of its database and
   a zip of its storage kept, the folder and database removed, with the shop

@@ -20,6 +20,7 @@ from the one `purchase` event to the soft conversions (Christoph, 2026-12-17).
 | Decided 2026-12-17 (Christoph) | one Ads account; one `Kauf` at the whole net value; enhanced conversions yes; **Meta ads run, on and off, so Meta gets its events with this work**; the Firmenschulung enquiry stays secondary; the newsletter signup is a soft conversion (*Decisions* 1 to 5, 7) |
 | Waiting on | decision 6, which GA4 property stays: answerable once GA4 can be read |
 | Noted 2026-12-18 | a review of the cookie banner: its wording, a permanent link to the policy and the settings, Google Maps and Adobe Fonts loading unasked (*The banner and the Datenschutzerklärung*, below). **Decided the same day (Christoph), not built**: no link in the menu or a footer, the policy stays on Kontakt and the banner's link opens it; Consent Mode stays advanced and the bar's sentence changes |
+| Built 2026-12-18, branch `footer-privacy` | of that review: **two links in the homepage's footer after all** (*Impressum*, *Datenschutz*; Christoph, later the same day, in place of *no link*), still no text link in the menu; the collapsible on Kontakt is *Impressum und Datenschutz* and opens for `#impressum` and `#datenschutz`; the banner's link goes to `#datenschutz`; LinkedIn beside Instagram and Facebook, in the footer and as the menu row's third icon; **the map on Kontakt asks Google on a click**. Not in it: the bar's sentence, the wording for Meta, the fonts |
 
 ## What is set up today (measured 2026-12-17)
 
@@ -246,11 +247,12 @@ No client input needed except decisions 2 and 3. Tests beside
 ## The banner and the Datenschutzerklärung (noted 2026-12-18)
 
 A review of the cookie banner in three points, passed on by Christoph on
-2026-12-18 to be kept with this work. **Noted and not built; decided the same
-day what of it is wanted** (*Decided 2026-12-18*, under each point).
-Each point was checked the same day against the code and the live page
-(`/de/kontakt`, fetched 2026-12-18). Two hold; the first does not hold as
-written.
+2026-12-18 to be kept with this work. **Decided the same day what of it is
+wanted** (*Decided 2026-12-18*, under each point), **and the way to the
+policy and the map built that day on the branch `footer-privacy`** (*As
+built*, at the end; the boxes ticked below). Each point was checked the same
+day against the code and the live page (`/de/kontakt`, fetched 2026-12-18).
+Two hold; the first does not hold as written.
 
 ### 1. «Die Datenschutzerklärung nennt Google Ads und Meta nicht» (marked important)
 
@@ -269,11 +271,11 @@ the point is why a reader does not find it:
 - [ ] **Two words for one thing.** The banner says *Meta*; the policy says
   *Facebook-Werbung*, *Facebook-Pixel*, *Instagram Ads*, with *Meta* only in
   the provider's company name. One wording in both.
-- [ ] **The banner's link does not land on the policy.** `privacy` in
+- [x] **The banner's link does not land on the policy.** `privacy` in
   `cookie-consent.js` is `/de/kontakt`: the top of the page, with the policy
   14,000px long inside *Impressum*, the last collapsible, closed. **Decided
   2026-12-18: the link goes straight to the policy and opens it** (the
-  anchor of point 2).
+  anchor of point 2). Built: `/de/kontakt#datenschutz`.
 - [ ] **8.1 *Cookies* names no service and none of the banner's three
   categories**; the services are ten sections further down.
 - [ ] **The policy names more than runs**: *LinkedIn Ads* with the Insight
@@ -300,15 +302,27 @@ legacy), and that one carries neither link.
   footer, which most visitors never see again, and the menu's bottom row
   (`layout/header.blade.php`: mail, Instagram, Facebook), which is on every
   page. To decide before building.~~
-  **Decided 2026-12-18 (Christoph): no link, in the menu or in a footer.**
+  ~~**Decided 2026-12-18 (Christoph): no link, in the menu or in a footer.**
   The policy on Kontakt is enough as a place; the review's two links are not
-  built. What makes it findable instead:
-- [ ] **The collapsible is titled *Impressum und Datenschutz***, not
+  built.~~
+  **Decided again later on 2026-12-18 (Christoph): two links in the
+  homepage's footer after all, and still no text link in the menu.**
+- [x] **The footer's two links**: *Impressum* and *Datenschutz*, under
+  *Kontakt* on the right, where Instagram and Facebook were. Each goes to its
+  part of the collapsible on Kontakt and opens it. Not the review's pair: its
+  second was *Cookie-Einstellungen*, which stays the button in 8.1.
+- [x] **The social links move left, under the newsletter, and LinkedIn joins
+  them** (`linkedin.com/company/visualization-academy-switzerland-llc/`).
+  New, not parity: legacy links no LinkedIn. **The menu's bottom row gets it
+  as a third icon**, so the two places say the same; and
+  `site.seo.organization.same_as`, the structured data's list of what the
+  homepage links.
+- [x] **The collapsible is titled *Impressum und Datenschutz***, not
   *Impressum*: the word a visitor looks for is on the page.
-- [ ] **The anchor**: an `id` on the *Datenschutzerklärung* heading in
-  `_imprint.blade.php`, and the *Impressum* collapsible opening when the URL
-  carries it (`x-ui.collapsible` is closed and `x-cloak`ed). The banner's
-  `privacy` then points there too.
+- [x] **The anchors**: `#impressum` on the collapsible, `#datenschutz` on the
+  policy's card in `_imprint.blade.php`; the collapsible opens when the URL
+  carries either (`x-ui.collapsible` is closed and `x-cloak`ed). The banner's
+  `privacy` points at the second.
 - ~~*Cookie-Einstellungen* calls `showCookiePreferences()`, as the button
   in 8.1 does.~~ Not built: the button in 8.1 stays the way back to the
   choice.
@@ -328,7 +342,7 @@ category.
 | What loads before, or without, a choice | Where | In the banner | In the policy |
 |---|---|---|---|
 | The container and Google's tags, all four signals `denied`: cookieless pings (advanced Consent Mode) | every page, production (`tracking/head.blade.php`); phase 4 tests for exactly this | no | 12 |
-| Google Maps JavaScript API, `maps.googleapis.com` | every view of Kontakt (`x-ui.map`, whose comment says nothing is asked) | no | 11.6 |
+| Google Maps JavaScript API, `maps.googleapis.com` | every view of Kontakt (`x-ui.map`, whose comment says nothing is asked). **On a click only, once `footer-privacy` is live** | no | 11.6 |
 | Adobe Fonts, `use.typekit.net/bmx5jih.css` | every page (`layout/fonts.blade.php`), and every mail's layout | no | 11.8 |
 | Cloudflare Turnstile | the pages with a form | *Notwendig*: «der Schutz der Formulare» | 11.1 |
 
@@ -352,27 +366,72 @@ Turnstile was not in the review; it is listed so the table is whole.
   *Conversions → Diagnose*. GA4's threshold (commonly given as 1,000
   consenting users a day on 7 of 28 days) is not confirmed from Google's own
   page, and GA4 cannot be read yet.
-- [ ] **Google Maps.** `11-tracking.md` step 1 left this "to settle here,
+- [x] **Google Maps.** `11-tracking.md` step 1 left this "to settle here,
   once". Loading on a click needs no category and no change to the banner: a
   placeholder at the map's size (16:10) with *Karte laden*, the address is
   beside it already. A category of its own (*Externe Inhalte*) is the larger
-  change and makes a fourth switch for one map.
+  change and makes a fourth switch for one map. **Decided 2026-12-18
+  (Christoph): on a click.** Built.
 - [ ] **Adobe Fonts**: name them in the banner's *Notwendig* text. Hosting
   Effra ourselves would take the request away, but an Adobe Fonts kit does
   not, as far as known, allow it: to check before anybody proposes it.
 
 ### What it comes to
 
-- Code, small: the bar's sentence, the banner's wording for Meta, the anchor
-  with the banner's link on it, the collapsible's title, the map on a click.
-  **After the `tracking-events` branch is merged**: the banner's text is
-  JavaScript, and both would rebuild `public/build`.
+- Code, small, **built on `footer-privacy`**: the anchors with the banner's
+  link on one, the collapsible's title, the footer's links, the map on a
+  click. **Still to build**: the bar's sentence and the banner's wording for
+  Meta, both strings in `cookie-consent.js`.
+- **`public/build` and the `tracking-events` branch**: the banner's link is
+  JavaScript, so `footer-privacy` rebuilt the bundle (`site-*.js` and the
+  manifest; the CSS came out the same). `tracking-events` had not built when
+  this was written. Whichever is merged second runs `npm run build` again
+  instead of merging the built files by hand.
 - Text of the policy: VIAK's, or their privacy advisor's. One round, with the
   enhanced-conversions sentence above and the attribution's
   (`11-tracking.md`, *Step 3 as built*).
 - ~~To decide first: where the two links go (point 2), advanced or basic
-  (point 3).~~ Both decided 2026-12-18. Still open: the map on a click or in
-  a category, and how the fonts are named (point 3).
+  (point 3).~~ Both decided 2026-12-18, and the map: on a click. Still open:
+  how the fonts are named (point 3).
+
+### As built (2026-12-18, branch `footer-privacy`)
+
+| What | Where |
+|---|---|
+| `SiteUrl::imprint()`, `SiteUrl::privacy()`: Kontakt with `#impressum`, `#datenschutz` | `app/Support/SiteUrl.php` |
+| The footer: social links left with LinkedIn, *Impressum* and *Datenschutz* right | `site/landing/_footer.blade.php` |
+| The collapsible's `opensOn`: fragments that open a shut block and scroll to the id | `components/ui/collapsible.blade.php` |
+| The title, the two ids | `site/contact/index.blade.php`, `_imprint.blade.php` |
+| The banner's link | `resources/js/site/components/cookie-consent.js`, and `public/build` |
+| The LinkedIn icon, the menu row's third | `components/icon/linkedin.blade.php`, `layout/header.blade.php` |
+| The map: *Karte laden*, then the script | `components/ui/map.blade.php` |
+
+- **A browser does not scroll to what is hidden**, so the fragment alone
+  would have done nothing: the block opens first. And Alpine's `x-show` shows
+  in a `requestAnimationFrame`, so the scroll waits two frames. A tick or a
+  timeout was too early: the block opened and the page stayed at the top,
+  seen only for a link clicked on Kontakt itself (the banner's), not for a
+  page loaded with the fragment. The comment in the component says so.
+- **The map remembers nothing.** No cookie, no storage, no category: the next
+  visit shows *Karte laden* again. Under it one line, *«Die Karte kommt von
+  Google Maps. Beim Laden werden Daten an Google übertragen.»* The policy's
+  11.6 still describes the map; whether it should say *on a click* goes with
+  the round of changes to the policy.
+- **Seen in a headless Chrome** against the branch served locally, 1280 and
+  390 wide: `/de/kontakt` leaves the block shut and makes no request to
+  Google (0 to `googleapis`, `gstatic` or `google.com`); *Karte laden* then
+  makes 13 and takes the placeholder away. `#datenschutz` and `#impressum`
+  open the block with the target 16px under the top of the window;
+  `#nachricht` leaves it shut; the banner's link clicked on Kontakt opens it
+  and lands the same, without a reload. The footer at both widths, the menu
+  row with four icons, each 25 wide beside the 34 of the mail.
+- **Not seen**: the map itself drawn after the click, since the check ran
+  with a made-up key. The request is the one the page made before
+  (`…/maps/api/js?key=…&callback=initMap&v=weekly`), so the first look at
+  Kontakt on production is the check (`Deploy.md`).
+- Tests: `ContactPageTest` (the title, the ids, only that block listening,
+  no tag for Google in the page, the banner's link in the source and in the
+  served bundle), `HomeIntroFooterTest`, `MobileChromeTest`.
 
 ## The work, in order
 
