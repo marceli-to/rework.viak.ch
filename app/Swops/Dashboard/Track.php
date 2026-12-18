@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Swops\Dashboard;
 
+use App\Models\User;
+use App\Swops\Elis\Elis;
 use App\Swops\Orders\LineStatus;
 use App\Swops\Orders\LineView;
 use App\Swops\Orders\OrderView;
@@ -13,6 +15,7 @@ use Carbon\CarbonInterface;
 /**
  * The steps of a line, real state only. A ComLine line has five (Bezahlt, Bestellt, Bestätigt,
  * Lizenz, Geliefert); a line on another path has Bezahlt, one block done by hand, and Geliefert.
+ * While the eLIS path is on, an eLIS line has the step Freigabe in place of that block.
  *
  * The later steps follow `LineStatus::of()`: a step is done when the line's status has reached it,
  * with no time when its own mark is missing (a line ticked «Versendet» without ComLine marks). The
@@ -47,6 +50,12 @@ final class Track
 				default => new Step('delivered', $s->stuck($o, $l) ? 'stuck' : 'wait', 'Team'),
 			};
 
+			if ($l->supplierPath() === 'elis' && ! $l->freeLine() && Elis::on()) {
+				// not delivered: the line waits in its Freigabe, Geliefert is not yet anybody's turn
+				return [$pay, $this->approval($o, $l, $s, $frozen, $paid),
+					$at === null ? new Step('delivered', 'todo') : ($this->deliveredByElis($o, $l) ?? $delivered)];
+			}
+
 			return [$pay, new Step('manual', 'manual'), $delivered];
 		}
 
@@ -72,6 +81,39 @@ final class Track
 		}
 
 		return $steps;
+	}
+
+	/**
+	 * The Freigabe of an eLIS line: the approval of the delivery Software Ops proposes. Done by the
+	 * person who pressed the button, by Software Ops in the mode `alone`, or with nobody named when
+	 * the line was ticked by hand (delivered in the eLIS app).
+	 */
+	private function approval(OrderView $o, LineView $l, Signals $s, bool $frozen, bool $paid): Step
+	{
+		$state = $o->state();
+		if ($l->dispatchedAt() !== null) {
+			return match (true) {
+				$state->elis_delivered_at === null => new Step('approval', 'done'),
+				$state->elis_delivered_by === null => new Step('approval', 'so', 'Software Ops', self::time($state->elis_delivered_at)),
+				default => new Step('approval', 'done', User::find($state->elis_delivered_by)?->name ?? 'Team', self::time($state->elis_delivered_at)),
+			};
+		}
+		if ($frozen || ! $paid) {
+			return new Step('approval', 'todo');
+		}
+
+		return new Step('approval', $s->stuck($o, $l) ? 'stuck' : 'wait', 'Team');
+	}
+
+	/** The Geliefert step of a line eLIS delivered through Software Ops; null for any other line. */
+	private function deliveredByElis(OrderView $o, LineView $l): ?Step
+	{
+		$state = $o->state();
+		if ($l->dispatchedAt() === null || $state->elis_delivered_at === null) {
+			return null;
+		}
+
+		return new Step('delivered', $state->elis_delivered_by === null ? 'so' : 'done', 'eLIS', self::time($state->elis_delivered_at));
 	}
 
 	/** Who took the payment: TWINT or Kreditkarte online, RMA for a QR invoice, Gratis without one. */

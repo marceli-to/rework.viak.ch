@@ -1,4 +1,4 @@
-# 20 — eLIS: Rhino licences out of McNeel's warehouse (looked at, not built)
+# 20 — eLIS: Rhino licences out of McNeel's warehouse (built, not live yet)
 
 eLIS is McNeel's licence warehouse for resellers. VIAK buys Rhino licences in
 packs, holds them there as stock, and a person hands each one to its customer in
@@ -11,10 +11,11 @@ it was measured, and what is still to decide.
 | | |
 |---|---|
 | Written | 2026-12-17 (Christoph), the day McNeel Europe sent the documentation |
-| Built | nothing. No code reads `ELIS_KEY`, there is no config entry |
-| Measured | read-only against VIAK's production warehouse, `GET` only, 2026-12-17 about 15:34 to 15:41 |
-| Not tried | the two calls that write (`POST /orders`, `POST /orders/returns`) and the sandbox |
-| Waiting on | the questions at the end, 89 to 91 in `Open-Questions.md` |
+| Built | 2026-12-17 on branch `swops-elis` (not merged, not deployed): `app/Swops/Elis`, the *Freigabe* step and the button on the Software Ops dashboard, tests against a fake warehouse. Off without `ELIS_KEY`; its mode follows Software Ops' (`Elis::mode()`, 2026-12-18). See *As built* and `app/Swops/README.md`, *eLIS* |
+| Measured | read-only against VIAK's production warehouse, `GET` only, 2026-12-17 about 15:34 to 15:41; again 2026-12-18 with the new key (see *The numbers the team types*) |
+| Not tried | the two calls that write (`POST /orders`, `POST /orders/returns`). The sandbox is **skipped** (Günes, 2026-12-18): its sign-in leads nowhere, and the first deliveries are real orders by the button in `approve`. The build has not called eLIS from code: its tests run against the fake |
+| Decided | 2026-12-17 (Günes): automate it inside Software Ops, first every delivery approved by a button (`approve`), then automatic below a cap (`alone`). See *The design*. 2026-12-18 (Günes): eLIS's number is our **invoice** number, no sandbox |
+| Waiting on | questions 3 to 7 at the end; 89 and 90 in `Open-Questions.md` are answered, 91 still open |
 
 **It corrects `05-licences.md`**, *Fulfilment is manual, and there is no
 reseller API* (2026-09-17): for McNeel there is one. For every other maker that
@@ -49,7 +50,7 @@ documentation, not something the API says.
 | | |
 |---|---|
 | Address | `https://elisapi.mcneel.com` |
-| Sandbox | `https://elisapi.mcneel.com/sandbox`, with a made-up warehouse created at `https://elis.mcneel.com/sandbox/`. It has its own key: the production key gets 401 there |
+| Sandbox | `https://elisapi.mcneel.com/sandbox`, with a made-up warehouse created at `https://elis.mcneel.com/sandbox/`. It has its own key: the production key gets 401 there. **Creating the warehouse is untried**: the page asks for a Google sign-in and, by Günes on 2026-12-18, leads nowhere after it. The API side is there (`/sandbox/inventory` answers 401 without a key, an unknown path under `/sandbox` 404). To ask McNeel (sales.eu@mcneel.com) |
 | Sign-in | the header `Elis-Api-Key` on every request. One key per warehouse, and it reads and writes: there is no read-only key |
 | Switching it on | eLIS app, the name at the top right, *Warehouse Settings*, *Enable Remote API*; the key under *Actions > View Remote API Key*. On for VIAK as of 2026-12-17 |
 | The key here | `ELIS_KEY` in the local `.env`. Not in `.env.example`, not in `Deploy.md`: both when something is built |
@@ -142,6 +143,24 @@ shape of this site's order and invoice numbers. So the link from an eLIS
 delivery to our order exists today, and `/licenses?groupId=0-4-26&invoiceNumber=`
 reads it back.
 
+**The numbers the team types** (measured 2026-12-18, read-only, with the new
+key). The six-digit ones are our **invoice** numbers, never order numbers. Each
+eLIS delivery came a few minutes before the team ticked that order *Versendet*
+(eLIS dates are UTC):
+
+| eLIS delivery (Swiss time) | Number in eLIS | Invoice of order | Ticked *Versendet* |
+|---|---|---|---|
+| 15 Dec 10:18 | 000617 | 013169 | 15 Dec 10:22 |
+| 16 Dec 10:50 | 000620 | 013172 | 16 Dec 10:52 |
+| 17 Dec 09:38 | 000618 | 013170 | 17 Dec 09:39 |
+| 17 Dec 09:45 | 000621 | 013173 | 17 Dec 09:47 |
+
+The other customer deliveries since 2026-12-14 carry `R` and four digits:
+old-shop orders still being worked off (whether the old shop's order or invoice
+numbers was not checked). Nothing is filed under 013169 in eLIS. A number eLIS
+holds nothing under answers `200` with `[]`. No invoice in production belongs
+to more than one licence order, and a free order has none.
+
 **Stock arrives in packs.** Six orders from `0-4` between 2026-11-25 and
 12-14, each with an invoice number of the shape `ME00-000000`; the three that
 were opened held 50 licences each (two of `R90U`, one of `R90`). At 166
@@ -187,7 +206,9 @@ A sketch to decide against, nothing more.
 3. **Deliver** with one `POST /orders`: the quantities of all eLIS lines of the
    order, `toCustomer` from `LicenceOrder::deliveryEmail()` and the invoice
    address (name, company, `countryId`, `preferredLanguageId: de`), and
-   **`invoiceNumber` our order number**, as the team types it today.
+   **`invoiceNumber` our invoice number**, as the team types it today (first
+   written as the order number; corrected 2026-12-18, see *The numbers the team
+   types*).
 4. **Record** the eLIS order id on the line and tick *Versendet*. The answer
    carries the licence keys; nothing needs to keep them (`05-licences.md`, *we
    never hold a licence key*, can stay true), eLIS has them under the invoice
@@ -216,28 +237,290 @@ time (`13-checkout.md`) would still be right, and *Meine Lizenzen* stays a
 purchase history (`05-licences.md`: **do not "fix" it later without asking**),
 although `/licenses?email=` could now show serial numbers.
 
+## What VIAK's mailbox shows (2026-12-17)
+
+Searched in the mailbox export of `baumberger@viak.ch` (which receives `hallo@`),
+12,166 mails from 2025-12 to 2026-11-03. The file holds customer data and stays
+outside the repo.
+
+- **eLIS's mail to the customer** (two seen, where VIAK itself bought from Asuni):
+  from `sales@mcneel.com` under the shipper's name, `Reply-To` the shipper, subject
+  *McNeel Electronic License Delivery*, **in English** to a Swiss customer. It shows
+  *Delivered To* (name, company, country, address), *From* (the shipper's company,
+  address, phone, mail), *Shipment*, *Date*, **Sales Order** (our `invoiceNumber`),
+  **Remarks** (our `remarks`, so the customer reads them), and per licence the
+  product, download, licence agreement and support links, key and serial. A 2021
+  screenshot from another reseller has the same layout.
+- **VIAK gets a copy of every delivery**: *eLIS - Outgoing Shipment* and *eLIS -
+  Ausgehende Lieferung* to the shipper user (customer, products, invoice number, a
+  link to the delivery). About 100 between 2025-12 and 2026-11, against 86 in the
+  six weeks after Rhino 9 came out.
+- **VIAK did not rely on eLIS's mail alone.** After the delivery the team sent its own
+  *Lizenzlieferung: Rhinoceros® 8*: thanks for the payment, the licence came in a
+  separate mail from McNeel, check the spam folder, here are serial and key again,
+  then the Rhino course, sometimes a CHF 50 course voucher. An older template (Oliver
+  Schmid, 2024) gives the reason: *"Es kommt vor, dass die Lizenzmails geblockt
+  werden."* Customers also come back months later without their key (one in
+  2026-06 for an order of 2024).
+
+## The design (decided 2026-12-17)
+
+Decided by Günes in a design conversation; what is marked *(call)* was proposed and
+not contradicted, and is the builder's to change with a reason.
+
+### What it is for
+
+A person hands every Rhino licence to its customer in the eLIS app today: 86
+deliveries in the six weeks to 2026-12-17, nearly all of them one Rhino 9 upgrade.
+The automation takes that step off the team for the ordinary order, keeps a person
+on the unusual one, and gets the licence to the customer minutes after the payment.
+
+**Anti-goals.** A licence delivered twice, or delivered to an order that was not
+paid. Anything reaching the production warehouse from a prototype or a test. The site
+holding licence keys (`05-licences.md`, *we never hold a licence key*, stays true).
+
+### Where: Software Ops
+
+Built inside `app/Swops`, as a new rule for the lines whose path is `elis`
+(`SupplierPath::forManufacturer()`, McNeel). It uses Software Ops' intake (the
+payment event), its outcome log and history, its order page, and its shadow
+recording. Considered and not taken: a separate listener and job in the app with a
+button in the Vue dashboard. It could go live sooner, but it would be a second
+automation on the same order with its own way of testing without delivering, and
+Software Ops would keep handing the same lines to a person.
+
+The Software Ops design in viak-docs (`automation/sales-hub`: `contract.md`,
+`operations.md`, `dashboard-design.md`) gets the new rule and the eLIS track, so the
+two stay in step. Today `other_supply_path` sends eLIS lines to a person with the
+others; with this rule eLIS lines leave that hand-on (Epic, Avangate and direct stay
+in it).
+
+### Two phases, as the contract's modes
+
+The delivery is a new write operation, `deliver_elis` *(call: the name)*, and follows
+`operations.md`'s hard rule 7, *mode per write operation* (`shadow`, `approve`,
+`alone`), rather than a scheme of its own *(call, after the builder check: the two
+phases Günes chose are exactly `approve` then `alone`)*:
+
+| Phase | Mode | On payment | The button |
+|---|---|---|---|
+| first | `approve` | Software Ops decides what it would deliver and records it as an action **waiting for approval** (what it would deliver, why), delivers nothing | **is the approval**: a person checks and delivers for real |
+| later | `alone` | delivers on its own when nothing below asks for a person | delivers the orders that wait for a person (those stay in `approve` per case) |
+
+So the *Freigabe* step means what it means in `dashboard-design.md`, the approval of
+an action in `approve` mode; that file's "entfällt" for eLIS changes. Approvals in
+Slack (planned for phase 2 there) are not needed: the button on the order page is the
+approval. The switch to `alone` follows the contract's learning rule (*Approvals*:
+e.g. 20 approvals in a row without a change), and only a person makes it. The rest
+of Software Ops stays in `shadow`; this is its first operation that does something
+for real, and in the first phase it is always a person who lets it.
+
+**The phases follow Software Ops' own mode** (Günes, 2026-12-18, replacing the
+setting `SWOPS_ELIS_MODE` the build first had): `approve` while Software Ops runs
+in shadow, `alone` once it runs live, off while it is off or no `ELIS_KEY` is set.
+So eLIS goes automatic together with the ComLine rules and cannot be staged apart
+from them; rule 7's mode per operation is set aside for it on purpose. Emptying
+`ELIS_KEY` stops eLIS alone.
+
+### When a person decides (the *Freigabe*)
+
+In `alone`, an eLIS order waits for the button when any of these holds:
+
+- **more than 10 licences** of eLIS products in the order, `swops.elis.max_quantity`
+  *(10 decided; a setting so VIAK can move it)*. In the six weeks measured, two
+  deliveries were above 9 (18 and 27);
+- **a Lab or EDU line** (`R90-LAB`, `R90U-LAB`, `R90-E`, `R90U-E` and their
+  successors): the Lab mapping is not confirmed (question 4) and EDU needs a person to
+  check the student status. **The first release ships with the Lab articles
+  unmapped** *(call)*, so the button refuses them too and a Lab order stays in the
+  eLIS app until VIAK confirms the table;
+- **the order is not paid**, an order on invoice VIAK chooses to deliver before the
+  payment (`Open-Questions.md` #2): the button works on it, the automation never does;
+- **a product of the order has no eLIS product** in the article table;
+- **stock is short** for any product of the order (then the button cannot deliver
+  either, see below);
+- the order is frozen or cancelled, as for ComLine.
+
+The rule delivers **all eLIS lines of an order in one call or none of them**. Lines
+on other paths in the same order go on as today.
+
+### The delivery
+
+One `POST /orders` per order:
+
+- `quantities`: the eLIS product of each line by the article table, summed.
+- `toCustomer`: `email` from `LicenceOrder::deliveryEmail()`, `firstName`,
+  `lastName`, `companyName` and `countryId` from the order's invoice address,
+  `preferredLanguageId` from the order's language, else `de` *(call; whether eLIS
+  then writes its mail in German shows with the first real deliveries)*. When
+  *Lizenzen an* differs from the buyer, eLIS gets the recipient's email with the
+  invoice address's name and company: left so (Günes, 2026-12-18; question 6).
+- `invoiceNumber`: **our invoice number**, as the team types it today (Günes,
+  2026-12-18; first written here as the order number, which the team never typed:
+  see *The numbers the team types*). A free order has no invoice and goes under its
+  order number. eLIS refuses a second order with the same number
+  (`error_data_duplicate_invoice`, documented, not yet seen), which makes a retried
+  job safe *(calls below, after the builder check)*:
+  - **Before every delivery**, that number is looked up in eLIS
+    (`/licenses?groupId=0-4-26&invoiceNumber=`). Something found: nothing is
+    delivered, the order goes to a person (*"in eLIS schon geliefert"*). Only that
+    number: a lookup under the order number as well would find nothing, since the
+    team never used it (Günes, 2026-12-18).
+  - **A refused duplicate** on the call itself (a retry after a timeout) is read back
+    the same way. It counts as delivered only if products and quantities match the
+    order exactly; then the lines are ticked and our mail goes out if it has not.
+    Anything else goes to a person, nothing is ticked.
+  - **An order with some eLIS lines already ticked** is not delivered by Software Ops
+    or the button: a person finishes it in the eLIS app. One order, one eLIS
+    delivery, one number.
+- `remarks`: empty *(call)*: the customer reads them.
+- `notifyCustomer`: true. **eLIS sends the licence** (decided).
+- `attachments`: none *(call)*. Our invoice goes out by our own mails as today.
+
+Before the call, `GET /inventory` for the order's products. After it:
+
+- the eLIS order id is stored on the order (Software Ops' state) *(call: where)*;
+- every eLIS line is ticked *Versendet* (`dispatched_at`, `dispatched_by` the person
+  who pressed, none for Software Ops) the same way the dashboard's tick does, so the
+  app, `LicenceOrderItemObserver` and the history see a real fact;
+- **our mail** goes out (below);
+- the licence keys in the answer are **not stored and not logged**. Neither is the
+  body of any error: a 401 repeats the API key.
+
+### Our mail to the customer
+
+**eLIS plus a short VIAK mail without the key** (decided). Sent once per delivery,
+after the eLIS call succeeded, in the order's language, from the site like its other
+licence mails:
+
+> Your Rhino licence has just been delivered by McNeel, in a mail from
+> sales@mcneel.com (not by its subject: eLIS may title it in German). If it is not in your
+> inbox, please check the spam folder. Questions: reply to this mail.
+> *Rhino courses, with a link to the Rhino page of the website*.
+
+The wording is VIAK's to approve. **No course voucher for now** (VIAK, 2026-12-18):
+the mail keeps the upsell line with the link to the Rhino page. If a customer loses the mail, the team finds the key in eLIS by the
+address (`/licenses?email=`).
+
+### Stock
+
+- No call buys stock: packs stay a person's order with McNeel Europe.
+- **Short of stock**: the order waits, the *Freigabe* step shows *hängt* with
+  "Kein Lager: R90U (0)", the button is disabled, nothing of the order is delivered.
+- **Low-stock warning** at 10 licences left per product, `swops.elis.low_stock`
+  *(call)*, as a Software Ops alert on the dashboard and a mail to the VIAK mailbox
+  (`baumberger@viak.ch`, VIAK 2026-12-18). Read
+  from `GET /inventory` on every delivery and once a day.
+
+### On the dashboard
+
+The order page and the list keep their 5-column grid. An eLIS line today shows
+*Bezahlt*, a hatched block across the three middle columns (*Bestellt bis Lizenz,
+von Hand*) and *Geliefert*. The hatched block becomes a real step, **Freigabe**,
+spanning the same three columns, with the usual states (wartet, hängt, erledigt,
+erledigt by Software Ops). *Geliefert* stays in column 5, aligned with ComLine.
+
+```
+                     Bezahlt   Bestellt  Bestätigt  Lizenz   Geliefert
+12873  V-Ray         ███████   ███████   ███████    ░░░░░░░  ░░░░░░░
+12874  Rhino 9 Upg.  ███████   ▓▓▓▓▓▓▓▓▓ Freigabe ▓▓▓▓▓▓▓▓▓  ░░░░░░░
+12875  Epic          ███████   ╱╱╱╱╱╱╱ von Hand ╱╱╱╱╱╱╱╱╱╱  ░░░░░░░
+```
+
+On the order page (the large track):
+
+```
+Bezahlt       Freigabe                              Geliefert
+erledigt      wartet · Team                         noch nicht
+TWINT         2× R90U · an Lager 30                 über eLIS
+17.12. 14:02  [ Über eLIS liefern ]
+              Vorschlag 14:02: 2× R90U liefern ›
+```
+
+and once delivered: *Freigabe* erledigt by the person or Software Ops with its time,
+*Geliefert* erledigt with the eLIS delivery number and "Mail an Kunde ✓".
+
+- **The button is on the order page only**, inside the *Freigabe* step, never in the
+  list. It asks once before it delivers *(call)*, and is disabled while stock is short
+  or the order is cancelled.
+- The proposal line is the existing decisions link: what Software Ops would deliver and why.
+- Our mail goes into the order's history, not into a step.
+- The legend's *von Hand, nicht automatisiert* stays for Epic, Avangate and direct.
+- The dashboard is read-only today; the button is its first write: a `POST` route
+  under the same `auth` and `role:admin`.
+
+### Safety, and the way to production
+
+1. **A fake eLIS client** outside production, as Run My Accounts is mocked
+   (`03-invoices.md`); tests run against it.
+2. ~~**The sandbox** for the first real calls~~ **Skipped** (Günes, 2026-12-18): its
+   Google sign-in leads nowhere, and the button tried locally against the fake does
+   what it should. What the sandbox was to show comes with the first real orders
+   instead: eLIS's answer to `POST /orders` (`licences` or `licenses`, both read),
+   whether its mail is German, and a refused duplicate, if ever. Question 6 is
+   settled without it (*The delivery*).
+3. **Production in `approve`**: real deliveries only by the button, each an approval of Software Ops' proposal. The first: a paid order of one licence, with the team keeping its hands off it in the eLIS app.
+4. **`alone`** once the approvals have a good record (the learning rule), switched by a person.
+
+The production key is replaced first (question 3) and goes into `.env` as
+`ELIS_KEY`, with `.env.example` and `Deploy.md` updated when the code reads it.
+
+### Left to the builder
+
+The class and table layout inside Software Ops, where the eLIS order id is stored,
+the setting names marked *(call)*, the article table's form (a column on
+`licence_variants` or a map in Software Ops' articles), the wording of the alert
+texts, and how the shadow comparison is reported (`swops:report` is the obvious
+place).
+
+### As built (2026-12-17)
+
+What the builder decided where the design left it open; `app/Swops/README.md` (*eLIS*) is the reference for running it.
+
+- **Rule 6** (`Elis\ElisRule`) runs beside rule 1 on the payment event. It records a proposal in both modes and never calls eLIS; in `alone` it queues the delivery for after the event's transaction.
+- **`Elis\Deliverer`** is the write operation `deliver_elis`, called by the button and by that queued job.
+- **A retry after a lost answer.** `swops_orders.elis_attempted_at` is saved before the call. The lookup by the invoice number (`Plan::number`, 2026-12-18; the order number at first) then reads: found, and an attempt of ours, and the same products and quantities: delivered (lines ticked, our mail sent). Found without an attempt of ours: `elis_already_delivered`, to a person. Found with an attempt but different: `elis_mismatch`, to a person. Code never repeats a failed call; the next press of the button does the lookup.
+- **The eLIS order id** and the rest of the delivery's state are columns on `swops_orders`. When a delivery was only found again by its number, the id stays empty.
+- **The article table** is `config('swops.elis.products')` (eight articles, Lab left out). EDU and Lab are told by the eLIS product's ending (`-E`, `-LAB`) or the variant's `education` mark.
+- **Stock** is kept in `swops_elis_stock` as last read. The order page reads it live, at most once a minute; the list never calls eLIS, so short stock shows «hängt» on the order page only. The low-stock mail is for `R90` and `R90U` at 10.
+- **Our mail** is `Elis\ElisDeliveryNotice` (`app/Swops/Elis/views/delivered.blade.php`), a draft in the site's «Du» form; it links to the Rhino page (`SWOPS_ELIS_COURSE_URL`) and offers no voucher.
+- **The mode** was first `SWOPS_ELIS_MODE` (`off`, `approve`, `alone`). Since 2026-12-18 (Günes) it follows Software Ops: `Elis::mode()` is `off` without `swops.enabled` or without `ELIS_KEY`, `approve` while `swops.mode` is anything but `live` (shadow now), `alone` when it is `live`. There is no `shadow` for it: `approve` already delivers nothing by itself.
+- **Not built:** approvals in Slack (not needed), a return or an exchange, the Lab articles, eLIS outcomes in the Python reference (the replay parity is untouched: the eLIS path is off there).
+
 ## Open questions
 
-1. **Is Rhino's delivery to be automated, and on what trigger?** On payment,
+1. ~~**Is Rhino's delivery to be automated, and on what trigger?**~~ **Answered
+   2026-12-17 (Günes): yes, both:** on payment up to 10 licences once live, by a
+   person's button above that and for Lab, EDU and unpaid orders; shadow first, with
+   every delivery by the button. See *The design*.
+   *Was:* **Is Rhino's delivery to be automated, and on what trigger?** On payment,
    or as today on a person's decision per order (#2)? Above which quantity or
    amount does a person look first: one delivery in the last six weeks was 27
    licences. *VIAK* (89 in `Open-Questions.md`).
-2. **Who writes to the customer?** eLIS's own mail (`notifyCustomer`, in the
+2. ~~**Who writes to the customer?**~~ **Answered 2026-12-17 (Günes): eLIS sends the
+   licence, and VIAK follows with a short mail without the key** (spam folder, course).
+   *Was:* **Who writes to the customer?** eLIS's own mail (`notifyCustomer`, in the
    customer's language, with our invoice attached if we send it along), or
    ours with eLIS silent, which means our mail carries the key. Nobody here
    has seen eLIS's mail as the customer gets it. *VIAK* (90).
 3. **The key.** It was printed into a session's output on 2026-12-17 (see
    *Access*) and has to be replaced in *Warehouse Settings*, then in `.env`.
+   **Replaced 2026-12-18** (Günes): the new key is in the local `.env` and
+   answers `200`; production's `.env` gets it with the deploy.
    Where production keeps it, and who replaces it how often, belongs in
    `Deploy.md` once something reads it. *Christoph*.
 4. **The article table**, the two Lab rows above all. *VIAK* (91).
 5. **Stock**: the threshold per product, who is told, and how a pack is
    ordered from McNeel today (by mail?), since that step stays a person's.
    *VIAK*.
-6. **Buyer and licence holder.** `toCustomer` is one address. When *Lizenzen
-   an* differs from the account, which name and company go to eLIS, the
-   buyer's or the recipient's? To try in the sandbox, together with what an
-   order to an address eLIS already knows under another name does.
+6. ~~**Buyer and licence holder.**~~ **Answered 2026-12-18 (Günes): left as
+   built**: the *Lizenzen an* email with the invoice address's name and
+   company. No editing of *Lizenzen an* after the order for now: the checkout
+   asks for it (step 2, *Lizenzen senden an*) and the dashboard's order form too.
+   What eLIS does with an address it already knows under another name is still
+   unseen.
+   *Was:* `toCustomer` is one address. When *Lizenzen an* differs from the
+   account, which name and company go to eLIS, the buyer's or the recipient's?
 7. **Exchanges and EDU.** Exchanges stay in the eLIS app. `05-licences.md`
    (#36) has EDU licences ordered by mail or phone and entered by VIAK, while
    Rhinoceros 9's two EDU rows are `listed` in `licences.json`: whether an EDU

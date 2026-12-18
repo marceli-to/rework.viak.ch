@@ -22,6 +22,9 @@ final class SwopsOrder extends Model
 		return [
 			'paid_at' => 'datetime',
 			'other_handed_at' => 'datetime',
+			'elis_attempted_at' => 'datetime',
+			'elis_delivered_at' => 'datetime',
+			'elis_mail_at' => 'datetime',
 			'created_at' => 'datetime',
 			'updated_at' => 'datetime',
 			'frozen' => 'boolean',

@@ -42,6 +42,10 @@ final class Timeline
 				$rows[] = ['at' => $step->at, 'actor' => (string) $step->actor, 'text' => $multi ? "{$l['line']->title()}: {$text}" : $text];
 			}
 		}
+		$mailed = $o->state()->elis_mail_at;
+		if ($mailed !== null) {    // our own mail after an eLIS delivery: history, not a step
+			$rows[] = ['at' => CarbonImmutable::instance($mailed), 'actor' => 'Software Ops', 'text' => "Hinweis-Mail an {$o->deliveryEmail()} gesendet."];
+		}
 		// oldest first; rows at the same moment keep their order
 		$keyed = array_map(fn (array $r, int $i) => [$r['at']->getTimestamp(), $i, $r], $rows, array_keys($rows));
 		usort($keyed, fn (array $a, array $b) => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
@@ -56,8 +60,13 @@ final class Timeline
 		return match ($step->key) {
 			'ordered' => $step->state === 'so' ? 'Bestell-Mail an ComLine gesendet.' : 'Bei ComLine bestellt.',
 			'confirmed' => 'Bestätigung von ComLine'.(filled($state->supplier_order_no) ? ", ComLine-Auftrag {$state->supplier_order_no}" : '').'.',
+			'approval' => $step->state === 'so' ? 'Über eLIS geliefert, ohne Freigabe.' : 'Lieferung über eLIS freigegeben.',
 			'issued' => 'Lizenz verbucht'.($state->licence_end ? ', läuft bis '.$state->licence_end->format('d.m.Y') : '').'.',
-			default => $step->state === 'so' ? 'Hinweis-Mail gesendet, «Versendet» gesetzt.' : '«Versendet» gesetzt.',
+			default => match (true) {
+				$step->actor === 'eLIS' => 'Lizenzen von McNeel geliefert, «Versendet» gesetzt.',
+				$step->state === 'so' => 'Hinweis-Mail gesendet, «Versendet» gesetzt.',
+				default => '«Versendet» gesetzt.',
+			},
 		};
 	}
 }

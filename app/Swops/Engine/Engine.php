@@ -13,6 +13,7 @@ use App\Swops\Domain\MailItem;
 use App\Swops\Domain\Routing;
 use App\Swops\Domain\ShopNumber;
 use App\Swops\Domain\ViakOrderMail;
+use App\Swops\Elis\Elis;
 use App\Swops\Models\SwopsAction;
 use App\Swops\Models\SwopsAlert;
 use App\Swops\Models\SwopsHistory;
@@ -320,14 +321,15 @@ final class Engine
 	/**
 	 * `_hands_other_lines` (spec 1): the lines of other supply paths (eLIS, Epic, Avangate, direct) go
 	 * to a person, once per order, whatever rule 1 does with the ComLine lines. A line without a
-	 * supply path (a free line) is none; a frozen order hands nothing on.
+	 * supply path (a free line) is none; a frozen order hands nothing on. While the eLIS path is on,
+	 * eLIS lines are rule 6's (`App\Swops\Elis`) and are not handed on here.
 	 */
 	private function handsOtherLines(OrderView $order, bool $frozen): bool
 	{
 		if ($frozen || $order->state()->other_handed_at !== null) {
 			return false;
 		}
-		if (array_filter($order->lines(), fn (LineView $l) => ! in_array($l->supplierPath(), [null, 'comline'], true)) === []) {
+		if (array_filter($order->lines(), fn (LineView $l) => ! in_array($l->supplierPath(), Elis::ownPaths(), true)) === []) {
 			return false;
 		}
 		$order->state()->other_handed_at = AppTime::of($this->session->moment);

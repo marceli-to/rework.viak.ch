@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Swops\Review;
 
 use App\Models\LicenceOrder;
+use App\Swops\Elis\Elis;
+use App\Swops\Elis\ElisRule;
 use App\Swops\Models\SwopsAction;
 use App\Swops\Models\SwopsOutcome;
 use App\Swops\Orders\LineStatus;
@@ -29,7 +31,8 @@ use Illuminate\Support\Collection;
  *    bare entry.
  * 3. The step of an action: `supplier` is `ordered`; `update` is `confirmed` (outcome `received`) or
  *    `issued`; `delivery` and `shipped` are `delivered`; `handover` has the bare step; `invoice_upload` none.
- * 4. The bare step: rule 1 `ordered`, rule 2 `confirmed`, rule 3 `issued`; rule 0 with reason
+ *    Rule 6 (eLIS): `elis_proposal` and `elis_delivery` are `approval`, `elis_mail` is `delivered`.
+ * 4. The bare step: rule 1 `ordered`, rule 2 `confirmed`, rule 3 `issued`, rule 6 `approval`; rule 0 with reason
  *    `deadline_<status>` the status after it; the event `person_ordered` `ordered`, `person_delivered`
  *    `delivered`; otherwise none (also `person_undelivered`, the tick taken off).
  * 5. `effective`: an `update` action is (it is ComLine's real report); any other action is unless the
@@ -84,7 +87,7 @@ final class Decisions
 			$view = $o->order_number === null ? null : $orders->find($o->order_number);
 			$uuids = $o->kind === 'follow_up' && $o->reason === 'other_supply_path' && $view !== null
 				? array_values(array_map(fn (LineView $l) => $l->uuid(),
-					array_filter($view->lines(), fn (LineView $l) => ! in_array($l->supplierPath(), [null, 'comline'], true))))
+					array_filter($view->lines(), fn (LineView $l) => ! in_array($l->supplierPath(), Elis::ownPaths(), true))))
 				: (array) $o->item_uuids;
 			foreach ($uuids ?: [null] as $uuid) {
 				$line = $uuid === null ? null : $view?->line($uuid);
@@ -111,7 +114,8 @@ final class Decisions
 				'issued' => 'issued',
 				default => null,
 			},
-			'delivery', 'shipped' => 'delivered',
+			'delivery', 'shipped', 'elis_mail' => 'delivered',
+			'elis_proposal', 'elis_delivery' => 'approval',
 			'handover' => $bare,
 			default => null,
 		};
@@ -160,6 +164,7 @@ final class Decisions
 			$o->rule === 1 => 'ordered',
 			$o->rule === 2 => 'confirmed',
 			$o->rule === 3 => 'issued',
+			$o->rule === ElisRule::RULE => 'approval',
 			$o->event_type === 'person_ordered' => 'ordered',
 			$o->event_type === 'person_delivered' => 'delivered',
 			default => null,

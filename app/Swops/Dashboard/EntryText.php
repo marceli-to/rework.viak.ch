@@ -38,6 +38,9 @@ final class EntryText
 		}
 
 		return match (true) {
+			$e->kind === 'propose' => 'Vorschlag: über eLIS liefern. Wartet auf die Freigabe.',
+			$kind === 'elis_delivery' => 'Über eLIS geliefert.',
+			$kind === 'elis_mail' => 'Hinweis-Mail an den Kunden gesendet.',
 			$kind === 'supplier' => $h ? 'Hätte bei ComLine bestellt.' : 'Bestell-Mail an ComLine gesendet.',
 			$kind === 'update' => match ($e->step) {
 				'confirmed' => 'Bestätigung von ComLine verbucht.',
