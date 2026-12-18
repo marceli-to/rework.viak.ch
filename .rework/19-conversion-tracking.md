@@ -21,6 +21,7 @@ from the one `purchase` event to the soft conversions (Christoph, 2026-12-17).
 | Waiting on | decision 6, which GA4 property stays: answerable once GA4 can be read |
 | Built 2026-12-18 | **the app's events** (*What the app still has to push*, *As built*): `generate_lead`, `newsletter_signup`, `sign_up`, `add_to_cart`, `begin_checkout`, `view_item`, and `purchase` with the hashed address. Branch `tracking-events`. And a saved consent is restored before anything is pushed, which `purchase` lacked |
 | Noted 2026-12-18 | a review of the cookie banner: its wording, a permanent link to the policy and the settings, Google Maps and Adobe Fonts loading unasked (*The banner and the Datenschutzerklärung*, below). **Decided the same day (Christoph), not built**: no link in the menu or a footer, the policy stays on Kontakt and the banner's link opens it; Consent Mode stays advanced and the bar's sentence changes |
+| In the workspace 2026-12-18, **not published** | phase 3 without the Ads tags: GA4 for every new event, Meta's events with the consent check, the pixel counted on the page a visitor accepts on (*Phase 3 as built*, below). In Ads, phase 2's five secondary actions. Waiting on: the labels, read by hand; then the preview (phase 4) |
 | Deployed 2026-12-18 | both branches and the bar's sentence, `f7d5f186` (phase 1; `Deploy.md` has the checks). **Nothing counts differently yet**: the container reads only `purchase` |
 | Built 2026-12-18, branch `footer-privacy` | of that review: **two links in the homepage's footer after all** (*Impressum*, *Datenschutz*; Christoph, later the same day, in place of *no link*), still no text link in the menu; the collapsible on Kontakt is *Impressum und Datenschutz* and opens for `#impressum` and `#datenschutz`; the banner's link goes to `#datenschutz`; LinkedIn beside Instagram and Facebook, in the footer and as the menu row's third icon; **the map on Kontakt asks Google on a click**. Not in it: the bar's sentence, the wording for Meta, the fonts |
 
@@ -519,10 +520,17 @@ change confirmed first. Created as **secondary**, so nothing changes yet.
 
 - [ ] In 151-550-1040: rename `Kursbuchung` to `Kauf` (it counts licences
   too); value *unterschiedliche Werte*, count *jede*, data-driven attribution.
-  Set it secondary until phase 6.
-- [ ] In 151-550-1040: `Anfrage Firmenschulung`, `Kontaktanfrage`, `Konto
+  ~~Set it secondary until phase 6.~~ **It stays primary** (2026-12-18): since
+  version 13 it is the account's one primary sale, the old action secondary,
+  and secondary would leave no sale to bid on. **By hand**: Windsor lists
+  only actions with conversions, and `Kursbuchung` has none yet, so its id
+  is not to be had there.
+- [x] In 151-550-1040: `Anfrage Firmenschulung`, `Kontaktanfrage`, `Konto
   erstellt`, `Warenkorb`, `Newsletter-Anmeldung`, as in the table, count
-  *eine*, no value, all secondary and staying so.
+  *eine*, no value, all secondary and staying so. **Created 2026-12-18**
+  through Windsor (ids under *Ids*). The newsletter's category is *SIGNUP*
+  (*Registrierung*), not *Abonnieren*: the API's only subscribe category is
+  `SUBSCRIBE_PAID`, a paid subscription, the reason Meta gets nothing for it.
 - [ ] Nothing in 317-836-5496: that account goes (phase 0).
 - [ ] Note each action's conversion id and label (*Tag einrichten → Google Tag
   Manager verwenden*) under *Ids*, below. **By hand, in Google Ads**: Windsor
@@ -579,6 +587,46 @@ pixel. What is left of each item below is the rest.
   Meta has no auto-tagging; without them GA4 files a Meta click under
   referral or direct, and the app's own record sees nothing.
 - [ ] Leave the old Ads conversion tag firing until phase 6, for the overlap.
+
+### Phase 3 as built (2026-12-18, workspace 16, not published)
+
+Through Windsor, in the *Default Workspace* (16), the only one: Windsor
+cannot make a workspace of its own. **Whoever publishes that workspace in
+Tag Manager publishes this too**, so it should be the preview of phase 4.
+
+| Kind | Name | Id | Fires on / reads |
+|---|---|---|---|
+| Variable | `DLV - ecommerce.items`, `DLV - form_name`, `DLV - method` | 39, 40, 41 | data layer v2 |
+| Variable | `JS - Meta content_ids`, `JS - Meta num_items` | 42, 43 | the items' `item_id`s, their quantities added |
+| Trigger | `CE - view_item`, `CE - add_to_cart`, `CE - begin_checkout`, `CE - sign_up`, `CE - newsletter_signup`, `CE - generate_lead` | 44 to 49 | the event |
+| Trigger | `CE - generate_lead - kontakt`, `… - firmenschulung` | 50, 51 | the event and `form_name` |
+| Trigger | `CE - consent_update` | 52 | the banner's choice, pushed on every load |
+| Tag | `GA4 \| view_item, add_to_cart, begin_checkout` | 53 | 44, 45, 46; event `{{Event}}`, e-commerce from the data layer |
+| Tag | `GA4 \| generate_lead` | 54 | 49; parameter `form_name` |
+| Tag | `GA4 \| sign_up, newsletter_signup` | 55 | 47, 48; parameter `method` |
+| Tag | `Meta \| Purchase` | 56 | 36; value, currency, `content_ids`, `num_items`, `eventID` the transaction id |
+| Tag | `Meta \| InitiateCheckout`, `\| AddToCart`, `\| ViewContent` | 57, 58, 59 | 46, 45, 44 |
+| Tag | `Meta \| Lead (Firmenschulung)`, `\| Contact (Kontakt)`, `\| CompleteRegistration` | 60, 61, 62 | 51, 50, 47 |
+| Changed | `Meta Pixel` | 32 | All Pages **and** 52, **once per page** |
+| Deleted | `Google Analytics Settings` (UA), `Datalayer URL` | 9, 18 | read by nothing |
+
+- **Every Meta tag requires `ad_storage`**, and each event tag calls `fbq`
+  only if the base tag has defined it. The base tag fires on `gtm.js`,
+  which the site's events follow in the queue (`tracking/head.blade.php`
+  pushes `gtm.js`, `tracking/events.blade.php` after it), so it has run
+  before them.
+- **The pixel once per page**: the banner pushes `consent_update` on every
+  load, so on that trigger alone a returning visitor would send `PageView`
+  twice. Once per page, it fires on `gtm.js` for whoever accepted before,
+  and on `consent_update` only for whoever accepts on this page. A
+  visitor's **first** acceptance still comes after the page's own events,
+  which Meta then misses on that page (*As built*, above).
+- **The names follow the container's own style** (`GA4 | purchase`), not the
+  `GA4 – purchase` proposed below.
+- Not built: **the Ads tags** of the five actions, waiting for their labels;
+  the user-provided data on `Kursbuchung`, waiting for the policy.
+- To look at in the preview: `GA4 | sign_up, newsletter_signup` sends
+  `method` empty with the newsletter, which should leave the parameter out.
 
 ### 4. Test and publish
 
@@ -656,3 +704,4 @@ side and `Kauf` matched the dashboard's orders:
 | Meta pixel | `1348356603888166` |
 | Tag Manager in Windsor | account `6003807049` (*ViAk*), container id `44491136` |
 | New labels | `Kursbuchung` / `Kauf`: `IIytCJKGx84dEOHctsAD`; the others to fill in, phase 2 |
+| New actions, created 2026-12-18 | `Anfrage Firmenschulung` 7951419814, `Kontaktanfrage` 7951248894, `Konto erstellt` 7951249422, `Warenkorb` 7951250121, `Newsletter-Anmeldung` 7951298282; labels to read in Ads |
