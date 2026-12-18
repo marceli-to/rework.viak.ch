@@ -149,6 +149,12 @@ it('requires the terms', function () {
 it('rate limits login attempts after five, back on the form with the wait in German', function () {
 	User::factory()->create(['email' => 'kundin@example.test', 'password' => Hash::make('the-right-password')]);
 
+	// The clock stands still, so the wait reads a whole minute. Since Fortify
+	// 1.45 a failed login takes 200 ms whatever the reason (its `Timebox`, so
+	// the time taken does not say whether the account exists): five of them
+	// are a second, and the message counted down to 59 (2026-12-18).
+	$this->freezeTime();
+
 	foreach (range(1, 5) as $attempt) {
 		$this->from('/login')
 			->post('/login', ['email' => 'kundin@example.test', 'password' => 'nope'])

@@ -56,6 +56,49 @@ it('lets the expert teaching the course post to it', function () {
 });
 
 /**
+ * The API stored the body as sent until 2026-12-18, while both forms cleaned
+ * theirs: `RichText` keeps attributes on the way out, so this reached the
+ * dashboard and every student on the course as it was typed.
+ */
+it('cleans the body on the way in, as the forms do', function () {
+	$this->actingAs($this->expert)
+		->postJson("/api/events/{$this->event->uuid}/messages", [
+			'subject' => 'Test',
+			'body' => '<p onmouseover="x()"><a href="javascript:alert(1)" onclick="x()">klick</a></p>'
+				.'<h1>Titel</h1><script>alert(1)</script><img src=x onerror=alert(1)>'
+				.'<p>Siehe <a href="https://visualisierungs-akademie.ch" target="_blank">hier</a></p>',
+		])
+		->assertCreated();
+
+	expect(Message::query()->firstOrFail()->body)->toBe(
+		'<p><a>klick</a></p><p>Siehe <a href="https://visualisierungs-akademie.ch">hier</a></p>'
+	);
+});
+
+it('keeps a plain sentence as it is, and stores its angle brackets as text', function () {
+	$this->actingAs($this->expert)
+		->postJson("/api/events/{$this->event->uuid}/messages", [
+			'subject' => 'Raum',
+			'body' => 'Wir sind in B12, Tische < 10 & Stühle.',
+		])
+		->assertCreated();
+
+	expect(Message::query()->firstOrFail()->body)->toBe('Wir sind in B12, Tische &lt; 10 &amp; Stühle.');
+});
+
+it('refuses a body that is only markup', function () {
+	$this->actingAs($this->expert)
+		->postJson("/api/events/{$this->event->uuid}/messages", [
+			'subject' => 'Test',
+			'body' => '<p></p><script>alert(1)</script><p>&nbsp;</p>',
+		])
+		->assertUnprocessable()
+		->assertJsonValidationErrors('body');
+
+	expect(Message::query()->count())->toBe(0);
+});
+
+/**
  * Legacy gated this by `role:admin,expert,student` and its FormRequest
  * authorised everything, so any authenticated student could post to any event —
  * and the post mails every participant.
