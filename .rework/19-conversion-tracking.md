@@ -610,7 +610,7 @@ Tag Manager publishes this too**, so it should be the preview of phase 4.
 | Tag | `Meta \| InitiateCheckout`, `\| AddToCart`, `\| ViewContent` | 57, 58, 59 | 46, 45, 44 |
 | Tag | `Meta \| Lead (Firmenschulung)`, `\| Contact (Kontakt)`, `\| CompleteRegistration` | 60, 61, 62 | 51, 50, 47 |
 | Tag | `Ads Conversion - Anfrage Firmenschulung (generate_lead)`, `… - Kontaktanfrage (generate_lead)`, `… - Konto erstellt (sign_up)`, `… - Warenkorb (add_to_cart)`, `… - Newsletter-Anmeldung (newsletter_signup)` | 63 to 67 | 51, 50, 47, 45, 48; conversion id and label, no value, Conversion Linker on |
-| Changed | `Meta Pixel` | 32 | All Pages **and** 52, **once per page** |
+| Changed | `Meta Pixel` | 32 | All Pages **and** 52, once per page **by its own flag** (`window.viakMetaPageView`) |
 | Changed | `Ads Conversion - Kauf (purchase)`, was `… - Kursbuchung (purchase)` | 37 | renamed with the action; nothing else |
 | Deleted | `Google Analytics Settings` (UA), `Datalayer URL` | 9, 18 | read by nothing |
 
@@ -622,7 +622,14 @@ Tag Manager publishes this too**, so it should be the preview of phase 4.
 - **The pixel once per page**: the banner pushes `consent_update` on every
   load, so on that trigger alone a returning visitor would send `PageView`
   twice. Once per page, it fires on `gtm.js` for whoever accepted before,
-  and on `consent_update` only for whoever accepts on this page. A
+  and on `consent_update` only for whoever accepts on this page. **Not by
+  Tag Manager's *Einmal pro Seite***: the preview (2026-12-18) showed the
+  pixel *Not Fired* on the first acceptance, trigger and consent both
+  passed, because the `gtm.js` attempt that consent blocked had spent the
+  page's one time. So the tag fires on every event of its triggers and its
+  script runs `init` and `PageView` only while `window.viakMetaPageView` is
+  unset. Tag Assistant therefore shows it *Fired* on each `consent_update`
+  too; one `facebook.com/tr?…ev=PageView` per page is what counts. A
   visitor's **first** acceptance still comes after the page's own events,
   which Meta then misses on that page (*As built*, above).
 - **The names follow the container's own style** (`GA4 | purchase`), not the
@@ -638,7 +645,11 @@ Tag Manager publishes this too**, so it should be the preview of phase 4.
 ### 4. Test and publish
 
 - [ ] Preview (Tag Assistant) on the live domain, banner accepted: each action
-  fires its GA4 tag and its Ads tags once; `Kauf` shows the order's net value
+  fires its GA4 tag and its Ads tags once; **first run 2026-12-18**:
+  `view_item` and `add_to_cart` fire GA4, Meta and (cart) the Ads tag once,
+  with their e-commerce data; the pixel did not fire on a first acceptance
+  (fixed, *Phase 3 as built*); `begin_checkout` not reached, as it comes on
+  the address step behind the login; `Kauf` shows the order's net value
   and its uuid; a reload of the confirmation page fires nothing.
 - [ ] The same with the banner refused: Google's tags fire, consent reads
   *Abgelehnt*; **no Meta tag fires and nothing is requested from
