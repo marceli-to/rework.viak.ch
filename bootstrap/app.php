@@ -5,11 +5,13 @@ use App\Exceptions\DiscountCodeNotRedeemable;
 use App\Exceptions\SeatNotAvailable;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\RecordAttribution;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SignOutDeactivated;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
 	->withRouting(
@@ -21,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
 		// so no server has it, and it is not loaded outside `local` anyway.
 		then: function (): void {
 			if (app()->environment('local') && is_file($local = base_path('routes/local.php'))) {
-				Illuminate\Support\Facades\Route::middleware('web')->group($local);
+				Route::middleware('web')->group($local);
 			}
 		},
 	)
@@ -55,6 +57,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
 		// Where a visit came from, noted on its first page ([[Attribution]]).
 		$middleware->appendToGroup('web', RecordAttribution::class);
+
+		// The security headers, on every response and outermost: `/mcp` and the
+		// OAuth routes are in neither group ([[SecurityHeaders]], [[21-security]]).
+		$middleware->prepend(SecurityHeaders::class);
 	})
 	->withExceptions(function (Exceptions $exceptions): void {
 		// `mcp` too: a client without a token is told 401, not sent to the login.

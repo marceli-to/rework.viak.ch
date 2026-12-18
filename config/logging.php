@@ -82,6 +82,17 @@ return [
 			'replace_placeholders' => true,
 		],
 
+		// What the Report-Only CSP would have blocked, one reduced line per
+		// violation ([[CspReportController]], [[21-security]]). Two weeks are
+		// enough to see what a change to the site or to Tag Manager brought.
+		'csp' => [
+			'driver' => 'daily',
+			'path' => storage_path('logs/csp.log'),
+			'level' => 'info',
+			'max_files' => 14,
+			'replace_placeholders' => true,
+		],
+
 		'monthly' => [
 			'driver' => 'monthly',
 			'path' => storage_path('logs/laravel.log'),
