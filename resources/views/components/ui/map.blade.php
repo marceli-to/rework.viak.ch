@@ -10,15 +10,38 @@
 	tests this is the grey box at the map's size, which keeps the layout true
 	without loading a script that would only draw Google's error.
 
-	Loading a third-party script on page view is the same consent question as
-	the Elfsight widgets (`Open-Questions.md` #18); legacy asks nothing, and
-	neither does this.
+	**Google is asked for it on a click, not on page view** (Christoph,
+	2026-12-18, `19-conversion-tracking.md` *The banner and the
+	Datenschutzerklärung*). Legacy loads the script with the page and asks
+	nothing, and so did this until then: every visit to Kontakt went to
+	Google, whatever the cookie banner had been told. The box now holds *Karte
+	laden* and a line saying whose map it is; the click removes both and adds
+	the script. Nothing is remembered: the next visit asks again, so no
+	category in the banner and no cookie are needed for it.
 --}}
-<div class="relative aspect-[16/10] w-full bg-gray-200" id="js-map"></div>
+<div class="relative aspect-[16/10] w-full bg-gray-200" id="js-map">
+	@if ($apiKey)
+		<div id="js-map-consent" class="absolute inset-0 flex flex-col items-center justify-center gap-8 p-16 text-center">
+			<button type="button" onclick="loadMap()" class="flex items-center gap-4 leading-none hover:text-black sm:gap-8">
+				<x-icon.arrow-right class="shrink-0" />
+				<span>Karte laden</span>
+			</button>
+			<span class="text-md font-normal text-gray-600">Die Karte kommt von Google Maps. Beim Laden werden Daten an Google übertragen.</span>
+		</div>
+	@endif
+</div>
 
 @if ($apiKey)
-	<script src="https://maps.googleapis.com/maps/api/js?key={{ $apiKey }}&callback=initMap&v=weekly" defer></script>
 	<script>
+		function loadMap() {
+			document.getElementById('js-map-consent').remove();
+
+			var script = document.createElement('script');
+			script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(@js($apiKey)) + '&callback=initMap&v=weekly';
+			script.async = true;
+			document.head.appendChild(script);
+		}
+
 		function initMap() {
 
 			var styles = [

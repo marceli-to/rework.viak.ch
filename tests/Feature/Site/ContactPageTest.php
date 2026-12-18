@@ -94,11 +94,28 @@ it('draws the map’s box without a key, and nothing of Google’s', function ()
 
 	$this->get('/de/kontakt')
 		->assertSee('id="js-map"', false)
-		->assertDontSee('maps.googleapis.com');
+		->assertDontSee('maps.googleapis.com')
+		->assertDontSee('Karte laden');
+});
 
+/**
+ * Until 2026-12-18 the script tag was in the page, so every visit to Kontakt
+ * went to Google whatever the cookie banner had been told.
+ */
+it('asks Google for the map on a click, not with the page', function () {
 	config(['services.google_maps.key' => 'test-key']);
 
-	$this->get('/de/kontakt')->assertSee('maps.googleapis.com/maps/api/js?key=test-key', false);
+	$html = $this->get('/de/kontakt')
+		->assertSee('Karte laden')
+		->assertSee('Die Karte kommt von Google Maps.')
+		->assertSee('onclick="loadMap()"', false)
+		->getContent();
+
+	// No tag a browser would fetch: the address is a string in `loadMap()`.
+	expect($html)->not->toMatch('/<script[^>]+src="[^"]*maps\.googleapis\.com/')
+		->not->toMatch('/<(link|img|iframe)[^>]+(googleapis|gstatic|google\.com\/maps)/')
+		->toContain("script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(")
+		->toContain('test-key');
 });
 
 /** Invisible Turnstile requires the privacy policy to cite Cloudflare's addendum. */
