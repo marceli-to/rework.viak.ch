@@ -8,6 +8,7 @@ use App\Enums\Gender;
 use App\Http\Middleware\SignOutDeactivated;
 use App\Models\Country;
 use App\Models\User;
+use App\Support\Attribution;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -87,6 +88,13 @@ class RegisterUser implements CreatesNewUsers
 				'password' => Hash::make($input['password']),
 				'subscribe_newsletter' => (bool) ($input['subscribe_newsletter'] ?? false),
 			]);
+
+			// Where the visit that signed up came from ([[Attribution]]). It
+			// outlasts the session: the first booking is often days later, on
+			// a visit that came from nowhere.
+			if (($attribution = Attribution::current()) !== null) {
+				$user->forceFill(['attribution' => $attribution])->save();
+			}
 
 			// No role: everyone who signs up is a customer, which every
 			// account is (`12-customers.md`). Expert and admin are granted in

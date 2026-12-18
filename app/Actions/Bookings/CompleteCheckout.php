@@ -50,6 +50,8 @@ class CompleteCheckout
 	) {}
 
 	/**
+	 * @param  array<string, string>|null  $attribution  where the visit came from ([[Attribution]]); null when VIAK books for someone
+	 *
 	 * @throws BasketPriceChanged when the total moved since the basket was shown
 	 * @throws SeatNotAvailable when a course filled up or was called off meanwhile
 	 */
@@ -58,6 +60,7 @@ class CompleteCheckout
 		Basket $basket,
 		?string $totalShown = null,
 		?array $invoiceAddress = null,
+		?array $attribution = null,
 	): Checkout {
 		$this->guardPrice($basket, $totalShown);
 
@@ -65,7 +68,7 @@ class CompleteCheckout
 			$this->guardSeat($user, $item);
 		}
 
-		$checkout = DB::transaction(function () use ($user, $basket, $invoiceAddress): Checkout {
+		$checkout = DB::transaction(function () use ($user, $basket, $invoiceAddress, $attribution): Checkout {
 			$checkout = Checkout::create([
 				'user_id' => $user->id,
 				'discount_code_id' => $basket->discountCode?->id,
@@ -73,6 +76,7 @@ class CompleteCheckout
 				'net' => $basket->net(),
 				'invoice_address' => $invoiceAddress,
 				'completed_at' => now(),
+				'attribution' => $attribution,
 			]);
 
 			foreach ($basket->items as $item) {

@@ -25,7 +25,7 @@ class LicenceOrder extends Model
 	use HasFactory;
 	use HasUuid;
 
-	protected $fillable = ['number', 'user_id', 'invoice_id', 'discount_code_id', 'checkout_id', 'invoice_address', 'delivery_email', 'entered_by', 'paid_at', 'total', 'comment', 'cancelled_at', 'cancelled_by'];
+	protected $fillable = ['number', 'user_id', 'invoice_id', 'discount_code_id', 'checkout_id', 'invoice_address', 'delivery_email', 'entered_by', 'paid_at', 'total', 'comment', 'cancelled_at', 'cancelled_by', 'attribution'];
 
 	protected function casts(): array
 	{
@@ -34,6 +34,8 @@ class LicenceOrder extends Model
 			'paid_at' => 'datetime',
 			'total' => 'decimal:2',
 			'cancelled_at' => 'datetime',
+			// Where the visit that ordered came from ([[Attribution]]).
+			'attribution' => 'array',
 		];
 	}
 

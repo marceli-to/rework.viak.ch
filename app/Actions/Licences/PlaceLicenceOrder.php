@@ -50,6 +50,7 @@ class PlaceLicenceOrder
 	/**
 	 * @param  array<int, Line>  $lines
 	 * @param  array<string, mixed>|null  $invoiceAddress  a [[UserAddress]] snapshot, null for the account's own
+	 * @param  array<string, string>|null  $attribution  where the visit came from ([[Attribution]]); null for an order VIAK enters
 	 */
 	public function execute(
 		User $user,
@@ -59,12 +60,13 @@ class PlaceLicenceOrder
 		?User $enteredBy = null,
 		?DiscountCode $discountCode = null,
 		?Checkout $checkout = null,
+		?array $attribution = null,
 	): LicenceOrder {
 		if ($lines === []) {
 			throw new InvalidArgumentException('An order with no lines orders nothing.');
 		}
 
-		$order = DB::transaction(function () use ($user, $lines, $invoiceAddress, $deliveryEmail, $enteredBy, $discountCode, $checkout): LicenceOrder {
+		$order = DB::transaction(function () use ($user, $lines, $invoiceAddress, $deliveryEmail, $enteredBy, $discountCode, $checkout, $attribution): LicenceOrder {
 			$order = LicenceOrder::create([
 				'number' => $this->numbers->nextInTransaction(),
 				'user_id' => $user->id,
@@ -75,6 +77,7 @@ class PlaceLicenceOrder
 				// use is counted once ([[DiscountCode::timesUsed]]).
 				'discount_code_id' => $discountCode?->id,
 				'checkout_id' => $checkout?->id,
+				'attribution' => $attribution,
 			]);
 
 			foreach (array_values($lines) as $index => $line) {

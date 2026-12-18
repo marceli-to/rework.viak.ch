@@ -61,8 +61,12 @@ foreach (config('site.shop_hosts') as $host) {
  * what this does: a canonical is a hint, a redirect is a directive, and `/` has
  * no content of its own to keep. It costs one round trip on the most-linked URL
  * and consolidates the two properly.
+ *
+ * **With its query string** (2026-12-18). `Route::redirect` drops it, so an
+ * ad pointing at the root lost its `gclid` and `utm_*` on the way to `/de`:
+ * Google's tags never saw the click, and neither did [[Attribution]].
  */
-Route::redirect('/', '/'.config('app.locale'), 301);
+Route::get('/', fn (Request $request) => redirect(SiteUrl::withQuery('/'.config('app.locale'), $request->getQueryString()), 301));
 
 /*
  * The WordPress site's URLs ([[OldSiteRedirects]], 2026-12-16): Google Ads

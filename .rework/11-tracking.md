@@ -322,6 +322,50 @@ Whether storing click ids against a customer record needs a line in the
 Datenschutzerklärung is the client's (or their privacy advisor's) call; the
 current one already covers *Zählpixel* and Google/Meta generally.
 
+### Step 3 as built — 2026-12-18
+
+- **One record per session** ([[Attribution]], session key `attribution`):
+  `landing` (the path), `referrer` (the host only, and never one of ours or
+  `checkout.stripe.com`, `config/tracking.php`), the five `utm_*`, the five
+  click ids, `at`. Only what the request carried; a value is cut at 500
+  characters, and `?gclid[]=` is nobody's click id.
+- **Noted by [[RecordAttribution]]**, in the `web` group, after the response
+  and only for a GET that answered with a page or a redirect. So the root,
+  the old WordPress URLs and every `/de/…` page are seen; an image, a PDF,
+  `robots.txt` and JSON are not.
+- **Which touch.** The first page of a session, as planned, and after that a
+  page that arrives with a campaign or click parameter the session does not
+  hold: a second ad click replaces the first, which the plan did not say. A
+  walk through the site, a link from elsewhere in the middle of a visit, and
+  the same click again (a reload, the page a redirect led to) change nothing.
+  A visit from nowhere is noted too, with its landing page alone, so it can
+  be told from a row made before this existed.
+- **Copied onto three tables**, each a nullable json `attribution`:
+  `checkouts` ([[CompleteCheckout]]), `licence_orders` ([[PlaceLicenceOrder]],
+  since a licence-only purchase makes no `Checkout`) and `users`
+  ([[RegisterUser]]). The actions take it as an argument from the site's
+  checkout; what VIAK enters in the dashboard passes none and stays null.
+- **The limit: a session lives 120 minutes** (`config/session.php`; to check
+  against production's `SESSION_LIFETIME`). An ad clicked on Monday and a
+  course booked on Thursday: the checkout holds Thursday's visit, from
+  nowhere, and only the account holds Monday's, if it was made then. So
+  whoever reads this reads the checkout's and, where that names no source,
+  the account's. Remembering longer takes a cookie of our own, which is a
+  question for the banner: not built.
+- **Two redirects dropped the click**, measured on production 2026-12-18 with
+  `curl -sI`: `/?gclid=…` answered `Location: /de`, and
+  `3d-software.ch/?gclid=…` answered `…/de/angebote/software`. Google's tags
+  lost those clicks as well, not only this record. Fixed with it: the root
+  keeps its query string, the old shop's redirect keeps the campaign and
+  click parameters and drops the rest as before ([[ShopRedirectController]]).
+  `www.` to the bare host and `viak.ch` to the canonical host already kept
+  it.
+- **Nothing shows it yet.** It is read in the database. Step 5's report stays
+  dropped; a line on the order in the dashboard would be the small version.
+- **The Datenschutzerklärung does not say it** (the paragraph above): one
+  sentence for the round of changes `19-conversion-tracking.md` collects.
+- Tests: `tests/Feature/Site/AttributionTest.php`.
+
 ### Step 4 — "Wie wurdest du auf uns aufmerksam?" (built 2026-11-25)
 
 - **On the confirmation page, after the purchase** (decided 2026-11-25, which
@@ -396,8 +440,9 @@ step 3 records them.
 
 ## Order of work
 
-1. Step 1 (parity, built) and step 3 (attribution capture): no client input
-   needed except the GTM access question (#29, answered: VIAK's).
+1. Step 1 (parity, built) and step 3 (attribution capture, **built
+   2026-12-18**): no client input needed except the GTM access question (#29,
+   answered: VIAK's).
 2. Step 2's `purchase` event (**built 2026-12-14**), then the container changes by whoever holds the
    account (Part 2, VIAK's).
 3. Step 4: built; the client's list in since 2026-11-30.
