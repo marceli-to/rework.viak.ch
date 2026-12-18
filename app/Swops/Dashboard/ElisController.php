@@ -24,8 +24,18 @@ final class ElisController
 		$result = $deliverer->deliver($view->number(), $request->user(), CarbonImmutable::now());
 		$back = redirect()->route('swops.dashboard.order', $view->number());
 
-		return $result->delivered
-			? $back->with('swops_ok', "Über eLIS geliefert: {$result->detail}. McNeel schickt die Lizenz, unsere Hinweis-Mail ist unterwegs.")
-			: $back->with('swops_error', 'Nicht geliefert. '.Format::reason((string) $result->reason, $result->detail));
+		if (! $result->delivered) {
+			return $back->with('swops_error', 'Nicht geliefert. '.Format::reason((string) $result->reason, $result->detail));
+		}
+		$d = $result->detail;
+
+		// say what this press did, not only that the order is out (013178, 2026-12-18: delivered by hand a minute before)
+		return match ($result->reason) {
+			'elis_already_ticked' => $back->with('swops_ok', "War schon geliefert (von Hand abgehakt): {$d}. Nichts an eLIS geschickt, keine Hinweis-Mail."),
+			'elis_already_ours' => $back->with('swops_ok', "War schon über eLIS geliefert: {$d}. Nichts Neues geschickt."),
+			'elis_mail_now' => $back->with('swops_ok', "War schon über eLIS geliefert: {$d}. Unsere Hinweis-Mail ist jetzt unterwegs."),
+			'elis_mail_failed' => $back->with('swops_error', "Über eLIS geliefert: {$d}. McNeel schickt die Lizenz, aber unsere Hinweis-Mail ging nicht hinaus: nochmals drücken, um sie zu senden."),
+			default => $back->with('swops_ok', "Über eLIS geliefert: {$d}. McNeel schickt die Lizenz, unsere Hinweis-Mail ist unterwegs."),
+		};
 	}
 }

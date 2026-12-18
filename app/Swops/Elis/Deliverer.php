@@ -92,12 +92,15 @@ final class Deliverer
 	{
 		$plan = Plan::for($order);
 		if ($plan->delivered()) {
-			// delivered through eLIS but our mail did not go out: send it now, nothing else
-			if ($order->state()->elis_delivered_at !== null && $order->state()->elis_mail_at === null) {
-				$this->notify($order, $plan, $at);
+			$state = $order->state();
+			if ($state->elis_delivered_at === null) {
+				// a person ticked every eLIS line: delivered by hand, nothing of ours to do (013178, 2026-12-18)
+				return new Result(true, 'elis_already_ticked', $plan->text());
 			}
+			// delivered through eLIS before: our mail goes out now if it did not then, nothing else
+			$reason = $state->elis_mail_at !== null ? 'elis_already_ours' : ($this->notify($order, $plan, $at) ? 'elis_mail_now' : 'elis_mail_failed');
 
-			return new Result(true, detail: $plan->text(), elisOrderId: $order->state()->elis_order_id);
+			return new Result(true, $reason, $plan->text(), $state->elis_order_id);
 		}
 		if ($plan->blocker !== null) {
 			return $this->refuse($order, $plan, $by, $at, $plan->blocker, $plan->detail);
@@ -204,13 +207,13 @@ final class Deliverer
 			OutcomeLog::write($this->outcome($order, $plan, $at, 'act', null, $plan->text()), 'elis_deliver', $at, null);
 		});
 		$this->stock->took($plan->quantities);
-		$this->notify($order, $plan, $at);
+		$mailed = $this->notify($order, $plan, $at);
 
-		return new Result(true, detail: $plan->text(), elisOrderId: $id);
+		return new Result(true, $mailed ? null : 'elis_mail_failed', $plan->text(), $id);
 	}
 
-	/** Our own mail, after eLIS's. A failure is reported and leaves `elis_mail_at` empty; the delivery stands. */
-	private function notify(OrderView $order, Plan $plan, CarbonImmutable $at): void
+	/** Our own mail, after eLIS's; false when it did not go out. A failure is reported and leaves `elis_mail_at` empty; the delivery stands. */
+	private function notify(OrderView $order, Plan $plan, CarbonImmutable $at): bool
 	{
 		$to = (string) $order->deliveryEmail();
 		try {
@@ -220,7 +223,7 @@ final class Deliverer
 			report($e);
 			$order->addHistory($at, 'rule:6', 'deliver_elis', 'Unsere Mail an den Kunden ging nicht hinaus.', mode: Elis::mode());
 
-			return;
+			return false;
 		}
 		$order->state()->elis_mail_at = AppTime::of($at);
 		$order->state()->save();
@@ -228,9 +231,13 @@ final class Deliverer
 			'licence_order_id' => $order->order()->id,
 			'to' => [$to],
 			'subject' => $mail->envelope()->subject,
+			// the text for the order page's «Mail ansehen»; the mail left already, so a failure here only loses the text
+			'body' => rescue(fn () => $mail->plainText(), null),
 			'data' => ['tool' => 'deliver_elis', 'order_number' => $order->number()],
 			'occurred_at' => AppTime::of($at),
 		]);
+
+		return true;
 	}
 
 	private function refuse(OrderView $order, Plan $plan, ?User $by, CarbonImmutable $at, string $reason, string $detail = ''): Result

@@ -63,7 +63,9 @@ it('delivers a paid order when a person presses the button', function () use ($s
 	expect($action->mode)->toBe('approve')->and($action->key)->toBe('091001')
 		->and($action->data['quantities'])->toBe(['R90U' => 2])->and($action->data['elis_order_id'])->toBe('1')->and($action->data['tool'])->toBe('deliver_elis')
 		->and($action->data['elis_number'])->toBe('R91001');
-	expect(SwopsAction::where('kind', 'elis_mail')->sole()->to)->toBe(['lizenz@example.test']);
+	$mail = SwopsAction::where('kind', 'elis_mail')->sole();
+	expect($mail->to)->toBe(['lizenz@example.test'])
+		->and($mail->body)->toStartWith('Deine Rhino-Lizenz – Bestellung 091001')->toContain('Lizenzen an lizenz@example.test');    // for «Mail ansehen»
 	expect(SwopsHistory::where('kind', 'deliver_elis')->sole()->actor)->toBe('Petra Team');
 });
 

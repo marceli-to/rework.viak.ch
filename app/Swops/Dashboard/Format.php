@@ -61,7 +61,7 @@ final class Format
 		'elis_partly_ticked' => 'Ein Teil der eLIS-Positionen ist schon «Versendet»: bitte in der eLIS-App fertig liefern',
 		'elis_unmapped' => 'Für diesen Artikel ist kein eLIS-Produkt hinterlegt',
 		'elis_stock_short' => 'Kein Lager',
-		'elis_already_delivered' => 'In eLIS gibt es unter dieser Bestellnummer schon eine Lieferung',
+		'elis_already_delivered' => 'In eLIS gibt es unter dieser Nummer schon eine Lieferung, wohl von Hand in der eLIS-App',
 		'elis_mismatch' => 'Die Lieferung in eLIS passt nicht zur Bestellung',
 		'elis_unreachable' => 'eLIS hat nicht geantwortet, es wurde nichts geliefert',
 		'elis_refused' => 'eLIS hat die Lieferung abgelehnt, es wurde nichts geliefert',

@@ -395,8 +395,8 @@ app's own host before the switch.
   only). Off again: `SWOPS_ENABLED=false`, and the cache as in step 3. Still
   owed by Güneş on 2026-12-15: the articles file, the Gmail values, the
   mailbox and the cutoff.
-- **Software Ops' eLIS path** (`20-elis.md`, built 2026-12-17 on branch
-  `swops-elis`, not merged) is **off** until `ELIS_KEY` is set. It has no
+- **Software Ops' eLIS path** (`20-elis.md`, built 2026-12-17, **deployed and switched on
+  2026-12-18**, `approve`) is **off** until `ELIS_KEY` is set. It has no
   mode of its own (Günes, 2026-12-18): with Software Ops enabled and in
   shadow, as in production, a key makes it `approve`, every delivery by the
   button; Software Ops' later live mode makes it `alone`. The deploy that

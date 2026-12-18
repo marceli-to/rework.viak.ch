@@ -1,4 +1,4 @@
-# 20 — eLIS: Rhino licences out of McNeel's warehouse (built, not live yet)
+# 20 — eLIS: Rhino licences out of McNeel's warehouse (live, every delivery by the button)
 
 eLIS is McNeel's licence warehouse for resellers. VIAK buys Rhino licences in
 packs, holds them there as stock, and a person hands each one to its customer in
@@ -11,9 +11,10 @@ it was measured, and what is still to decide.
 | | |
 |---|---|
 | Written | 2026-12-17 (Christoph), the day McNeel Europe sent the documentation |
-| Built | 2026-12-17 on branch `swops-elis` (not merged, not deployed): `app/Swops/Elis`, the *Freigabe* step and the button on the Software Ops dashboard, tests against a fake warehouse. Off without `ELIS_KEY`; its mode follows Software Ops' (`Elis::mode()`, 2026-12-18). See *As built* and `app/Swops/README.md`, *eLIS* |
+| Built | 2026-12-17 on branch `swops-elis`: `app/Swops/Elis`, the *Freigabe* step and the button on the Software Ops dashboard, tests against a fake warehouse. Off without `ELIS_KEY`; its mode follows Software Ops' (`Elis::mode()`, 2026-12-18). See *As built* and `app/Swops/README.md`, *eLIS* |
+| Live | **since 2026-12-18 about 15:00**: merged and deployed (master `ae288ee8`), the new `ELIS_KEY` in production's `.env`, mode `approve` (Software Ops in shadow). First delivery by the button 15:17, order 013180. See *Live* |
 | Measured | read-only against VIAK's production warehouse, `GET` only, 2026-12-17 about 15:34 to 15:41; again 2026-12-18 with the new key (see *The numbers the team types*) |
-| Not tried | the two calls that write (`POST /orders`, `POST /orders/returns`). The sandbox is **skipped** (Günes, 2026-12-18): its sign-in leads nowhere, and the first deliveries are real orders by the button in `approve`. The build has not called eLIS from code: its tests run against the fake |
+| Not tried | `POST /orders/returns`, and a refused duplicate invoice number. `POST /orders` is tried since 2026-12-18 (*Live*). The sandbox is **skipped** (Günes, 2026-12-18): its sign-in leads nowhere, and the first deliveries are real orders by the button in `approve` |
 | Decided | 2026-12-17 (Günes): automate it inside Software Ops, first every delivery approved by a button (`approve`), then automatic below a cap (`alone`). See *The design*. 2026-12-18 (Günes): eLIS's number is our **invoice** number, no sandbox |
 | Waiting on | questions 3 to 7 at the end; 89 and 90 in `Open-Questions.md` are answered, 91 still open |
 
@@ -53,7 +54,7 @@ documentation, not something the API says.
 | Sandbox | `https://elisapi.mcneel.com/sandbox`, with a made-up warehouse created at `https://elis.mcneel.com/sandbox/`. It has its own key: the production key gets 401 there. **Creating the warehouse is untried**: the page asks for a Google sign-in and, by Günes on 2026-12-18, leads nowhere after it. The API side is there (`/sandbox/inventory` answers 401 without a key, an unknown path under `/sandbox` 404). To ask McNeel (sales.eu@mcneel.com) |
 | Sign-in | the header `Elis-Api-Key` on every request. One key per warehouse, and it reads and writes: there is no read-only key |
 | Switching it on | eLIS app, the name at the top right, *Warehouse Settings*, *Enable Remote API*; the key under *Actions > View Remote API Key*. On for VIAK as of 2026-12-17 |
-| The key here | `ELIS_KEY` in the local `.env`. Not in `.env.example`, not in `Deploy.md`: both when something is built |
+| The key here | `ELIS_KEY`, new 2026-12-18: in production's `.env` (the one before it kept as `.env.bak-elis-20261218`) and in the local `.env`, where the fake is bound whatever it holds; read-only probes from a dev machine use it. `.env.example` and `Deploy.md` name the setting, never the key |
 | Language | `Accept-Language` decides the product names (`de` gives *Rhino 9 - Kommerzielle Lizenz*). Without it, US English |
 | Bodies | JSON in and out. `POST` takes its arguments as a JSON body |
 | Documentation | McNeel's Google Doc *Remote API Overview*, id `17aDdFa_8tpJrKbhWi-09-VfPRTWeup2cstWfuNMSon8`, sent 2026-12-17 in the mail thread *eLIS Remote API – documentation* (sales.eu@mcneel.com). The forum thread the mail also names, `discourse.mcneel.com/t/enable-remote-api-key/56612`, is 404 without a sign-in and was not read |
@@ -483,9 +484,75 @@ What the builder decided where the design left it open; `app/Swops/README.md` (*
 - **The eLIS order id** and the rest of the delivery's state are columns on `swops_orders`. When a delivery was only found again by its number, the id stays empty.
 - **The article table** is `config('swops.elis.products')` (eight articles, Lab left out). EDU and Lab are told by the eLIS product's ending (`-E`, `-LAB`) or the variant's `education` mark.
 - **Stock** is kept in `swops_elis_stock` as last read. The order page reads it live, at most once a minute; the list never calls eLIS, so short stock shows «hängt» on the order page only. The low-stock mail is for `R90` and `R90U` at 10.
-- **Our mail** is `Elis\ElisDeliveryNotice` (`app/Swops/Elis/views/delivered.blade.php`), a draft in the site's «Du» form; it links to the Rhino page (`SWOPS_ELIS_COURSE_URL`) and offers no voucher.
+- **Our mail** is `Elis\ElisDeliveryNotice` (`app/Swops/Elis/views/delivered.blade.php`), a draft in the site's «Du» form; it links to the Rhino page (`SWOPS_ELIS_COURSE_URL`) and offers no voucher. **From and Reply-To `hallo@visualisierungs-akademie.ch`** (`swops.elis.notice_from`, Günes 2026-12-18), not the site's `no-reply@` sender: it asks the customer to reply, and production's `MAIL_REPLY_TO` is read by nothing in the app. It leaves through Mailgun as the site's other mails, so hallo@ gets no copy, only the replies; no BCC (Günes: not needed). Its plain text is kept on the `elis_mail` action, so the order page's *Mail ansehen* shows what the customer got (from 2026-12-18; 013180's mail predates it and its first mail had no Reply-To).
 - **The mode** was first `SWOPS_ELIS_MODE` (`off`, `approve`, `alone`). Since 2026-12-18 (Günes) it follows Software Ops: `Elis::mode()` is `off` without `swops.enabled` or without `ELIS_KEY`, `approve` while `swops.mode` is anything but `live` (shadow now), `alone` when it is `live`. There is no `shadow` for it: `approve` already delivers nothing by itself.
 - **Not built:** approvals in Slack (not needed), a return or an exchange, the Lab articles, eLIS outcomes in the Python reference (the replay parity is untouched: the eLIS path is off there).
+
+## Live
+
+**Switched on 2026-12-18 about 15:00** with the deploy of master `ae288ee8` and the
+new `ELIS_KEY` in production's `.env`. Production then read: Software Ops enabled,
+`swops.mode` shadow, eLIS mode `approve`, the real client bound. Every delivery is a
+person's press of «Über eLIS liefern».
+
+### The first two presses (2026-12-18, Swiss time)
+
+**013178: a race with a delivery by hand.** The button did nothing, rightly, but said
+the wrong thing.
+
+| Time | Who | What |
+|---|---|---|
+| 15:07:06 | Günes | opens the order page: the button shows, nothing is delivered |
+| 15:08:21 | Oliver Baumberger | delivers 1× `R90U` in the eLIS app, under the invoice number 000625 |
+| 15:09:04 | Oliver | ticks the line *Versendet* in the app's dashboard |
+| 15:10:33 | Günes | presses the button, on the page loaded at 15:07 |
+
+`Plan` found every eLIS line ticked, so the order counted as delivered and nothing was
+asked of eLIS: one licence under 000625, no mail of ours. But the page answered
+*«Über eLIS geliefert: 1× R90U. McNeel schickt die Lizenz, unsere Hinweis-Mail ist
+unterwegs.»*, which is untrue for an order delivered by someone else: `Deliverer`
+returns *delivered* for an order already out, and `ElisController` cannot tell it from
+a delivery of its own. **Fixed the same day**: `Result` carries why an order counts as
+delivered, and the page says what the press did: *«War schon geliefert (von Hand
+abgehakt): 1× R90U. Nichts an eLIS geschickt, keine Hinweis-Mail.»*; for a delivery of
+ours pressed again *«… Nichts Neues geschickt.»* or *«… Unsere Hinweis-Mail ist jetzt
+unterwegs.»*; and when our mail fails, a red line that says so instead of *unterwegs*.
+The team did not know about the button yet; until it does, it keeps delivering by hand
+and writing its own *Lizenzlieferung* mail with the key.
+
+**013180: the first delivery by the button.** Pressed 15:17:45 on a page loaded at
+15:17:27, after checking that eLIS held nothing under 000627 and the line was not
+ticked. eLIS delivery **757662**, 1× `R90U`, to the customer under **000627**, eLIS
+time 15:17:46, no remarks. The line ticked *Versendet* at 15:17:45 in Günes' name, the
+delivery and our mail recorded, history *«Güneş Direk: eLIS-Lieferung 757662: 1×
+R90U»*. Our mail (*Deine Rhino-Lizenz – Bestellung 013180*) is a queued job; the queue
+sent it within a minute, no failed job, nothing in the log. Stock afterwards: 27
+`R90U`, 50 `R90`.
+
+### What the first delivery showed
+
+- **The answer to `POST /orders`** carries the delivery's id at `order.id`, an integer,
+  as McNeel's example has it. Whether the licences come as `licences` or `licenses` is
+  still unseen: the code reads neither.
+- **`returned`, `offline`** (and an order's `isReturn`) are the numbers `0` and `1`, not
+  `true` and `false` as the documentation shows. PHP reads `0` as false, so the lookup
+  counts right. A trap for anyone probing with `jq`, where `0` counts as true.
+- **eLIS's user on a delivery** tells the button from the eLIS app:
+  `eds_remote_api@mcneel.com--0` on a delivery through the Remote API (757662),
+  `baumberger@viak.ch--0-4-26` on one by hand in the app (000625). The name in our
+  history is the website user who pressed the button, not anything of the key.
+- **The record**: one approval by the button, no change; the count for the learning
+  rule starts here.
+
+### Still unseen
+
+- **eLIS's mail to the customer**, and whether `preferredLanguageId: de` makes it
+  German; and its copy to VIAK (*Ausgehende Lieferung*) for 000627. Software Ops reads
+  only ComLine mail from baumberger@'s mailbox (`FetchMail::query`), so neither reaches
+  it: someone has to look in that mailbox.
+- **A refused duplicate number** (`error_data_duplicate_invoice`) and the answer to
+  `POST /orders/returns`.
+- What eLIS does with a customer it already knows under another name.
 
 ## Open questions
 
@@ -506,7 +573,7 @@ What the builder decided where the design left it open; `app/Swops/README.md` (*
 3. **The key.** It was printed into a session's output on 2026-12-17 (see
    *Access*) and has to be replaced in *Warehouse Settings*, then in `.env`.
    **Replaced 2026-12-18** (Günes): the new key is in the local `.env` and
-   answers `200`; production's `.env` gets it with the deploy.
+   answers `200`; in production's `.env` since the deploy of 2026-12-18.
    Where production keeps it, and who replaces it how often, belongs in
    `Deploy.md` once something reads it. *Christoph*.
 4. **The article table**, the two Lab rows above all. *VIAK* (91).

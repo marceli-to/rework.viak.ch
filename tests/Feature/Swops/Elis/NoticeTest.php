@@ -30,6 +30,27 @@ it('says where the licence came from and where to look for it', function () use 
 	expect($mail->render())->not->toContain('ß');
 });
 
+// Günes, 2026-12-18: it asks the customer to reply, so not from the site's no-reply sender.
+it('comes from the team mailbox and is answered there', function () use ($notice) {
+	config(['mail.from.name' => 'Visualisierungs-Akademie Schweiz GmbH']);
+
+	$mail = $notice();
+
+	$mail->assertFrom('hallo@visualisierungs-akademie.ch', 'Visualisierungs-Akademie Schweiz GmbH');
+	$mail->assertHasReplyTo('hallo@visualisierungs-akademie.ch');
+});
+
+it('reads as plain text for Software Ops, without markup or styles', function () use ($notice) {
+	$text = $notice()->plainText();
+
+	expect($text)->toStartWith('Deine Rhino-Lizenz – Bestellung 091001')
+		->toContain("Falls die E-Mail nicht in Deinem Posteingang ist, schau bitte im Spam-Ordner nach.\n")
+		->toContain('Software 2 × RHN-1013 Jahresmietlizenz')
+		->toContain('Lizenzen an lizenz@example.test')
+		->toContain('Bei Fragen antworte einfach auf diese E-Mail.')
+		->not->toContain('<')->not->toContain('{')->not->toContain('&amp;')->not->toContain("\n\n\n");
+});
+
 it('points to the Rhino courses and offers no voucher, whatever is set', function () use ($notice) {
 	config(['swops.elis.voucher_code' => 'RHINO-50']);
 

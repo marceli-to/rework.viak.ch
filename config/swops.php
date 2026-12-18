@@ -62,6 +62,9 @@ return [
 		'alert_to' => env('SWOPS_ELIS_ALERT_TO', 'baumberger@viak.ch'),
 		// the Rhino page our mail to the customer links to
 		'course_url' => env('SWOPS_ELIS_COURSE_URL', 'https://visualisierungs-akademie.ch/de/angebote/rhinoceros'),
+		// our mail to the customer comes from and is answered to the team's mailbox, not the site's
+		// no-reply sender, since it asks the customer to reply (Günes, 2026-12-18)
+		'notice_from' => 'hallo@visualisierungs-akademie.ch',
 	],
 	'gmail' => [
 		'client_id' => env('SWOPS_GMAIL_CLIENT_ID'),

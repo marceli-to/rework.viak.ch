@@ -47,6 +47,47 @@ it('delivers when an admin presses the button, and says so on the order page', f
 		->get('/software-ops/bestellung/091001')->assertSee('Über eLIS geliefert: 2× R90U.');
 });
 
+// 013178, 2026-12-18: delivered and ticked by hand a minute before the press, on a page loaded before that.
+it('says an order ticked by hand was out already, and that nothing was sent', function () {
+	$this->order->items[0]->forceFill(['dispatched_at' => now(), 'dispatched_by' => $this->admin->id])->save();
+
+	$this->actingAs($this->admin)->post($this->url)
+		->assertSessionHas('swops_ok', 'War schon geliefert (von Hand abgehakt): 2× R90U. Nichts an eLIS geschickt, keine Hinweis-Mail.');
+
+	expect($this->fake->calls)->toBe([]);
+	Mail::assertNothingQueued();
+});
+
+it('says a second press on its own delivery sent nothing new', function () {
+	$this->actingAs($this->admin)->post($this->url);
+
+	$this->actingAs($this->admin)->post($this->url)
+		->assertSessionHas('swops_ok', 'War schon über eLIS geliefert: 2× R90U. Nichts Neues geschickt.');
+
+	expect($this->fake->calls)->toHaveCount(1);
+	Mail::assertQueued(ElisDeliveryNotice::class, 1);
+});
+
+it('says when our mail did not go out', function () {
+	Mail::shouldReceive('to')->andThrow(new RuntimeException('smtp down'));
+
+	$this->actingAs($this->admin)->post($this->url)
+		->assertSessionHas('swops_error', 'Über eLIS geliefert: 2× R90U. McNeel schickt die Lizenz, aber unsere Hinweis-Mail ging nicht hinaus: nochmals drücken, um sie zu senden.');
+
+	expect($this->fake->calls)->toHaveCount(1);
+});
+
+it('says the next press sent the missing mail, and nothing else', function () {
+	$this->actingAs($this->admin)->post($this->url);
+	SwopsOrder::where('licence_order_id', $this->order->id)->update(['elis_mail_at' => null]);
+
+	$this->actingAs($this->admin)->post($this->url)
+		->assertSessionHas('swops_ok', 'War schon über eLIS geliefert: 2× R90U. Unsere Hinweis-Mail ist jetzt unterwegs.');
+
+	expect($this->fake->calls)->toHaveCount(1);
+	Mail::assertQueued(ElisDeliveryNotice::class, 2);
+});
+
 it('says why nothing was delivered', function () {
 	$this->fake->stock['R90U'] = 1;
 
