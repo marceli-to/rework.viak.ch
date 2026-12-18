@@ -20,6 +20,11 @@ import '../../../css/cookie-consent.css';
  *   that page, shut, and the link landed at the top. `#datenschutz` opens it
  *   (`x-ui.collapsible`, `opensOn`); [[SiteUrl::privacy]] is the same string.
  *
+ * - **The bar's sentence** (2026-12-18, [[19-conversion-tracking]]): legacy's
+ *   promised that tracking starts only with consent, which advanced Consent
+ *   Mode does not keep: its tags ping cookieless before a choice. It speaks
+ *   of cookies now, which holds.
+ *
  * The Meta pixel ignoring consent (finding 3) is the container's to fix, not
  * this file's: a GTM tag is told which consent it waits for.
  */
@@ -67,7 +72,7 @@ export default function cookieConsent() {
 				de: {
 					consentModal: {
 						title: 'Verwendung von Cookies',
-						description: `Unsere Website verwendet Tracking-Cookies, um zu verstehen, wie du mit ihr interagierst. Das Tracking wird nur aktiviert, wenn du ausdrücklich zustimmst. Mehr dazu in der <a href="${privacy}">Datenschutzerklärung</a>.`,
+						description: `Unsere Website verwendet Tracking-Cookies, um zu verstehen, wie du mit ihr interagierst. Cookies für Analyse und Werbung setzen wir nur mit deiner Zustimmung. Mehr dazu in der <a href="${privacy}">Datenschutzerklärung</a>.`,
 						acceptAllBtn: 'Akzeptieren',
 						acceptNecessaryBtn: 'Ablehnen',
 						showPreferencesBtn: 'Einstellungen',

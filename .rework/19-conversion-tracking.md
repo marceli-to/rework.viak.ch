@@ -291,7 +291,8 @@ A review of the cookie banner in three points, passed on by Christoph on
 2026-12-18 to be kept with this work. **Decided the same day what of it is
 wanted** (*Decided 2026-12-18*, under each point), **and the way to the
 policy and the map built that day on the branch `footer-privacy`** (*As
-built*, at the end; the boxes ticked below). Each point was checked the same
+built*, at the end; the boxes ticked below). The bar's sentence was built
+after, on master. Each point was checked the same
 day against the code and the live page (`/de/kontakt`, fetched 2026-12-18).
 Two hold; the first does not hold as written.
 
@@ -389,10 +390,13 @@ category.
 
 Turnstile was not in the review; it is listed so the table is whole.
 
-- [ ] **The sentence** on the bar (`consentModal.description`): the review's
+- [x] **The sentence** on the bar (`consentModal.description`): the review's
   wording is true in either Consent Mode, since it speaks of cookies, not of
   tracking. **Decided 2026-12-18: this sentence**, *«Cookies für Analyse und
-  Werbung setzen wir nur mit deiner Zustimmung.»*
+  Werbung setzen wir nur mit deiner Zustimmung.»* **Built the same day**, in
+  place of the second sentence; the first (*«Unsere Website verwendet
+  Tracking-Cookies…»*) and the link stay. `ContactPageTest` holds it, in the
+  source and in the served bundle.
 - **Advanced or basic Consent Mode. Decided 2026-12-18 (Christoph): it stays
   advanced.** Basic (the container held back until a choice) would make
   today's sentence true and send Google nothing before a choice. What
@@ -421,8 +425,9 @@ Turnstile was not in the review; it is listed so the table is whole.
 
 - Code, small, **built on `footer-privacy`**: the anchors with the banner's
   link on one, the collapsible's title, the footer's links, the map on a
-  click. **Still to build**: the bar's sentence and the banner's wording for
-  Meta, both strings in `cookie-consent.js`.
+  click. **And the bar's sentence**, built after both branches were merged.
+  **Still to settle**: the banner's wording for Meta, with the policy's round
+  of changes (one word in both).
 - **`public/build` and the `tracking-events` branch**: the banner's link is
   JavaScript, so `footer-privacy` rebuilt the bundle (`site-*.js` and the
   manifest; the CSS came out the same). `tracking-events` had not built when

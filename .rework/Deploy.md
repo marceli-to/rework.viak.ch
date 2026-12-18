@@ -454,7 +454,8 @@ app's own host before the switch.
   `config('session.lifetime')`: 120 is what the doc assumes.
 - **The pull with the footer's links and the map on a click** (branch
   `footer-privacy`, 2026-12-18, `19-conversion-tracking.md` *The banner and
-  the Datenschutzerklärung*; **not merged when this was written**) needs only
+  the Datenschutzerklärung*; merged the same day, and pulled with the
+  tracking events below, in one go) needs only
   the usual: no migration, no new setting, and the bundle is committed.
   Check:
   `curl -s https://visualisierungs-akademie.ch/de/kontakt | grep -c '<script[^>]*src="https://maps.googleapis.com'`
@@ -463,7 +464,19 @@ app's own host before the switch.
   reads 1. Then in a browser, once each: *Karte laden* on Kontakt draws the
   map (the first time the real key is used this way), and the cookie banner's
   *Datenschutzerklärung*, in a private window, opens *Impressum und
-  Datenschutz* at the policy.
+  Datenschutz* at the policy. The bar reads *«Cookies für Analyse und Werbung
+  setzen wir nur mit deiner Zustimmung.»*
+- **The pull with the tracking events** (branch `tracking-events`,
+  2026-12-18, `19-conversion-tracking.md` *As built*, phase 1) needs only the
+  usual: no migration, no new setting. Nothing counts differently until the
+  container reads the new events. Check in a browser on the live site, the
+  banner accepted, with `dataLayer.filter(e => e.event)` in the console after
+  each: a course page holds `view_item`; *In den Warenkorb* adds
+  `add_to_cart`; the address step `begin_checkout`, once per tab. And in the page's
+  source, a returning visitor's `gtag('consent', 'update', …)` stands right
+  after the defaults, before any push. `generate_lead` (it mails VIAK),
+  `sign_up`, `newsletter_signup` and `purchase` with `user_data` are seen
+  with the first real ones, not made up for the check.
 - **The old app** stays in the visualisierungs-akademie.ch subscription as the
   rollback for a few weeks after the cutover. Then: a dump of its database and
   a zip of its storage kept, the folder and database removed, with the shop

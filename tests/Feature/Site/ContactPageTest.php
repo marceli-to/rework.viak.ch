@@ -148,3 +148,22 @@ it('sends the cookie banner’s link to the policy itself, in the bundle that is
 
 	expect(file_get_contents(public_path('build/'.$manifest['resources/js/site/site.js']['file'])))->toContain($privacy);
 });
+
+/**
+ * The bar promised that tracking runs only with consent, which advanced
+ * Consent Mode does not keep: Google's tags ping cookieless before a choice.
+ * The sentence decided 2026-12-18 speaks of cookies, which holds either way
+ * ([[19-conversion-tracking]], *The banner promises more than the site does*).
+ */
+it('says on the cookie banner what consent decides, in the bundle that is served too', function () {
+	$sentence = 'Cookies für Analyse und Werbung setzen wir nur mit deiner Zustimmung.';
+	$manifest = json_decode(file_get_contents(public_path('build/manifest.json')), true);
+	$bundle = file_get_contents(public_path('build/'.$manifest['resources/js/site/site.js']['file']));
+
+	expect(file_get_contents(resource_path('js/site/components/cookie-consent.js')))
+		->toContain($sentence)
+		->not->toContain('nur aktiviert, wenn du ausdrücklich zustimmst');
+
+	expect($bundle)->toContain($sentence)
+		->not->toContain('nur aktiviert, wenn du ausdrücklich zustimmst');
+});
