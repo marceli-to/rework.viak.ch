@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Models\LicenceProduct;
 use App\Models\Software;
+use App\Support\AnalyticsItem;
 use App\Support\LicenceFilter;
 use App\Support\SiteUrl;
 use Illuminate\Database\Eloquent\Builder;
@@ -75,7 +76,11 @@ class LicenceController extends Controller
 			return redirect(SiteUrl::licence($product), 301);
 		}
 
-		return view('site.licences.show', ['software' => $software]);
+		return view('site.licences.show', [
+			'software' => $software,
+			// `view_item`, the listed licences as the items ([[AnalyticsItem]]).
+			'viewItem' => AnalyticsItem::viewItem(AnalyticsItem::licences($software->products)),
+		]);
 	}
 
 	/** @return Builder<LicenceProduct> listed, under a published software */

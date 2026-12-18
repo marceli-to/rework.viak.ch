@@ -168,3 +168,26 @@ it('takes an address the list never held off it without complaint', function () 
 it('refuses to build the real client without a key', function () {
 	new Mailchimp('', '', '');
 })->throws(RuntimeException::class, 'not configured');
+
+/** `newsletter_signup` for Google ([[Tracking]], [[19-conversion-tracking]]). */
+it('counts a signup Mailchimp took, and not one it refused or a bot’s', function () {
+	$this->post('/de/newsletter', ['firstname' => 'Anna', 'name' => 'Muster', 'email' => 'anna@example.test']);
+	$this->get('/de')->assertSee('"event":"newsletter_signup"', false);
+
+	$this->post('/de/newsletter', ['firstname' => 'Anna', 'name' => 'Muster', 'email' => 'bot@example.test', 'website' => 'x']);
+	$this->get('/de')->assertDontSee('newsletter_signup', false);
+
+	app()->instance(NewsletterList::class, new class implements NewsletterList
+	{
+		public function subscribe(string $email, string $firstName, string $lastName): void
+		{
+			throw new RuntimeException('Mailchimp said no');
+		}
+
+		public function unsubscribe(string $email): void {}
+	});
+
+	$this->post('/de/newsletter', ['firstname' => 'Anna', 'name' => 'Muster', 'email' => 'refused@example.test'])
+		->assertSessionHas('newsletter', 'sent');
+	$this->get('/de')->assertDontSee('newsletter_signup', false);
+});

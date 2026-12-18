@@ -56,6 +56,7 @@
 <x-layout.site
 	:title="$text('seo_title') ?: $title"
 	heading="Angebote"
+	:tracking="[$viewItem]"
 	:description="$software->getTranslation('seo_description', $locale, false) ?: null"
 	:keywords="$software->getTranslation('seo_tags', $locale, false) ?: null"
 	:image="$og ? '/storage/uploads/'.$og->file : null"

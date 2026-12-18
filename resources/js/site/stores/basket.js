@@ -1,5 +1,7 @@
 import Alpine from 'alpinejs';
 
+import { ecommerce } from '../tracking';
+
 /**
  * The basket, as far as the browser is concerned ([[06-bookings]]).
  *
@@ -112,13 +114,17 @@ export default {
 		this.rentalFor = null;
 	},
 
-	add(uuid, rental = false) {
+	async add(uuid, rental = false) {
 		if (this.has(uuid)) return;
 		this.items.push({ event: uuid, rental });
 		this.persist();
 		this.confirmed = true;
 
-		return this.price();
+		await this.price();
+
+		// `add_to_cart` once the server priced it, with the course and the
+		// laptop as it sees them ([[19-conversion-tracking]]).
+		ecommerce('add_to_cart', this.pricing?.items?.find((item) => item.event.uuid === uuid)?.analytics);
 	},
 
 	remove(uuid) {
@@ -134,7 +140,7 @@ export default {
 	 * *In den Warenkorb* on a software page. The same licence for the same
 	 * host again adds to its quantity rather than making a second line.
 	 */
-	addLicence(variant, quantity, host = null) {
+	async addLicence(variant, quantity, host = null) {
 		const line = this.licences.find((l) => l.variant === variant && l.host === host);
 
 		if (line) {
@@ -146,7 +152,43 @@ export default {
 		this.persist();
 		this.confirmedLicence = true;
 
-		return this.price();
+		await this.price();
+
+		// `add_to_cart` with what was added, not the line it joined.
+		const priced = this.pricing?.licences?.find((l) => l.variant === variant && l.host === host);
+		if (priced) ecommerce('add_to_cart', [{ ...priced.analytics, quantity }]);
+	},
+
+	/**
+	 * `begin_checkout`, from the address step ([[19-conversion-tracking]]).
+	 * Once per basket: the step is reloaded by every address added in its
+	 * dialog and visited again on the way back from payment, and GA4 would
+	 * count each. What was sent is kept for the tab; `clear()` forgets it.
+	 */
+	async beginCheckout() {
+		if (!this.count) return;
+
+		const basket = JSON.stringify({ items: this.items, licences: this.licences });
+
+		try {
+			if (window.sessionStorage.getItem('viak.begin_checkout') === basket) return;
+		} catch {
+			// No storage: counted on every visit, which is the lesser loss.
+		}
+
+		if (!this.pricing) await this.price();
+		if (!this.pricing) return;
+
+		ecommerce('begin_checkout', [
+			...this.pricing.items.flatMap((item) => item.analytics),
+			...this.pricing.licences.map((line) => line.analytics),
+		]);
+
+		try {
+			window.sessionStorage.setItem('viak.begin_checkout', basket);
+		} catch {
+			// See above.
+		}
 	},
 
 	removeLicence(variant, host = null) {
@@ -188,6 +230,12 @@ export default {
 	},
 
 	clear() {
+		try {
+			window.sessionStorage.removeItem('viak.begin_checkout');
+		} catch {
+			// See beginCheckout().
+		}
+
 		this.items = [];
 		this.licences = [];
 		this.code = null;

@@ -213,3 +213,15 @@ it('takes a token once, even when Cloudflare would take it again', function () {
 	Http::assertSentCount(1);
 	Mail::assertQueuedCount(1);
 });
+
+/** `generate_lead` for Google ([[Tracking]], [[19-conversion-tracking]]): a sent message, not a bot's. */
+it('counts a sent message as a lead, once, and a bot’s not at all', function () {
+	$this->post('/de/kontakt', contactPayload());
+
+	$this->get('/de/kontakt')->assertSee('"event":"generate_lead","form_name":"kontakt"', false);
+	$this->get('/de/kontakt')->assertDontSee('generate_lead', false);
+
+	$this->post('/de/kontakt', contactPayload(['website' => 'https://spam.example']));
+
+	$this->get('/de/kontakt')->assertDontSee('generate_lead', false);
+});

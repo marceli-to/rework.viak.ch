@@ -19,6 +19,7 @@ from the one `purchase` event to the soft conversions (Christoph, 2026-12-17).
 | Not readable yet | GA4 (access is being set up), Meta's Events Manager |
 | Decided 2026-12-17 (Christoph) | one Ads account; one `Kauf` at the whole net value; enhanced conversions yes; **Meta ads run, on and off, so Meta gets its events with this work**; the Firmenschulung enquiry stays secondary; the newsletter signup is a soft conversion (*Decisions* 1 to 5, 7) |
 | Waiting on | decision 6, which GA4 property stays: answerable once GA4 can be read |
+| Built 2026-12-18 | **the app's events** (*What the app still has to push*, *As built*): `generate_lead`, `newsletter_signup`, `sign_up`, `add_to_cart`, `begin_checkout`, `view_item`, and `purchase` with the hashed address. Branch `tracking-events`. And a saved consent is restored before anything is pushed, which `purchase` lacked |
 | Noted 2026-12-18 | a review of the cookie banner: its wording, a permanent link to the policy and the settings, Google Maps and Adobe Fonts loading unasked (*The banner and the Datenschutzerklärung*, below). **Not built, nothing decided** |
 
 ## What is set up today (measured 2026-12-17)
@@ -30,7 +31,7 @@ from the one `purchase` event to the soft conversions (Christoph, 2026-12-17).
 | Consent Mode v2, all four signals `denied` by default, the banner grants per category | built, live (`tracking/head.blade.php`, `cookie-consent.js`); the live page sends it |
 | The container `GTM-M3L7WVP` in `<head>`, production only | live, the homepage loads it |
 | `purchase` in `dataLayer` on the confirmation page: once per order, net value, `transaction_id`, items with `item_category` Kurs / Laptop / Lizenz | built 2026-12-14 ([[PurchaseEvent]]). **Nothing in the container reads it** |
-| `generate_lead`, `sign_up`, `add_to_cart`, `begin_checkout`, `view_item` | **not built**. The site pushes no soft conversion at all |
+| `generate_lead`, `sign_up`, `add_to_cart`, `begin_checkout`, `view_item`, `newsletter_signup` | ~~**not built**~~ **built 2026-12-18** (*As built*, below). Nothing in the container reads them yet |
 | First-party attribution (`gclid`, `utm_*` kept with the checkout, `11-tracking.md` step 3) | ~~**not built**. Every day without it is unrecoverable~~ **built 2026-12-18** ([[Attribution]]; `11-tracking.md`, *Step 3 as built*) |
 | *Wie bist Du auf uns aufmerksam geworden?* | built, counted in the dashboard |
 | Old URLs keep `gclid` and `utm_*` through their 301 | built ([[OldSiteRedirects]]); `/de/kurse?gclid=…` checked |
@@ -204,21 +205,21 @@ means a paid subscription.
 No client input needed except decisions 2 and 3. Tests beside
 `tests/Feature/Site/TrackingTest.php`.
 
-- [ ] **A flashed event**, rendered once by the site layout: a small
+- [x] **A flashed event**, rendered once by the site layout: a small
   `Tracking::push()` into the session that the next page turns into a
   `dataLayer.push`, the way [[CheckoutSession]] hands over `purchase`. The
   three below use it.
-- [ ] `generate_lead` from [[ContactController]] and [[TrainingController]].
+- [x] `generate_lead` from [[ContactController]] and [[TrainingController]].
   **Not on the honeypot branch**: both answer `sent` to a bot too, so the
   event needs its own flag, not the existing flash.
-- [ ] `newsletter_signup` from [[NewsletterController]], the same way: not on
+- [x] `newsletter_signup` from [[NewsletterController]], the same way: not on
   the honeypot branch, and not when Mailchimp refused the address, which the
   visitor is thanked for all the same.
-- [ ] `sign_up` from [[RegisterResponse]]. An account VIAK creates in the
+- [x] `sign_up` from [[RegisterResponse]]. An account VIAK creates in the
   dashboard, or an invitation accepted, is not one.
-- [ ] `add_to_cart` in `site/stores/basket.js` (`add()`, `addLicence()`), with
+- [x] `add_to_cart` in `site/stores/basket.js` (`add()`, `addLicence()`), with
   the item as `/api/basket/price` returns it.
-- [ ] `begin_checkout` on the address step, `view_item` on the course and the
+- [x] `begin_checkout` on the address step, `view_item` on the course and the
   licence page.
 - [x] **Step 3 of `11-tracking.md`** (built 2026-12-18, *Step 3 as built*
   there): `gclid`, `gbraid`, `wbraid`, `fbclid`, `msclkid`, `utm_*`, the
@@ -227,7 +228,7 @@ No client input needed except decisions 2 and 3. Tests beside
   buyers who refuse cookies, and what a later offline import into Ads would
   be built from. It remembers a visit for two hours, not a click for ninety
   days.
-- [ ] **Enhanced conversions** (decided 2026-12-17): `purchase` carries
+- [x] **Enhanced conversions** (decided 2026-12-17): `purchase` carries
   `user_data.sha256_email_address`, the buyer's address trimmed, lower-cased
   and hashed on the server, so the plain address never sits in `dataLayer`
   where every tag of the container could read it. Google's tags send it only
@@ -242,6 +243,46 @@ No client input needed except decisions 2 and 3. Tests beside
   new tag can be watched there only with a real order. Either a flag that
   lets staging load the container (with GA4's developer-traffic filter on),
   or one real test order, by invoice, cancelled in the dashboard afterwards.
+
+## As built (2026-12-18)
+
+Branch `tracking-events`. **Nothing counts differently until the container
+reads these** (phase 3): today it reads `purchase` and nothing else.
+
+| Event | Stated by | Pushed on | Carries |
+|---|---|---|---|
+| `generate_lead` | [[ContactController]], [[TrainingController]], after the mail went | the page the form redirects to | `form_name`: `kontakt` / `firmenschulung` |
+| `newsletter_signup` | [[NewsletterController]], once Mailchimp took the address | the homepage | nothing else |
+| `sign_up` | [[RegisterResponse]] | the page the registration lands on | `method: email` |
+| `view_item` | [[CourseController]], [[LicenceController]], [[SoftwareController]] | the page itself, as it renders | the course's dates that take a booking; on the licence page and the Angebot, the software's own listed licences (not its plugins'). No `value`: none of them is *the* one viewed |
+| `add_to_cart` | `site/stores/basket.js` | after the server priced the basket | the course and its laptop, or the licence with the quantity added; `value` at list price |
+| `begin_checkout` | `basket.js`, from the address step | once per basket and tab (`sessionStorage`), since the step reloads with every address added | the whole basket |
+| `purchase` | as before ([[PurchaseEvent]]) | the confirmation page | plus `user_data.sha256_email_address` |
+
+- **One item shape** ([[AnalyticsItem]]) for all four e-commerce events,
+  `item_id` the event's number, the SKU or `laptop`, so a *viewed, not
+  bought* list matches. `/api/basket/price` carries each line's items
+  (`analytics`), so the browser never builds one.
+- **[[Tracking]]**: `push()` into the session, `pull()` by
+  `tracking/events.blade.php` in the site layout's `<head>`, a page's own
+  through the layout's `tracking` prop. Taken, not read: a reload pushes
+  nothing twice. A honeypot's `sent`, or a refused newsletter address, pushes
+  nothing.
+- **The hash**: trimmed, lower-cased, for `gmail.com` / `googlemail.com`
+  without the dots before the `@` (Google's normalisation), SHA-256 hex.
+  The policy's sentence about it is still owed, **before** a tag sends it.
+- **Consent restored before anything is pushed.** Found on the way: the
+  banner's script is a module and runs after the page's inline pushes, so a
+  returning visitor's `purchase` reached the container with every signal
+  `denied`. Google's tags then sent it cookieless, and a Meta tag waiting
+  for `ad_storage` would not have fired at all. `tracking/head.blade.php`
+  now reads the banner's cookie and sends the update right after the
+  defaults; an expired cookie counts as none. A visitor's **first** choice
+  is still made after the page's pushes: the Meta base tag on
+  `consent_update` (phase 3) covers the page view, an event on that very
+  page is lost to Meta.
+- To check on the live site after the deploy (phase 1): each action, then
+  `dataLayer` in the console.
 
 ## The banner and the Datenschutzerklärung (noted 2026-12-18)
 

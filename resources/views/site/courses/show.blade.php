@@ -39,6 +39,7 @@
 <x-layout.site
 	:title="$title"
 	heading="Kurse"
+	:tracking="[$viewItem]"
 	:description="$course->getTranslation('seo_description', $locale, false) ?: null"
 	:keywords="$course->getTranslation('seo_tags', $locale, false) ?: null"
 	:image="$og ? '/storage/uploads/'.$og->file : null"

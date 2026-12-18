@@ -213,7 +213,7 @@ class CheckoutController extends Controller
 
 		CheckoutSession::clear();
 		CheckoutSession::setOutcome($basket->hasCourses(), $order, $payment);
-		CheckoutSession::setPurchase(PurchaseEvent::from($basket, $record, $order));
+		CheckoutSession::setPurchase(PurchaseEvent::from($basket, $record, $order, $user->email));
 
 		// Read back, not taken from the order: a fresh invoice carries its
 		// status as the database defaulted it, not as a model attribute.

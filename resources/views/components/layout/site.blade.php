@@ -32,6 +32,8 @@
 	'noindex' => false,
 	// What the page is about, as JSON-LD nodes ([[StructuredData]]).
 	'schema' => [],
+	// dataLayer events the page states as it renders, e.g. `view_item` ([[Tracking]]).
+	'tracking' => [],
 ])
 
 @php
@@ -134,6 +136,7 @@
 	<meta name="format-detection" content="telephone=no">
 
 	<x-tracking.head />
+	<x-tracking.events :events="$tracking" />
 
 	<x-layout.fonts />
 	@vite(['resources/css/app.css', 'resources/js/site/site.js'])

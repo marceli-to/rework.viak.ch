@@ -296,3 +296,11 @@ it('refuses two different new passwords in German', function () {
 		'password_confirmation' => 'another-password',
 	])->assertSessionHasErrors(['password' => 'Die beiden Passwörter stimmen nicht überein.']);
 });
+
+/** `sign_up` for Google ([[RegisterResponse]], [[19-conversion-tracking]]): on the page the registration lands on. */
+it('counts a registration as a sign-up on the page it lands on, once', function () {
+	$this->post('/de/registration', registration())->assertRedirect('/de');
+
+	$this->get('/de')->assertSee('"event":"sign_up","method":"email"', false);
+	$this->get('/de')->assertDontSee('sign_up', false);
+});
