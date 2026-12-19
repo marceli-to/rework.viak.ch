@@ -1,10 +1,11 @@
 ---
 id: TASK-1
 title: Deploy the hardening (stage 2) to production
-status: To Do
+status: In Progress
 assignee:
   - '@christoph'
 created_date: '2026-12-19T09:26:21Z'
+updated_date: '2026-12-19T10:48:29Z'
 labels:
   - security
   - deploy
@@ -25,8 +26,14 @@ Stage 2 of the hardening (output filter of RichText, security headers with a CSP
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Production runs a master that contains `ccf7be87`
+- [x] #1 Production runs a master that contains `ccf7be87`
 - [ ] #2 Every check under *The pull with the hardening* in Deploy.md passes: each header exactly once, nosniff on a built asset, security.txt with a Contact and an Expires in the future, the CSP log filling
 - [ ] #3 The contact address in security.txt is confirmed
 - [ ] #4 The browser walk (homepage, Kontakt with map and Turnstile, a course video, the basket, the dashboard) shows nothing blocked and nothing changed
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-19: deployed to production with the nightly backup (c5f1c929, then 84b85453 with the route review). Checked by curl after it: all 145 sitemap URLs 200; HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy and the Report-Only CSP once each, no enforcing CSP; a built asset carries nosniff once; security.txt 200 with Contact hallo@visualisierungs-akademie.ch and Expires 2027-03-31; csp-2026-12-19.log has its first line. Not met: on pages from PHP X-Content-Type-Options comes twice (Laravel's and public/.htaccess's Header set, which does not replace it behind Plesk's FPM proxy). Same value, so harmless as the .htaccess comment says, but criterion 2 asks for once. Open: the contact address (3), the browser walk (4).
+<!-- SECTION:NOTES:END -->
