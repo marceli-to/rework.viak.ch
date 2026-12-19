@@ -846,7 +846,9 @@ app's own host before the switch.
      `https://visualisierungs-akademie.ch/sitemap.xml`. In the 3d-software.ch
      property, *Einstellungen → Adressänderung* to visualisierungs-akademie.ch:
      the whole domain moves, which is what the tool is for. It checks the
-     301s itself, so only after `port:check-shop-urls` passes.
+     301s itself, so only after `port:check-shop-urls` passes. **Sitemap
+     submitted (Oliver); the check passed on production 2026-12-19; the
+     address change is Oliver's** (TASK-35).
    - **The weeks after**: *Seiten* → *Nicht gefunden (404)* in both, and the
      rankings for *rhino*, *rhinoceros*, *zbrush*, *cinema 4d*, *enscape*,
      *twinmotion*. A few weeks of movement is the 301s settling; a page that
