@@ -7,7 +7,7 @@
 	The QR code is Fortify's own SVG, black on white, on a white square so it
 	scans on the page's background as well.
 --}}
-<x-layout.site title="Zwei-Faktor-Anmeldung einrichten" auth>
+<x-layout.site title="Zwei-Faktor-Anmeldung einrichten" auth secret>
 	<x-layout.article>
 		<x-slot:aside>
 			<h1 class="hidden font-bold text-teal sm:block">Zwei-Faktor-Anmeldung einrichten</h1>

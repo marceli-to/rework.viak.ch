@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\TrustedBrowsers;
 use App\Support\TwoFactorSetupLink;
 use Database\Factories\UserFactory;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -287,3 +288,22 @@ it('keeps Fortify’s own setup routes away, which would want the password alone
 	['GET', '/user/two-factor-secret-key'],
 	['DELETE', '/user/two-factor-authentication'],
 ]);
+
+it('loads no Tag Manager on the pages that show the key or the codes', function () {
+	config(['services.gtm.id' => 'GTM-M3L7WVP', 'security.two_factor.required_from' => now()->format('Y-m-d')]);
+	app()->detectEnvironment(fn () => 'production');
+	$admin = User::factory()->admin()->create();
+	$this->actingAs($admin);
+
+	$setup = $this->get(TwoFactorSetupLink::url($admin))->assertOk()->assertDontSee('googletagmanager.com', false);
+	// Outside `testing` the CSRF check runs again; the token is not what this is about.
+	$this->withoutMiddleware(ValidateCsrfToken::class)
+		->post('/zwei-faktor/einrichten', ['code' => totp($setup->viewData('secret'))])
+		->assertOk()
+		->assertDontSee('googletagmanager.com', false);
+
+	// The page that only says the rights rest is an ordinary one.
+	$this->actingAs(User::factory()->admin()->create())->get('/zwei-faktor')->assertSee('googletagmanager.com', false);
+
+	app()->detectEnvironment(fn () => 'testing');
+});

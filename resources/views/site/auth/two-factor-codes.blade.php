@@ -5,7 +5,7 @@
 
 	**New, no legacy page**: the article and button of the login page.
 --}}
-<x-layout.site title="Wiederherstellungscodes" auth>
+<x-layout.site title="Wiederherstellungscodes" auth secret>
 	<x-layout.article>
 		<x-slot:aside>
 			<h1 class="hidden font-bold text-teal sm:block">Wiederherstellungscodes</h1>
