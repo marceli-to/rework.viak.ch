@@ -13,7 +13,7 @@ work of its own, with a watch that runs for weeks after the cutover
 |---|---|
 | Built | `/llms.txt`; `/robots.txt` by environment; JSON-LD on every public page ([[StructuredData]]); the shop's URLs by article number and the old WordPress URLs in one 301; `noindex` on the sign-in and checkout screens; alt texts; a title and a description for search on the licence pages, with a fallback that says *kaufen* and a price, and a title for search on the Angebot (2026-12-17, not deployed) |
 | Waiting | the Angebot pages' text (`Open-Questions.md` #84), titles and descriptions (#85; #87: Oliver's texts), the ads' final URLs (#86) |
-| Running | the rankings in Semrush, weekly until the end of January 2027 (*Watching the rankings*); Search Console (`Deploy.md`, *Search Console, around the switch*), its baseline for visualisierungs-akademie.ch exported (*Search Console baseline*), 3d-software.ch's not yet |
+| Running | the rankings in Semrush, weekly until the end of January 2027 (*Watching the rankings*); Search Console (`Deploy.md`, *Search Console, around the switch*), its baseline for visualisierungs-akademie.ch exported (*Search Console baseline*); 3d-software.ch's property holds nothing before 2026-12-16, so Semrush is its before |
 | Not measured | Core Web Vitals |
 
 ## `/llms.txt` — 2026-10-30
@@ -365,7 +365,10 @@ Tracking*; Google Switzerland, German, desktop; weekly since 2024-05-29,
 
 **The baseline**, the shop on 2026-12-13, the day before the switch: *rhino*
 1, *rhinoceros* 6, *twinmotion* 2, *zbrush* 3, *rendering software* 15,
-*vray cloud* 20 (17 of the 54 in the top 100). **On 2026-12-16 the new domain
+*vray cloud* 20 (17 of the 54 in the top 100). All 54 with position, kind
+of result (four of the top places are AI overviews) and ranking URL, as
+Semrush exports *Rankings Overview* for that day (Christoph, 2026-12-19):
+`history/semrush-2026-12-13/3d-software.ch.csv`. **On 2026-12-16 the new domain
 has none of the four product names yet**: two days in, Google still shows the
 shop's URLs. Already there: *sketchup* 10 and *adobe after effects* 7 (both
 on their *Was ist …?* page), *after effects* 5, *visualisierung software* 13
@@ -402,8 +405,14 @@ the last two of the 91 days are after the switch, too few to move the sums.
 The CSVs as Google wrote them are in
 `history/search-console-2026-12-17/visualisierungs-akademie.ch/` (*Chart*
 per day, *Queries*, *Pages*, countries, devices, search appearance).
-**3d-software.ch is not exported yet** (`Deploy.md`, *Search Console, around
-the switch*).
+**3d-software.ch has no Search Console baseline.** Its domain property,
+`sc-domain:3d-software.ch`, was created for the switch; on 2026-12-17 it gave
+Windsor no rows. On 2026-12-19, through Windsor, 2026-09-16 to 2026-12-15
+(web; per day, per page, per query) are all empty, and the last 14 days hold
+only 2026-12-16 (1 click, 155 impressions) and 2026-12-17 (2, 318): the
+property has data from when it was set up, not before. **The before for
+3d-software.ch is Semrush's** (*Watching the rankings*, the shop on
+2026-12-13, `history/semrush-2026-12-13/`).
 
 | | |
 |---|---|

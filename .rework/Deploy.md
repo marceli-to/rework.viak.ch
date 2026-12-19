@@ -831,8 +831,10 @@ app's own host before the switch.
      keeps 16 months, so it can still be pulled after the switch, but not
      forever. **visualisierungs-akademie.ch done 2026-12-17**
      (`history/search-console-2026-12-17/`, `18-seo.md`, *Search Console
-     baseline*); **3d-software.ch still to do**, into a folder of its own
-     beside it.
+     baseline*); **3d-software.ch has none**: its domain property was
+     created for the switch and holds data only from 2026-12-16 (Windsor,
+     2026-12-19), so its before is Semrush's (`18-seo.md`, *Watching the
+     rankings*).
    - **After**: in the visualisierungs-akademie.ch property, submit
      `https://visualisierungs-akademie.ch/sitemap.xml`. In the 3d-software.ch
      property, *Einstellungen → Adressänderung* to visualisierungs-akademie.ch:
