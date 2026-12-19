@@ -1,11 +1,11 @@
 ---
 id: TASK-1
 title: Deploy the hardening (stage 2) to production
-status: In Progress
+status: Done
 assignee:
   - '@christoph'
 created_date: '2026-12-19T09:26:21Z'
-updated_date: '2026-12-19T11:06:39Z'
+updated_date: '2026-12-19T11:08:58Z'
 labels:
   - security
   - deploy
@@ -29,7 +29,7 @@ Stage 2 of the hardening (output filter of RichText, security headers with a CSP
 - [x] #1 Production runs a master that contains `ccf7be87`
 - [x] #2 Every check under *The pull with the hardening* in Deploy.md passes: each header exactly once, nosniff on a built asset, security.txt with a Contact and an Expires in the future, the CSP log filling
 - [x] #3 The contact address in security.txt is confirmed
-- [ ] #4 The browser walk (homepage, Kontakt with map and Turnstile, a course video, the basket, the dashboard) shows nothing blocked and nothing changed
+- [x] #4 The browser walk (homepage, Kontakt with map and Turnstile, a course video, the basket, the dashboard) shows nothing blocked and nothing changed
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -42,4 +42,12 @@ Stage 2 of the hardening (output filter of RichText, security headers with a CSP
 2026-12-19, later: Christoph, asked again: the address is hallo@viak.ch. security.txt now names it (site.security_contact), the Kontakt page and the structured data keep hallo@visualisierungs-akademie.ch. The double nosniff fixed in public/.htaccess (Header unset, then Header always set).
 
 2026-12-19, e8438923 on production: every header on /de, /de/kontakt, /up and /login exactly once (nosniff too, the .htaccess fix works), a built asset carries nosniff once, security.txt names mailto:hallo@viak.ch with Expires 2027-03-31, csp-2026-12-19.log has 6 lines. Left: the browser walk (4).
+
+2026-12-19: Christoph walked the site in the browser (homepage, Kontakt with map and Turnstile, a course video on blender-einfuhrungskurs, the basket, the dashboard): everything worked.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Stage 2 of the hardening runs on production since 2026-12-19 (c5f1c929, with the nightly backup; e8438923 with two corrections). Corrections after the first deploy: security.txt names hallo@viak.ch (site.security_contact, Christoph), the Kontakt page keeps hallo@visualisierungs-akademie.ch; public/.htaccess sends nosniff once on pages from PHP (Header unset plus Header always set; a plain set left Laravel's copy beside Apache's behind Plesk's PHP-FPM). Verified by curl: every security header once on /de, /de/kontakt, /up, /login, nosniff once on a built asset, CSP only as Report-Only, security.txt with Contact and Expires 2027-03-31, all 145 sitemap URLs 200, the CSP log filling. Browser walk by Christoph without findings. Follow-up: TASK-11 reads the CSP reports and enforces the policy after two weeks.
+<!-- SECTION:FINAL_SUMMARY:END -->
