@@ -170,7 +170,14 @@ Project Room's step (`../projects.nightnurse.ch/.rework/15-mcp.md`, commit
 - Tests: `tests/Feature/Mcp/McpOAuthTest.php` (metadata and the 401 header,
   registration allowlist, the full code/PKCE/token/refresh round trip with a
   tool call, the gate both ways, the consent screen, *Verbundene Apps*). They
-  generate Passport keys if missing.
+  generate Passport keys if missing. Since 2026-12-19 also the sign-in through
+  the code (TASK-9 #6): password alone reaches `/login/code` and no consent, a
+  wrong code nothing, the right one carries the browser back to the consent
+  and on to a tool call; an admin without a second factor after the switch
+  date is sent to set it up and sees *Nicht verfügbar*. Seen live the same
+  day: Christoph's connector on production signed in with a code (a trusted
+  browser made 17:01:32, the connection 17:04) and `upcoming-events`
+  answered at 17:07.
 - **Deploy**: `passport:keys` once per server, kept across deploys
   (`Deploy.md`, *Every deploy* and *After the pull of 2026-11-26*).
 

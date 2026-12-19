@@ -1,11 +1,11 @@
 ---
 id: TASK-9
 title: Two-factor sign-in for admins
-status: In Progress
+status: Done
 assignee:
   - '@christoph'
 created_date: '2026-12-19T09:26:30Z'
-updated_date: '2026-12-19T15:40:41Z'
+updated_date: '2026-12-19T16:15:58Z'
 labels:
   - security
   - dashboard
@@ -31,7 +31,7 @@ Admins sign in with a password alone, and an admin account reaches every custome
 - [x] #3 After a correct code the browser is trusted for 30 days: there the password alone signs in; the profile lists trusted browsers and forgets one or all; a new password or second factor forgets all
 - [x] #4 A setting makes two-factor a must for admins from a date; from then an admin without it keeps the role but it grants nothing, and is never sent to set it up with the password alone
 - [x] #5 An admin whose rights rest sets it up through a link mailed to the account's address, and has the rights back at once
-- [ ] #6 The MCP OAuth sign-in goes through the same two-factor step
+- [x] #6 The MCP OAuth sign-in goes through the same two-factor step
 - [x] #7 Tests cover setup, sign-in with and without a code, the trusted browser, recovery codes, the switch and the mailed setup link
 - [x] #8 17-mcp.md and 21-security.md say what was built; VIAK has named the day it becomes a must
 - [x] #9 Until the date every admin without two-factor sees a dashboard banner with the date and a link to the profile; the Benutzer list shows who has it
@@ -72,4 +72,12 @@ Full suite on a2607bb2 + the test fix: all green (1892, 2 skipped; the one red w
 Verified 2026-12-19: suite 1910 passed, 2 skipped; in Chrome: remember cookie 30 days, a reopened browser without its session cookie is still signed in, Vergessen of this browser signs it out at the next click, signing in again asks the code and is remembered again.
 
 Deployed 2026-12-19 (d3b0015d), TWO_FACTOR_REQUIRED_FROM=2026-12-23 in production's .env (backup .env.bak-two-factor-20261219), two-factor:remind run by hand: announcement queued and sent to Marcel Stadelmann, Güneş Direk, Christoph Deiters, Oliver Baumberger. First migrate failed on MariaDB's explicit_defaults_for_timestamp=0 (second timestamp NOT NULL); the three users columns it had added were empty and dropped, the migrations moved to dateTime (Deploy.md). Checks: 145 sitemap URLs 200, /login/code, /zwei-faktor, /dashboard redirect guests to /login, no new production.ERROR. Open: #6 (no test walks OAuth through the code).
+
+2026-12-19: #6 tested and seen live. McpOAuthTest: an admin with a second factor goes authorize -> /login -> /login/code (password alone: no consent, wrong code: nothing) -> back to the consent -> token -> upcoming-events; an admin without a second factor after the switch date is sent to /zwei-faktor and sees Nicht verfügbar. Mcp + Accounts tests 126 passed, Pint clean. Live on production: Christoph's claude.ai org connector signed in with a code (trusted browser 17:01:32), connected 17:04, tools/call upcoming-events 200 at 17:07 (storage/logs/mcp-2026-12-19.log).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Admins sign in with an authenticator app (or a recovery code) after the password; a browser that gave a code is trusted for 30 days and stays signed in only while trusted. From the switch date, TWO_FACTOR_REQUIRED_FROM=2026-12-23 on production, an admin without a second factor keeps the role but it grants nothing until they set it up through a mailed link. The claude.ai connector's OAuth sign-in goes through the same code, personal MCP tokens need a code and last 90 days, and the four admins got the announcement, with reminders a day before. Deployed 2026-12-19 (d3b0015d). Verified: suite 1910 passed; clicked through in Chrome; the OAuth path through the code tested (McpOAuthTest) and seen on production with Christoph's connector. Follow-up, outside this task: by 2026-12-23 Marcel, Güneş and Oliver must have set up their second factor; Marcel's personal token «Studio Mac» ends 90 days after the switch date.
+<!-- SECTION:FINAL_SUMMARY:END -->

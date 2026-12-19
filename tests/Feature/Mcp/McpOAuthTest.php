@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Models\User;
 use App\Support\Mcp\McpAccess;
+use App\Support\TrustedBrowsers;
+use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -12,6 +14,7 @@ use Laravel\Passport\ClientRepository;
 use Laravel\Passport\Passport;
 use Laravel\Passport\RefreshToken;
 use Laravel\Passport\Token;
+use PragmaRX\Google2FA\Google2FA;
 
 /**
  * OAuth for the MCP server's claude.ai connector ([[17-mcp]]): discovery,
@@ -129,6 +132,84 @@ it('runs the full code + PKCE flow, calls a tool with the token, and refreshes i
 		'client_id' => $clientId,
 		'refresh_token' => $tokens['refresh_token'],
 	])->assertOk()->assertJsonStructure(['access_token', 'refresh_token']);
+});
+
+/*
+ * The connector's sign-in goes through the same two-factor step as the site's
+ * (TASK-9 #6, [[21-security]] *Two-factor for admins*): the consent comes only
+ * after the code, and the code page carries the browser back to the consent.
+ */
+it('asks an admin with a second factor for the code before the consent', function () {
+	config(['security.two_factor.required_from' => null]);
+	$admin = User::factory()->admin()->withTwoFactor()->create();
+	$clientId = registerClaude();
+	$verifier = Str::random(64);
+	$challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
+	$authorize = '/oauth/authorize?'.authorizeQuery($clientId, $challenge);
+
+	$this->get($authorize)->assertRedirect(route('login'));
+
+	// The password alone reaches the code page, not the consent.
+	$this->post('/login', ['email' => $admin->email, 'password' => 'password'])
+		->assertRedirect(route('two-factor.login'));
+	$this->assertGuest();
+	$this->get($authorize)->assertRedirect(route('login'));
+
+	$this->post('/login/code', ['code' => '000000'])->assertSessionHasErrors('code');
+	$this->assertGuest();
+
+	$code = app(Google2FA::class)->getCurrentOtp(UserFactory::TWO_FACTOR_SECRET);
+	$signedIn = $this->post('/login/code', ['code' => $code])->assertRedirect();
+	$this->assertAuthenticatedAs($admin);
+
+	// Back to the consent it was bounced off (the query comes back sorted).
+	$back = (string) $signedIn->headers->get('Location');
+	parse_str((string) parse_url($back, PHP_URL_QUERY), $backQuery);
+	parse_str((string) parse_url($authorize, PHP_URL_QUERY), $sentQuery);
+	expect(parse_url($back, PHP_URL_PATH))->toBe('/oauth/authorize')
+		->and($backQuery)->toEqualCanonicalizing($sentQuery);
+
+	// The browser keeps the cookie the code trusted it with ([[RequireTrustedBrowser]]).
+	$this->withUnencryptedCookie(TrustedBrowsers::COOKIE, $signedIn->getCookie(TrustedBrowsers::COOKIE, decrypt: false)->getValue());
+	$consent = $this->get($authorize)->assertOk()->assertSee('Zugriff erlauben');
+	preg_match('/name="auth_token" value="([^"]+)"/', $consent->getContent(), $match);
+
+	$redirect = $this->post('/oauth/authorize', ['state' => 'xyz', 'client_id' => $clientId, 'auth_token' => $match[1]])
+		->assertRedirect()
+		->headers->get('Location');
+	parse_str((string) parse_url($redirect, PHP_URL_QUERY), $params);
+
+	$token = $this->postJson('/oauth/token', [
+		'grant_type' => 'authorization_code',
+		'client_id' => $clientId,
+		'redirect_uri' => CLAUDE_CALLBACK,
+		'code_verifier' => $verifier,
+		'code' => $params['code'],
+	])->assertOk()->json('access_token');
+
+	auth()->forgetGuards();
+	$this->app['session']->flush();
+
+	oauthMcp(['Authorization' => 'Bearer '.$token], 'tools/call', ['name' => 'upcoming-events', 'arguments' => []])
+		->assertOk()
+		->assertJsonPath('result.isError', false);
+});
+
+it('gives an admin without a second factor after the switch date no consent', function () {
+	config(['security.two_factor.required_from' => now()->subDay()->format('Y-m-d')]);
+	$admin = User::factory()->admin()->create();
+	$authorize = '/oauth/authorize?'.authorizeQuery(registerClaude(), str_repeat('a', 43));
+
+	$this->get($authorize)->assertRedirect(route('login'));
+
+	// Sent to set it up, not back to the connector ([[LoginResponse]]).
+	$this->post('/login', ['email' => $admin->email, 'password' => 'password'])
+		->assertRedirect(route('two-factor.required'));
+
+	$this->get($authorize)
+		->assertOk()
+		->assertSee('Nicht verfügbar')
+		->assertDontSee('Zugriff erlauben');
 });
 
 it('lets an admin in with an OAuth token', function () {
