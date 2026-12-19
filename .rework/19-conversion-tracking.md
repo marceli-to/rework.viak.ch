@@ -22,6 +22,7 @@ from the one `purchase` event to the soft conversions (Christoph, 2026-12-17).
 | Built 2026-12-18 | **the app's events** (*What the app still has to push*, *As built*): `generate_lead`, `newsletter_signup`, `sign_up`, `add_to_cart`, `begin_checkout`, `view_item`, and `purchase` with the hashed address. Branch `tracking-events`. And a saved consent is restored before anything is pushed, which `purchase` lacked |
 | Noted 2026-12-18 | a review of the cookie banner: its wording, a permanent link to the policy and the settings, Google Maps and Adobe Fonts loading unasked (*The banner and the Datenschutzerklärung*, below). **Decided the same day (Christoph), not built**: no link in the menu or a footer, the policy stays on Kontakt and the banner's link opens it; Consent Mode stays advanced and the bar's sentence changes |
 | **Published 2026-12-19, container version 15** *Conversion-Tracking Phase 3* | all of phase 3 (*Phase 3 as built*, below): GA4 for every new event, Meta's events with the consent check, the pixel counted on the page a visitor accepts on, the five secondary Ads tags, `Kauf`. Previewed accepted and refused the day before (phase 4). The served `gtm.js` read version 15 right after, with the six labels, the pixel's flag and `autoConfig`, and no UA id. **Rollback**: publish version 13 again |
+| **Published 2026-12-19, container version 16** *Erweiterte Conversions (Kauf)* | enhanced conversions on the Ads *Kauf* tag, with the customer data terms accepted in Ads (*2. Google Ads*, below). Rollback: version 15 |
 | Deployed 2026-12-18 | both branches and the bar's sentence, `f7d5f186` (phase 1; `Deploy.md` has the checks). **Nothing counts differently yet**: the container reads only `purchase` |
 | **Decided 2026-12-19 (Christoph, for VIAK)**, built, **live 2026-12-19** (production at 84b85453, checked on `/de/kontakt` and in `site-BxxP6O9a.js`) | the policy's round of changes as drafted: enhanced conversions in 11.11 yes; where a visit came from (new 8.4) kept **without consent, as long as the order or the account**; LinkedIn Ads struck; 8.1, one *Meta-Werbung* entry, 11.6 and the banner's *Notwendig* and *Marketing* as drafted (*What it comes to*, below). Enhanced conversions are switched on in Ads and Tag Manager only once this is online |
 | Built 2026-12-18, branch `footer-privacy` | of that review: **two links in the homepage's footer after all** (*Impressum*, *Datenschutz*; Christoph, later the same day, in place of *no link*), still no text link in the menu; the collapsible on Kontakt is *Impressum und Datenschutz* and opens for `#impressum` and `#datenschutz`; the banner's link goes to `#datenschutz`; LinkedIn beside Instagram and Facebook, in the footer and as the menu row's third icon; **the map on Kontakt asks Google on a click**. Not in it: the bar's sentence, the wording for Meta, the fonts |
@@ -563,14 +564,18 @@ change confirmed first. Created as **secondary**, so nothing changes yet.
   creates an action and returns its id, but has no field for its tag
   snippet, so the label a Tag Manager tag needs cannot be read through it
   (checked 2026-12-18). The phase 3 Ads tags wait for these labels.
-- [ ] Enhanced conversions: accept the customer data terms in the account and
+- [x] Enhanced conversions: accept the customer data terms in the account and
   switch them on for `Kauf`, method *Google Tag Manager*. **By hand**: Windsor
   has no action for either (checked 2026-12-19). Christoph's go the same day.
-  **The Tag Manager side is in workspace 17, not published** (2026-12-19):
-  variable 68 `DLV - user_data`, variable 69 `UPD - Kauf (sha256 email)`
-  (user-provided data, code mode, `{sha256_email_address}`), and tag 37 with
-  `enableEnhancedConversion` on that variable, nothing else changed. Its
-  version is published only once the policy's 11.11 is online.
+  **Done 2026-12-19**: Christoph switched them on in Ads; Windsor reads
+  `customer_conversion_tracking_setting_accepted_customer_data_terms` True.
+  **The Tag Manager side is published as version 16** *Erweiterte
+  Conversions (Kauf)* (2026-12-19, after the policy's 11.11 went live; rollback
+  version 15): variable 68 `DLV - user_data`, variable 69 `UPD - Kauf (sha256
+  email)` (user-provided data, code mode, `{sha256_email_address}`), and tag 37
+  with `enableEnhancedConversion` on that variable, nothing else changed. The
+  served gtm.js has `__awec` in code mode and `vtp_enableEnhancedConversion`.
+  Still to see: Ads' diagnostics for *Kauf* after the next real purchases.
 
 ### 3. Tag Manager
 
