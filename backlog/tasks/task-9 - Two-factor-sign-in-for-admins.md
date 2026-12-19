@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@christoph'
 created_date: '2026-12-19T09:26:30Z'
-updated_date: '2026-12-19T12:57:56Z'
+updated_date: '2026-12-19T13:25:39Z'
 labels:
   - security
   - dashboard
@@ -34,7 +34,7 @@ Admins sign in with a password alone, and an admin account reaches every custome
 - [ ] #6 The MCP OAuth sign-in goes through the same two-factor step
 - [x] #7 Tests cover setup, sign-in with and without a code, the trusted browser, recovery codes, the switch and the mailed setup link
 - [x] #8 17-mcp.md and 21-security.md say what was built; VIAK has named the day it becomes a must
-- [ ] #9 Until the date every admin without two-factor sees a dashboard banner with the date and a link to the profile; the Benutzer list shows who has it
+- [x] #9 Until the date every admin without two-factor sees a dashboard banner with the date and a link to the profile; the Benutzer list shows who has it
 - [x] #10 Each admin without two-factor gets a mail when the date is set, a week before and the day before
 - [x] #11 Setting up or removing a second factor sends a mail to the account's address
 - [x] #12 A personal MCP token is made only after a two-factor code and expires after 90 days; a token made before the switch date expires 90 days after it
@@ -63,4 +63,6 @@ Then tests, RouteInventoryTest rows, 21-security/17-mcp/Deploy.md (TWO_FACTOR_RE
 - Docs: 21-security *How it is built*, Deploy.md *The pull with two-factor sign-in* (TWO_FACTOR_REQUIRED_FROM=2026-12-23), restore note now says APP_KEY is needed for the secrets; 17-mcp's no-2FA struck.
 
 Full suite on a2607bb2 + the test fix: all green (1892, 2 skipped; the one red was the new Tag Manager test's CSRF class, fixed). Open: #6 holds by construction (the consent comes after /login, which asks the code; McpOAuthTest covers the redirect to /login) but no test walks OAuth through the code; #9 is built and its data tested, the dashboard not yet clicked through in a browser.
+
+2026-12-19: clicked through locally in Chrome (headless, playwright-core, dev-admin@viak.test, switch date 23.12.): banner before setup and gone after; setup with QR and key, wrong code refused, recovery codes once; trusted browser listed; MCP token needs a code and shows gültig bis 19.03.2027; customer list 2FA / ohne 2FA; same browser signs in with the password alone, a fresh one is sent to /login/code, refuses a wrong code and passes a right one. Found and fixed: the trusted browser was listed as its raw user agent.
 <!-- SECTION:NOTES:END -->
