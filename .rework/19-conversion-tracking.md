@@ -564,7 +564,13 @@ change confirmed first. Created as **secondary**, so nothing changes yet.
   snippet, so the label a Tag Manager tag needs cannot be read through it
   (checked 2026-12-18). The phase 3 Ads tags wait for these labels.
 - [ ] Enhanced conversions: accept the customer data terms in the account and
-  switch them on for `Kauf`, method *Google Tag Manager*.
+  switch them on for `Kauf`, method *Google Tag Manager*. **By hand**: Windsor
+  has no action for either (checked 2026-12-19). Christoph's go the same day.
+  **The Tag Manager side is in workspace 17, not published** (2026-12-19):
+  variable 68 `DLV - user_data`, variable 69 `UPD - Kauf (sha256 email)`
+  (user-provided data, code mode, `{sha256_email_address}`), and tag 37 with
+  `enableEnhancedConversion` on that variable, nothing else changed. Its
+  version is published only once the policy's 11.11 is online.
 
 ### 3. Tag Manager
 
