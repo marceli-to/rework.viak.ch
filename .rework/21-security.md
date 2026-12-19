@@ -233,7 +233,15 @@ of blocked addresses.
 3. **Close the database to the internet**: each user to *local connections
    only* in Plesk (the apps all connect on `127.0.0.1` or from the host),
    and ask Metanet whether 3306 has to be open at all. Done for this
-   server's users on 2026-12-19 (*Plesk*, 2).
+   server's users on 2026-12-19 (*Plesk*, 2), and the same day for the three
+   on `db01`: the users of `3d-software` and `3d-software-update` accept
+   connections from `80.74.152.40` alone, the web server, because their
+   databases live on `db01` and the old shops reach them over the network;
+   the user of the empty `3d-software-6421` is local only. With every user
+   bound to the host, the open port refuses everybody else before a password
+   is checked, so Metanet is asked about it only in a sentence of the
+   support mail for the failed Plesk backup, if that mail is written
+   (Christoph, 2026-12-19); not on its own.
 4. **Deactivate, not remove**, the six old copies of the shop and staging:
    the steps, in order, are in `Deploy.md`, *Production*, *Tidying the old
    domains*.

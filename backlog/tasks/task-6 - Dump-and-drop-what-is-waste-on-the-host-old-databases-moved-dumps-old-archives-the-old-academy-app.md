@@ -8,7 +8,7 @@ assignee:
   - '@christoph'
   - '@marcel'
 created_date: '2026-12-19T09:26:26Z'
-updated_date: '2026-12-19T11:38:37Z'
+updated_date: '2026-12-19T11:41:47Z'
 labels:
   - security
   - host
@@ -52,4 +52,6 @@ The host still holds the old databases, the dumps moved out of the web folder on
 2026-12-19: the eight older shop database zips of the webspace root (3d-software 2021-02 to 2022-01, 3d-software-update 2022-01 and 2024-01) encrypted (7z AES-256, hidden names, the backup password), each checked against the original and against a wrong password, and kept in the shared drive, Backups/2026-12-19 Alte Datenbanken (sizes compared to the byte). Then all 16 unencrypted .sql.zip in the webspace root deleted (Christoph's yes): the eight Plesk exports of today and these eight. No archive is left in the root. The encrypted copies are also on Christoph's machine, D:\Backups\viak-2026-12-19\alte-datenbanken.
 
 2026-12-19 afternoon: 3d-software (225 tables, 83 235 264 bytes) and 3d-software-update (265 tables, 8 393 232 bytes) exported from db01 through Plesk, both with mysqldump's completion line and the table count Plesk shows; encrypted like the others and checked, the unencrypted local copies deleted. Their encrypted copies are on Christoph's machine, D:\Backups\viak-2026-12-19\alte-datenbanken; to go into the drive by hand (over the connector's size), then the two unencrypted exports in the webspace root can be deleted.
+
+2026-12-19: both db01 exports are in the shared drive (sizes compared to the byte), and the two unencrypted ones in the webspace root deleted (Christoph's yes). The root holds no database export any more.
 <!-- SECTION:NOTES:END -->
