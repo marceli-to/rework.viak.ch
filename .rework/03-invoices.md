@@ -801,6 +801,10 @@ account has no company; a Firmenkurs was its company already
   to find out. The first invoice in production for an account that has a
   company and an earlier entry wants a look; if the old name stays, the
   customers filed so far are renamed in Run My Accounts by hand.
+  **Answered 2026-12-19: it renames.** The repost below sent five invoices
+  for existing customer numbers; `VIAK_2563`, *Patrick Bättig* that morning,
+  reads *Unisto AG* afterwards, and so do the other four (*CBRE (Zurich) AG*,
+  *Architekturfabrik GmbH*, *Tissot SA*, *LAvision Sàrl.*).
 
 Pinned by `tests/Unit/RunMyAccountsPayloadTest.php`.
 
@@ -835,3 +839,11 @@ invoice paid by QR reference after the deploy shows it: matched, or on 1099.
 on 2026-12-19: 000616, 000618, 000619, 000622, 000623, 000624). A payment for
 one of them is assigned by hand, or the invoice is posted again with
 `invoices:repost` after its entry is renamed in the books.
+
+**Done 2026-12-19:** Christoph renamed the entries of 000616, 000619, 000622,
+000623 and 000624 in Run My Accounts, and `invoices:repost` posted all five
+again from production (with the CA bundle, see `Deploy.md`). Read back: one
+entry per number, `OPEN`, net on 3200 and VAT on 22011 as billed. Whether the
+`dcn` took is not readable through the API; the first of them paid by bank
+says it. **000618 was not reposted**: it is paid already, and its payment waits
+on 1099 to be assigned by hand.
