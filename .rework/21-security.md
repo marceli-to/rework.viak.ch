@@ -165,6 +165,16 @@ all active, one system user.
    cutover, with password hashes), `viak_staging`, and four of the old
    shop's. `viak_production`'s user is local only, which the shell showed
    too. A password is all that stands between the internet and the others.
+   **Closed 2026-12-19** for the five on this server (`viak`, `viak_staging`
+   and three of the old shop's) to local connections in Plesk; checked from
+   the shell that the old academy's and staging's accounts now match
+   `localhost` only, and the site answered 200 after. The port itself stays
+   open (MariaDB still greets); only the accounts refuse. Whoever needs a
+   database from outside sets *allowed hosts* with their own address in
+   Plesk rather than *any host*. Still open from anywhere: the three users
+   on `db01.metanet.ch`, the host's separate MySQL 5.7 server, whose port
+   3306 answers the internet too; they hold the old shop's orders and wait
+   for the decision on the old shop.
 3. **Removing a domain in Plesk deletes the databases assigned to it, and the
    old shop's are assigned crosswise**: `dsoftwa_live` belongs to
    `before.3d-software.ch`, and `3d-software` (on the host's separate MySQL
