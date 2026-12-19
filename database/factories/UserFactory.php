@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Laravel\Fortify\Fortify;
 
 /**
  * @extends Factory<User>
@@ -35,6 +36,22 @@ class UserFactory extends Factory
 	{
 		return $this->state(fn (array $attributes) => [
 			'email_verified_at' => null,
+		]);
+	}
+
+	/** The base32 secret [[withTwoFactor]] sets; a test reads the current code off it. */
+	public const TWO_FACTOR_SECRET = 'JBSWY3DPEHPK3PXP';
+
+	/** @var list<string> */
+	public const RECOVERY_CODES = ['recovery-one-111', 'recovery-two-222'];
+
+	/** A second factor set up and confirmed (TASK-9), encrypted as Fortify stores it. */
+	public function withTwoFactor(): static
+	{
+		return $this->state(fn (array $attributes) => [
+			'two_factor_secret' => Fortify::currentEncrypter()->encrypt(self::TWO_FACTOR_SECRET),
+			'two_factor_recovery_codes' => Fortify::currentEncrypter()->encrypt(json_encode(self::RECOVERY_CODES)),
+			'two_factor_confirmed_at' => now(),
 		]);
 	}
 

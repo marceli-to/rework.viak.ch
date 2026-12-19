@@ -33,6 +33,8 @@ class Home
 		}
 
 		return match (true) {
+			// The role rests without a second factor ([[User::adminRightsRest]]).
+			$user->adminRightsRest() => route('two-factor.required'),
 			$user->hasRole(Role::Admin) => route('dashboard'),
 			$user->hasRole(Role::Expert) => SiteUrl::expertPortal(),
 			default => SiteUrl::home(),

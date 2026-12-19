@@ -33,12 +33,14 @@ use App\Http\Controllers\Site\ShopRedirectController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\SoftwareController;
 use App\Http\Controllers\Site\TrainingController;
+use App\Http\Controllers\Site\TwoFactorSetupController;
 use App\Http\Middleware\SetLocaleFromUrl;
 use App\Support\OldSiteRedirects;
 use App\Support\SiteUrl;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Http\Controllers\TwoFactorAuthenticatedSessionController;
 
 /*
  * The old licence shop, 3d-software.ch ([[ShopRedirects]], 2026-11-12):
@@ -589,6 +591,33 @@ Route::get('/medien/{media:uuid}', [MediaController::class, 'download'])
 Route::middleware('signed')->group(function (): void {
 	Route::get('/zugang/{uuid}', [InviteController::class, 'show'])->whereUuid('uuid')->name('invite.show');
 	Route::post('/zugang/{uuid}', [InviteController::class, 'store'])->whereUuid('uuid')->name('invite.store');
+});
+
+/*
+ * Two-factor sign-in ([[21-security]], *Two-factor for admins*; [[TwoFactor]]).
+ *
+ * **The challenge is registered here, not by Fortify**: Fortify's two-factor
+ * feature is off, because turned on it also registers `/user/two-factor-*`,
+ * which set up a second factor behind the password alone. Its controller is
+ * used as it is; the throttle is keyed on the account being signed in
+ * ([[FortifyServiceProvider]]).
+ *
+ * `/zwei-faktor`: an admin whose role rests, from the switch date on
+ * ([[TwoFactorSetupController]]). The setup opens from the mailed link only,
+ * signed, and only for the account signed in.
+ */
+Route::middleware(['guest:'.config('fortify.guard')])->group(function (): void {
+	Route::get('/login/code', [TwoFactorAuthenticatedSessionController::class, 'create'])->name('two-factor.login');
+	Route::post('/login/code', [TwoFactorAuthenticatedSessionController::class, 'store'])
+		->middleware('throttle:two-factor')
+		->name('two-factor.login.store');
+});
+
+Route::middleware('auth')->group(function (): void {
+	Route::get('/zwei-faktor', [TwoFactorSetupController::class, 'required'])->name('two-factor.required');
+	Route::post('/zwei-faktor', [TwoFactorSetupController::class, 'resend'])->middleware('throttle:6,1')->name('two-factor.resend');
+	Route::get('/zwei-faktor/einrichten', [TwoFactorSetupController::class, 'show'])->middleware('signed')->name('two-factor.setup');
+	Route::post('/zwei-faktor/einrichten', [TwoFactorSetupController::class, 'store'])->middleware('throttle:6,1')->name('two-factor.setup.store');
 });
 
 Route::get('/dashboard/{any?}', DashboardController::class)

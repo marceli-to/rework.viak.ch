@@ -58,6 +58,9 @@ function guardedRoutes(): array
 		['#^GET medien/#', [RI_AUTH], 'MediaPolicy'],
 		['#^\S+ user/#', [RI_AUTH.':web'], 'Fortify’s own account routes'],
 		['#^POST logout$#', [RI_AUTH.':web'], 'signing out'],
+		['#^GET zwei-faktor/einrichten$#', [RI_AUTH, RI_SIGNED], 'the mailed two-factor setup: signed, and for the account signed in only (TwoFactorSetupController)'],
+		['#^POST zwei-faktor/einrichten$#', [RI_AUTH, 'Illuminate\Routing\Middleware\ThrottleRequests:6,1'], 'the first code; needs the session mark the signed link set'],
+		['#^\S+ zwei-faktor$#', [RI_AUTH], 'an admin whose role rests is told so, and sent the link'],
 		['#^\S+ email/verif#', [RI_AUTH.':web'], 'verifying the address'],
 		['#^(POST|DELETE) oauth/authorize$#', [RI_AUTH.':web'], 'approving or denying an MCP client'],
 		['#^POST oauth/token/refresh$#', [RI_AUTH.':web'], 'Passport’s transient token'],
@@ -69,6 +72,8 @@ function guardedRoutes(): array
 
 		// --- Signing in -------------------------------------------------
 		['#^\S+ (login|de/registration|password/\S+|password)$#', [RI_GUEST.':web'], 'for guests'],
+		['#^GET login/code$#', [RI_GUEST.':web'], 'the two-factor code, after the password (routes/web.php)'],
+		['#^POST login/code$#', [RI_GUEST.':web', 'Illuminate\Routing\Middleware\ThrottleRequests:two-factor'], 'the code, five a minute and thirty an hour per account'],
 		['#^POST oauth/token$#', ['Illuminate\Routing\Middleware\ThrottleRequests'], 'OAuth code and refresh grant, checked by Passport'],
 		['#^POST oauth/register$#', [], 'dynamic client registration for claude.ai; laravel/mcp allows claude.ai redirects only'],
 		['#^GET oauth/authorize$#', [], 'the consent screen asks for a sign-in itself'],

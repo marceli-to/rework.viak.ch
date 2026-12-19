@@ -238,4 +238,17 @@ return [
 		],
 	],
 
+	/*
+	 * Two-factor sign-in for admins ([[21-security]], *Two-factor for admins*;
+	 * [[TwoFactor]]).
+	 *
+	 * `required_from`: the day, `YYYY-MM-DD` in Zurich, from which the admin
+	 * role grants nothing to an account without a second factor. Empty, two-
+	 * factor is offered and asked of nobody. VIAK named 2026-12-23
+	 * (Christoph, 2026-12-19); `Deploy.md` has the line for production.
+	 */
+	'two_factor' => [
+		'required_from' => env('TWO_FACTOR_REQUIRED_FROM'),
+	],
+
 ];

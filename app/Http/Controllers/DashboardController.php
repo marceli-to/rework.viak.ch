@@ -27,6 +27,11 @@ class DashboardController extends Controller
 
 		// An expert to the expert portal, as the login lands them; anyone else
 		// to the customer portal, since every account is a customer.
+		// An admin whose role rests, to the page that mails the setup link.
+		if ($user->adminRightsRest()) {
+			return redirect()->route('two-factor.required');
+		}
+
 		if (! $user->isAdmin()) {
 			return redirect($user->hasRole(Role::Expert) ? SiteUrl::expertPortal() : SiteUrl::profileFor($user));
 		}

@@ -41,6 +41,9 @@ class CustomerController extends Controller
 	public function index(Request $request): AnonymousResourceCollection
 	{
 		$query = User::query()
+			// Whether the account holds Admin, for the list's two-factor mark (TASK-9): one subquery, not a query a row.
+			->select('users.*')
+			->addSelect(['holds_admin' => DB::table('role_user')->selectRaw('1')->whereColumn('role_user.user_id', 'users.id')->where('role', 'admin')->limit(1)])
 			->when($request->boolean('deaktiviert'), fn (Builder $query) => $query->whereNotNull('deactivated_at'), fn (Builder $query) => $query->whereNull('deactivated_at'))
 			->tap(fn (Builder $query) => $this->search($query, (string) $request->query('suche', '')))
 			->orderBy('last_name')

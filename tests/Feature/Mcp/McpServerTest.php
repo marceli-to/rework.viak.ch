@@ -13,8 +13,11 @@ use App\Models\Event;
 use App\Models\Invoice;
 use App\Models\User;
 use App\Support\Mcp\McpAccess;
+use Database\Factories\UserFactory;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
+use PragmaRX\Google2FA\Google2FA;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -61,9 +64,14 @@ it('does not let an MCP token into the rest of the API', function () {
 });
 
 it('lets an admin create, list and revoke their own tokens, and only theirs', function () {
+	// A token only after a code from the app since TASK-9 (TwoFactorDashboardTest).
+	$this->admin->forceFill(Arr::only(User::factory()->withTwoFactor()->raw(), ['two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at']))->save();
 	$this->actingAs($this->admin);
 
-	$created = $this->postJson('/api/admin/profile/mcp-tokens', ['name' => 'Claude, Laptop Büro'])->assertCreated();
+	$created = $this->postJson('/api/admin/profile/mcp-tokens', [
+		'name' => 'Claude, Laptop Büro',
+		'code' => app(Google2FA::class)->getCurrentOtp(UserFactory::TWO_FACTOR_SECRET),
+	])->assertCreated();
 
 	expect($created->json('token'))->toContain('|')
 		->and($this->getJson('/api/admin/profile/mcp-tokens')->json('data.0.name'))->toBe('Claude, Laptop Büro')

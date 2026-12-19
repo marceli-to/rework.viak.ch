@@ -20,6 +20,17 @@ class LoginResponse implements LoginResponseContract
 {
 	public function toResponse($request): RedirectResponse
 	{
+		/*
+		 * **An admin whose role rests** goes to the page that says so and mails
+		 * the setup link, whatever they came for ([[TwoFactorSetupController]]):
+		 * the page they were bounced off would only refuse them.
+		 */
+		if ($request->user()->adminRightsRest()) {
+			$request->session()->forget('url.intended');
+
+			return redirect()->route('two-factor.required');
+		}
+
 		return redirect()->intended(Home::for($request->user()));
 	}
 }

@@ -1,11 +1,11 @@
 ---
 id: TASK-9
 title: Two-factor sign-in for admins
-status: To Do
+status: In Progress
 assignee:
   - '@christoph'
 created_date: '2026-12-19T09:26:30Z'
-updated_date: '2026-12-19T12:00:05Z'
+updated_date: '2026-12-19T12:13:57Z'
 labels:
   - security
   - dashboard
@@ -39,3 +39,15 @@ Admins sign in with a password alone, and an admin account reaches every custome
 - [ ] #11 Setting up or removing a second factor sends a mail to the account's address
 - [ ] #12 A personal MCP token is made only after a two-factor code and expires after 90 days; a token made before the switch date expires 90 days after it
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch two-factor, worktree D:/Documents/viak.ch-two-factor. Fortify's two-factor *feature* stays off, so none of its /user/two-factor-* management routes exist; its actions, trait and challenge controller are used directly.
+1. Core (Claude): users columns + trusted_browsers table; TwoFactor support (required_from from config security.two_factor, Europe/Zurich); login pipeline via Fortify::authenticateThrough with a step that challenges unless the browser is trusted; challenge page /login/code (Fortify's controller, own responses: German error, trusted-browser cookie for 30 days); a User observer forgets trusted browsers on a new password or second factor.
+2. Resting rights (Claude): hasRole(Admin) false while the role rests, holdsRole() for the raw pivot; LoginResponse and the dashboard send a resting admin to /zwei-faktor, which mails a signed setup link (60 min, needs the same signed-in user); setup page with QR, code, recovery codes once.
+3. MCP (Claude): OAuth goes through /login (checked); token store needs a code, expires_at +90 days, tokens without expiry stop 90 days after the switch date (McpAccess).
+4. Dashboard API (Claude) then Vue (Sonnet subagent, own worktree): profile section setup/confirm/disable/regenerate with code, trusted browser list, code field on the MCP token form, banner until the date, 2FA column in Benutzer.
+5. Mails (Sonnet subagent, own worktree): reminders on setting the date, a week and a day before (daily command, sent-once table), a mail on setup and removal.
+Then tests, RouteInventoryTest rows, 21-security/17-mcp/Deploy.md (TWO_FACTOR_REQUIRED_FROM=2026-12-23, migrate, scheduler).
+<!-- SECTION:PLAN:END -->
