@@ -14,7 +14,8 @@ short form.
 | Stage 1, live | 2026-12-18, master `323ddcf9`, production at `4831656c`: the packages current (`Deploy.md`, *The pull with the package update*), the messages API cleans its body on the way in |
 | Stage 2, built | 2026-12-18 on branch `hardening`, merged 2026-12-19 (`ccf7be87`), **not deployed**: the output gate, the headers, the limits, the password rule, `security.txt` (*What stage 2 builds*) |
 | Routes | 2026-12-19: every route's authorisation reviewed, nothing that lets one customer reach another's data; two tests keep it so (*Who may call what*) |
-| Not built | two-factor sign-in for admins (decided: build it, Christoph 2026-12-18), a scheduled audit of the packages (question 93) |
+| Built, not deployed | two-factor sign-in for admins, branch `two-factor` (2026-12-19, *Two-factor for admins*); a must from 2026-12-23 |
+| Not built | a scheduled audit of the packages (question 93) |
 | Waiting on | **no backup of files or databases exists, and the database port is open to the internet** (*Plesk*, 1 and 2; *The order to act in*): Christoph, Marcel. Then the old shop's copies and whether its customers of January 2024 are to be told. The rest under *To decide* |
 
 ## What the spot check found (2026-12-18)
@@ -26,7 +27,7 @@ short form.
 | 3 | No response carries HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` or a CSP | built (stage 2) |
 | 4 | Registration, `POST /api/basket/price` and `/api/basket/recommendations` have no limit | built (stage 2) |
 | 5 | Passwords: `min:8`, no check against known breaches, written out in five places | built (stage 2) |
-| 6 | Admins sign in with a password alone | to build (two-factor, decided) |
+| 6 | Admins sign in with a password alone | built (two-factor, branch `two-factor`), a must from 2026-12-23 |
 | 7 | staging.viak.ch stood open with the dev accounts, whose password is in this repository, beside production on one host | in maintenance mode since that evening (`Deploy.md`, *Staging*) |
 | 8 | DMARC is `p=none` on both domains, SPF ends in `~all`, no CAA record | to decide |
 
@@ -549,6 +550,50 @@ them (one exists, Marcel's, last used 2026-12-17), and they never expire
 is made only after a two-factor code and expires after 90 days; one made
 before the switch date expires 90 days after it ([[17-mcp]]).
 
+**The switch date: 2026-12-23** (Christoph, 2026-12-19),
+`TWO_FACTOR_REQUIRED_FROM` (`Deploy.md`, *The pull with two-factor
+sign-in*).
+
+### How it is built (branch `two-factor`, 2026-12-19)
+
+- **Fortify's two-factor feature stays off** ([[TwoFactor]],
+  `config/fortify.php`). Turned on, it registers `/user/two-factor-*`, which
+  set up, show and switch off a second factor behind the password alone: the
+  door the switch date has to keep shut. Its trait, actions and challenge
+  controller are used without it; a test asks those five routes for a 404.
+- **The code at sign-in**: Fortify's login pipeline, given through
+  `Fortify::authenticateThrough`, with [[ChallengeUnlessTrusted]] where its
+  own two-factor step would be. `/login/code` is the challenge (Fortify's
+  controller, the login page's look), five tries a minute and thirty an hour
+  per account. A secret no code has confirmed asks for nothing.
+- **The trusted browser** ([[TrustedBrowsers]]): a random token in an
+  http-only cookie, its SHA-256 in `trusted_browsers` with the User-Agent and
+  an end 30 days after the code (using it does not extend it). A new password
+  or a second factor set up again or removed forgets them all ([[User]]'s
+  `booted`). Listed on *Mein Profil*, forgotten one by one or all.
+- **The resting role** ([[User::adminRightsRest]]): `hasRole(Admin)` answers
+  false for an account holding Admin without a second factor from the date
+  on, so `role:admin`, `isAdmin()`, the policies, [[Home]] and [[McpAccess]]
+  all follow from one place. `holdsRole()` reads the pivot for the
+  *Benutzer-Rollen* form and the lists. Such an admin lands on `/zwei-faktor`
+  ([[TwoFactorSetupController]]), which mails a signed link valid an hour
+  ([[TwoFactorSetupLink]]); the link opens only for the account signed in, and
+  the first time per session makes a new secret, so nothing set up before by
+  anyone counts. After the first code: the rights are back, the browser is
+  trusted, the eight recovery codes are shown once.
+- **On *Mein Profil*** ([[TwoFactorController]]): set up with a QR code and
+  the first code; a new set of recovery codes and switching it off both want
+  a current code, not the password. The customer list marks each admin with
+  or without a second factor.
+- **MCP**: the OAuth consent comes after `/login`; a personal token wants a
+  code and ends after 90 days, an older one 90 days after the date
+  ([[McpAccess::expiresAt]]).
+- **The mails** (`10-mail.md`): the setup link; reminders when the date is
+  set, a week and a day before (`two-factor:remind`, daily); a notice to the
+  account's address whenever a second factor is set up or switched off.
+- **Restoring a backup needs `APP_KEY`** now: the secrets are encrypted with
+  it (`Deploy.md`, *To restore*).
+
 ## To decide
 
 What becomes of the old domains and their databases, and in which order, is
@@ -562,7 +607,7 @@ decisions it waits for.
 | 3 | **Backups: there are none of files and databases** (*Plesk*, 1). The schedule on, a remote storage, one restore tried | Christoph, Marcel |
 | 4 | ~~The nine admins: which stay~~ **Decided and done 2026-12-19 (Christoph)**: four stay, Christoph Deiters, Güneş Direk, Marcel Stadelmann, Oliver Baumberger. The admin role taken on production from Oliver Schmid (keeps *Experte*), Adrianna Costamagna, Lutz Kögler, Benedikt Flüeler and Bettina Puorger; the accounts stay. None had an open session or a token | — |
 | 5 | The shell's and the crontab's PHP 8.3.21: ask Metanet for a current 8.3 or for 8.4 in the shell, so the scheduler runs what the site runs | Marcel |
-| 6 | Two-factor for admins: build, then the day it becomes a must | Christoph, VIAK |
+| 6 | ~~Two-factor for admins: build, then the day it becomes a must~~ Built; the day is 2026-12-23 (Christoph, 2026-12-19) | — |
 | 7 | The CSP: read its reports for two weeks, then enforce it | Christoph |
 | 8 | DMARC to `quarantine`, a CAA record | whoever holds the DNS |
 | 9 | Staging's SMTP account: its own, or none | Marcel |
