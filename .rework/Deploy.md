@@ -611,6 +611,19 @@ app's own host before the switch.
      OAuth keys `storage/oauth-*.key` (without them every claude.ai
      connection is made again), the logs. The resized images come back by
      themselves.
+- **The pull that stops `booked_at` moving** (2026-12-19, found at the
+  two-factor deploy). `bookings.booked_at` and `checkouts.completed_at` were
+  production's only `timestamp NOT NULL` columns without a default, and
+  MariaDB's `explicit_defaults_for_timestamp=0` had given both `ON UPDATE
+  current_timestamp()`: marking an attendance on 2026-12-16 rewrote three
+  bookings' dates (689, 706, 733; all 758 ported bookings compared against
+  legacy's database `viak`, only these differed; no checkout had moved).
+  `migrate` turns both into `dateTime` (values unchanged: the session runs in
+  UTC and holds the strings the app wrote); then the three put back from
+  legacy, as `port:users` converts them (`LegacyTime::local`): 689
+  `2026-08-07 14:33:14`, 706 `2026-08-26 10:00:31`, 733 `2026-11-03 13:37:16`.
+  `TimestampColumnsTest` now refuses such a column in any table.
+
 - **The pull with two-factor sign-in** (TASK-9, `21-security.md` *Two-factor
   for admins*; **deployed 2026-12-19** at d3b0015d: the switch date set, the
   announcement mailed to the four admins, all 145 sitemap URLs 200). **The
