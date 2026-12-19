@@ -12,7 +12,7 @@ short form.
 |---|---|
 | Checked | 2026-12-18: `composer audit`, `npm audit`, the routes without a limit, the message path, the live site's headers, cookies and exposed paths, DNS; the same evening the server itself, read-only over SSH (*The server*) |
 | Stage 1, live | 2026-12-18, master `323ddcf9`, production at `4831656c`: the packages current (`Deploy.md`, *The pull with the package update*), the messages API cleans its body on the way in |
-| Stage 2, built | 2026-12-18 on branch `hardening`, **not merged**: the output gate, the headers, the limits, the password rule, `security.txt` (*What stage 2 builds*) |
+| Stage 2, built | 2026-12-18 on branch `hardening`, merged 2026-12-19 (`ccf7be87`), **not deployed**: the output gate, the headers, the limits, the password rule, `security.txt` (*What stage 2 builds*) |
 | Not built | two-factor sign-in for admins (decided: build it, Christoph 2026-12-18), the authorisation review of every route, a scheduled audit of the packages (question 93) |
 | Waiting on | the old shop's copies still served and whether its customers of January 2024 are to be told (*The server*, 1 and 2): Christoph. The rest under *To decide* |
 

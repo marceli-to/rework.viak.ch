@@ -509,7 +509,7 @@ app's own host before the switch.
   `composer audit --locked --no-dev` finds nothing. One thing behaves
   differently: a failed login takes 200 ms whatever the reason (Fortify 1.45).
 - **The pull with the hardening** (branch `hardening`, 2026-12-18,
-  `21-security.md` *What stage 2 builds*; **not merged, on no server yet**)
+  `21-security.md` *What stage 2 builds*; merged 2026-12-19, `ccf7be87`, **on no server yet**)
   needs only the usual: no migration, no new package, no script rebuilt.
   One optional `.env` line, `SECURITY_CSP_REPORT_ONLY=false`, takes the CSP
   header away; without it the header is sent, as Report-Only, and blocks
