@@ -497,7 +497,7 @@ Phases 1 and 2 change nothing that counts today. Phase 3 does, on publishing.
 - [ ] Tell whoever runs the campaigns before phase 6: it changes what the two
   *Maximize conversions* campaigns learn from.
 - [ ] **One Ads account** (decided 2026-12-17: VIAK's, 151-550-1040):
-  rebuild *3D Software*'s campaigns in it and pause them in 317-836-5496. Campaign work, for whoever runs the campaigns; a campaign's
+  rebuild *3D Software*'s campaigns in it and pause them in 317-836-5496. **Tomi does it** (Christoph, 2026-12-19). Campaign work, for whoever runs the campaigns; a campaign's
   history does not move with it. Final URLs straight to
   visualisierungs-akademie.ch, not through 3d-software.ch's redirect
   (`Open-Questions.md` #86).
