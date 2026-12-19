@@ -33,7 +33,10 @@ return [
 		'local' => [
 			'driver' => 'local',
 			'root' => storage_path('app/private'),
-			'serve' => true,
+			// Off: with it on, Laravel registers `storage/{path}` for temporary
+			// URLs, and nothing here makes one ([[21-security]], *Who may call
+			// what*, 2).
+			'serve' => false,
 			'throw' => false,
 			'report' => false,
 		],
