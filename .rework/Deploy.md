@@ -521,9 +521,8 @@ app's own host before the switch.
     `content-security-policy` without `-report-only`. No HSTS there means PHP
     does not know the request came by https (`isSecure()`).
   - a file under `/build/assets/` carries `x-content-type-options: nosniff`
-    once. If it does not, Plesk's nginx serves static files itself and the
-    rules in `public/.htaccess` do not reach them: say so in
-    `21-security.md`, the answer is then a line in Plesk's nginx settings.
+    once (Plesk's nginx does not serve static files itself, read
+    2026-12-19, so the rules in `public/.htaccess` should reach them).
   - `https://visualisierungs-akademie.ch/.well-known/security.txt` answers
     200 with a `Contact` and an `Expires` in the future.
   - `storage/logs/csp-<date>.log` fills with lines as people visit. They are

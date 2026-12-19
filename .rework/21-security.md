@@ -10,11 +10,11 @@ short form.
 
 | | |
 |---|---|
-| Checked | 2026-12-18: `composer audit`, `npm audit`, the routes without a limit, the message path, the live site's headers, cookies and exposed paths, DNS; the same evening the server itself, read-only over SSH (*The server*) |
+| Checked | 2026-12-19: Plesk, read-only (*Plesk*). 2026-12-18: `composer audit`, `npm audit`, the routes without a limit, the message path, the live site's headers, cookies and exposed paths, DNS; the same evening the server itself, read-only over SSH (*The server*) |
 | Stage 1, live | 2026-12-18, master `323ddcf9`, production at `4831656c`: the packages current (`Deploy.md`, *The pull with the package update*), the messages API cleans its body on the way in |
 | Stage 2, built | 2026-12-18 on branch `hardening`, merged 2026-12-19 (`ccf7be87`), **not deployed**: the output gate, the headers, the limits, the password rule, `security.txt` (*What stage 2 builds*) |
 | Not built | two-factor sign-in for admins (decided: build it, Christoph 2026-12-18), the authorisation review of every route, a scheduled audit of the packages (question 93) |
-| Waiting on | the old shop's copies still served and whether its customers of January 2024 are to be told (*The server*, 1 and 2): Christoph. The rest under *To decide* |
+| Waiting on | **no backup of files or databases exists, and the database port is open to the internet** (*Plesk*, 1 and 2; *The order to act in*): Christoph, Marcel. Then the old shop's copies and whether its customers of January 2024 are to be told. The rest under *To decide* |
 
 ## What the spot check found (2026-12-18)
 
@@ -96,8 +96,9 @@ secret printed: two `.env` files were compared key by key for *same* or
    `3d-software-update.sql` again in `/httpdocs/3d-software.ch`. Not on the
    web (that folder is no document root since the switch), but one mistake in
    Plesk away from it.
-4. **PHP is 8.3.21 of May 2025**; 8.3.38 came out on 2026-12-17. The host
-   updates it, not us.
+4. **The shell's PHP is 8.3.21 of May 2025**; 8.3.38 came out on 2026-12-17.
+   The host updates it, not us. It is the command line's only: the website
+   runs 8.4.29 (*Plesk*).
 5. **Staging runs with `APP_DEBUG=true`**. In maintenance mode nothing shows
    it. To set to `false` before staging comes back.
 6. `.env.bak-elis-20261218` in production's folder is a second copy of every
@@ -122,6 +123,91 @@ connection from the office's address, SSH included. The site stayed up for
 everyone else (five outside probes, 200). Next time: such paths one host at a
 time and slowly, or ask the host first.
 
+## Plesk (2026-12-19, read-only)
+
+Read in the panel by a browser assistant in Christoph's signed-in session,
+nothing changed; three of its points checked again from outside and from the
+shell. One subscription holds everything: 22 domains, 7 subdomains, one alias,
+all active, one system user.
+
+**It corrects *The server* in three places.**
+
+- **The website runs PHP 8.4.29**, not 8.3.21 (visualisierungs-akademie.ch and
+  production.viak.ch, FPM behind Apache). 8.3.21 is what the jailed shell
+  holds and what the crontab calls (`/opt/php83/bin/php`): the deploys, the
+  scheduler and the queue, and so every mail. Staging's site is 8.3.38. So
+  the pages parse with PHP's own HTML5 parser, as the tests do, and the
+  measurement under *The output* was taken with the other one
+  (masterminds/html5, the queue's): it holds for the mails as measured, and
+  for the pages by the nine attack strings that came out alike from both and
+  by the suite. The shell has no 8.4 to repeat it with.
+- **The old academy app is not on the web.** There is no second subscription:
+  it is the folder `httpdocs/visualisierungs-akademie.ch` (Laravel 11, its
+  `.env` beside it), and no host has it as document root since the switch.
+  Its database `viak` is still there (see 2).
+- **nginx does not serve static files itself** (the option is off), so the
+  rules in `public/.htaccess` will reach them. No field for nginx or Apache
+  directives exists in this plan.
+
+**What it found**
+
+1. **Nothing backs up the files or the databases.** Plesk holds 17 backups of
+   14.6 MB together, made by the host's administrator: configuration and
+   mail. The subscription's own schedule (daily 08:30, incremental, weekly
+   full, 35 kept, files and databases, stored on the server) exists and is
+   **switched off**, and no remote storage is set up. No backup at all
+   between 2026-11-01 and 2026-12-06. Whether Metanet keeps images of the
+   server is not known. Production's database is 14 MB and its `storage/app`
+   770 MB; `mysqldump` is in the shell.
+2. **The database server answers the internet on port 3306** (checked from
+   the office: MariaDB 10.6.18 greets), and **most database users may sign in
+   from any host**: the old academy's `viak` (every customer up to the
+   cutover, with password hashes), `viak_staging`, and four of the old
+   shop's. `viak_production`'s user is local only, which the shell showed
+   too. A password is all that stands between the internet and the others.
+3. **Removing a domain in Plesk deletes the databases assigned to it, and the
+   old shop's are assigned crosswise**: `dsoftwa_live` belongs to
+   `before.3d-software.ch`, and `3d-software` (on the host's separate MySQL
+   5.7 server, the shop's orders of `05-licences.md`) to
+   `live.3d-software.ch`. Removing staging takes `viak_staging` and its Git
+   repository with it. **Deactivate, never remove**, until each database has
+   been dumped or is known to be waste.
+4. **Four FTP accounts**, three of them rooted at the top of the webspace:
+   each can read production's `.env`. FTP signs in with a password.
+5. **The Plesk sign-in belongs to the agency that set the hosting up in
+   2020**, is the only one, and its profile offers no second factor.
+6. **The live domain runs with `open_basedir` off** and 512 MB;
+   production.viak.ch, the same code, has Plesk's defaults.
+7. The old copies `before.`, `update.`, `latest.` and `wootest.` run PHP 8.2,
+   whose security support ends 2026-12-31. `latest.3d-software.ch` is a domain
+   of its own in Plesk, not a subdomain. `*.3d-software.ch` is a wildcard in
+   the DNS, so a name keeps resolving after its site is off.
+8. The DNS zones are kept here: SPF of visualisierungs-akademie.ch ends in
+   `~all` and still includes a former mail host, a second MX points at
+   `mail.visualisierungs-akademie.ch` beside Google's, DMARC is `p=none` on
+   both domains, no CAA.
+
+**Still not seen**: Metanet's customer centre (the contract, backups of the
+host's own), whether SSH takes a password, the host's firewall and its list
+of blocked addresses.
+
+## The order to act in
+
+1. **A dump of `viak_production` and a copy of `storage/app`, off the
+   server**, today: nothing else has one.
+2. **Switch the Plesk backup schedule on**, with files and databases, and a
+   remote storage for it; then restore one backup somewhere as a trial.
+3. **Close the database to the internet**: each user to *local connections
+   only* in Plesk (the apps all connect on `127.0.0.1` or from the host),
+   and ask Metanet whether 3306 has to be open at all.
+4. **Deactivate, not remove**, the six old copies of the shop and staging;
+   staging's crontab line first.
+5. FTP accounts nobody uses: remove; new passwords for the rest and for the
+   database users that keep remote access.
+6. Dump and then drop what is waste: the old databases, the moved dumps, the
+   old archives.
+7. The Plesk sign-in: a second factor through Metanet, or an account of our
+   own.
 ## What stage 2 builds (branch `hardening`)
 
 ### The output
@@ -242,10 +328,10 @@ and meets the rule when its password next changes.
 | | | Who |
 |---|---|---|
 | 1 | **The dump that was public** (moved out 2026-12-19): switch the six old subdomains off in Plesk, delete the moved files and the other old dumps once nobody needs them, and judge whether the shop's customers of January 2024 have to be told (nDSG): the logs cover seven weeks of almost three years | Christoph |
-| 2 | The old academy app: is it still reachable, and when does it go | Christoph, Marcel |
-| 3 | Backups: schedule, retention, and one restore tried | Marcel, Metanet |
+| 2 | The old academy app is off the web (*Plesk*); its folder and its database `viak`, reachable from the internet with a password: when do they go | Christoph, Marcel |
+| 3 | **Backups: there are none of files and databases** (*Plesk*, 1). The schedule on, a remote storage, one restore tried | Christoph, Marcel |
 | 4 | The nine admins: which stay | VIAK |
-| 5 | PHP 8.3.21: ask Metanet for the current patch release | Marcel |
+| 5 | The shell's and the crontab's PHP 8.3.21: ask Metanet for a current 8.3 or for 8.4 in the shell, so the scheduler runs what the site runs | Marcel |
 | 6 | Two-factor for admins: build, then the day it becomes a must | Christoph, VIAK |
 | 7 | The CSP: read its reports for two weeks, then enforce it | Christoph |
 | 8 | DMARC to `quarantine`, a CAA record | whoever holds the DNS |
