@@ -34,6 +34,13 @@
 	'schema' => [],
 	// dataLayer events the page states as it renders, e.g. `view_item` ([[Tracking]]).
 	'tracking' => [],
+	/*
+	 * **No Tag Manager at all**: a page that shows a secret, the two-factor
+	 * key and the recovery codes (TASK-9, [[TwoFactorSetupController]]). What
+	 * the container loads runs in the page and can read it; nothing there is
+	 * worth counting.
+	 */
+	'secret' => false,
 ])
 
 @php
@@ -135,8 +142,10 @@
 	{{-- Stops iOS turning course numbers like `07-120326` into phone links. --}}
 	<meta name="format-detection" content="telephone=no">
 
-	<x-tracking.head />
-	<x-tracking.events :events="$tracking" />
+	@unless ($secret)
+		<x-tracking.head />
+		<x-tracking.events :events="$tracking" />
+	@endunless
 
 	<x-layout.fonts />
 	@vite(['resources/css/app.css', 'resources/js/site/site.js'])
@@ -167,7 +176,9 @@
      white (`layout/_base.scss:26`); a transparent one would let `is-auth`
      through the whole page rather than only past the column's edges. --}}
 <body class="mx-auto min-h-screen w-full max-w-[calc(100%-16px)] bg-white px-8 pb-16 text-lg leading-[1.3] tracking-[0.01em] antialiased sm:max-w-[calc(100%-32px)] sm:px-16 sm:text-xl lg:max-w-[1200px] lg:text-3xl">
-	<x-tracking.body />
+	@unless ($secret)
+		<x-tracking.body />
+	@endunless
 
 	{{-- Legacy keeps these apart — `seo_title` and `page_title` are two
 	     sections — and the course page is where they differ: the tab says the

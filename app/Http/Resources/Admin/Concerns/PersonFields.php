@@ -30,7 +30,7 @@ trait PersonFields
 			'city' => $user->city ?? '',
 			'country' => $user->country_code ?? '',
 			'subscribe_newsletter' => $user->subscribe_newsletter,
-			'roles' => collect(Role::cases())->filter(fn (Role $role) => $user->hasRole($role))->map->value->values()->all(),
+			'roles' => collect(Role::cases())->filter(fn (Role $role) => $user->holdsRole($role))->map->value->values()->all(),
 		];
 	}
 }

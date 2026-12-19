@@ -156,6 +156,8 @@ return [
      */
     'limiters' => [
         'login' => 'login',
+        // Read by nothing in Fortify while its feature is off; `routes/web.php` names it.
+        'two-factor' => 'two-factor',
     ],
 
     /*
@@ -205,10 +207,13 @@ return [
      * **Email verification is on** because `User` implements `MustVerifyEmail`
      * and legacy verifies — `Auth::routes(['verify' => true])`.
      *
-     * **Two-factor and passkeys are off.** Neither exists on the live site, and
-     * the rework is parity first; both are a line each to turn on later, and
-     * both add account-recovery surface that wants a decision rather than a
-     * default.
+     * **Passkeys are off**, and so is **Fortify's two-factor feature, though
+     * two-factor sign-in is built** (TASK-9, [[21-security]]). The feature
+     * would also register `/user/two-factor-*`, which set up and switch off a
+     * second factor behind the password alone; the switch date must keep that
+     * door shut for an admin whose role rests. So Fortify's trait, actions and
+     * challenge are used without the feature ([[TwoFactor]]): the challenge
+     * route is in `routes/web.php`, the login step in [[FortifyServiceProvider]].
      */
     'features' => [
         Features::registration(),

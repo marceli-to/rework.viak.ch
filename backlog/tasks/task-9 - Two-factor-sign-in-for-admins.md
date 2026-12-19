@@ -1,11 +1,11 @@
 ---
 id: TASK-9
 title: Two-factor sign-in for admins
-status: To Do
+status: In Progress
 assignee:
   - '@christoph'
 created_date: '2026-12-19T09:26:30Z'
-updated_date: '2026-12-19T12:00:05Z'
+updated_date: '2026-12-19T13:25:39Z'
 labels:
   - security
   - dashboard
@@ -26,16 +26,43 @@ Admins sign in with a password alone, and an admin account reaches every custome
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 An admin can set up an authenticator app from their profile and is asked for a code at sign-in
-- [ ] #2 Recovery codes are shown once at setup and work once each
-- [ ] #3 After a correct code the browser is trusted for 30 days: there the password alone signs in; the profile lists trusted browsers and forgets one or all; a new password or second factor forgets all
-- [ ] #4 A setting makes two-factor a must for admins from a date; from then an admin without it keeps the role but it grants nothing, and is never sent to set it up with the password alone
-- [ ] #5 An admin whose rights rest sets it up through a link mailed to the account's address, and has the rights back at once
+- [x] #1 An admin can set up an authenticator app from their profile and is asked for a code at sign-in
+- [x] #2 Recovery codes are shown once at setup and work once each
+- [x] #3 After a correct code the browser is trusted for 30 days: there the password alone signs in; the profile lists trusted browsers and forgets one or all; a new password or second factor forgets all
+- [x] #4 A setting makes two-factor a must for admins from a date; from then an admin without it keeps the role but it grants nothing, and is never sent to set it up with the password alone
+- [x] #5 An admin whose rights rest sets it up through a link mailed to the account's address, and has the rights back at once
 - [ ] #6 The MCP OAuth sign-in goes through the same two-factor step
-- [ ] #7 Tests cover setup, sign-in with and without a code, the trusted browser, recovery codes, the switch and the mailed setup link
-- [ ] #8 17-mcp.md and 21-security.md say what was built; VIAK has named the day it becomes a must
-- [ ] #9 Until the date every admin without two-factor sees a dashboard banner with the date and a link to the profile; the Benutzer list shows who has it
-- [ ] #10 Each admin without two-factor gets a mail when the date is set, a week before and the day before
-- [ ] #11 Setting up or removing a second factor sends a mail to the account's address
-- [ ] #12 A personal MCP token is made only after a two-factor code and expires after 90 days; a token made before the switch date expires 90 days after it
+- [x] #7 Tests cover setup, sign-in with and without a code, the trusted browser, recovery codes, the switch and the mailed setup link
+- [x] #8 17-mcp.md and 21-security.md say what was built; VIAK has named the day it becomes a must
+- [x] #9 Until the date every admin without two-factor sees a dashboard banner with the date and a link to the profile; the Benutzer list shows who has it
+- [x] #10 Each admin without two-factor gets a mail when the date is set, a week before and the day before
+- [x] #11 Setting up or removing a second factor sends a mail to the account's address
+- [x] #12 A personal MCP token is made only after a two-factor code and expires after 90 days; a token made before the switch date expires 90 days after it
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch two-factor, worktree D:/Documents/viak.ch-two-factor. Fortify's two-factor *feature* stays off, so none of its /user/two-factor-* management routes exist; its actions, trait and challenge controller are used directly.
+1. Core (Claude): users columns + trusted_browsers table; TwoFactor support (required_from from config security.two_factor, Europe/Zurich); login pipeline via Fortify::authenticateThrough with a step that challenges unless the browser is trusted; challenge page /login/code (Fortify's controller, own responses: German error, trusted-browser cookie for 30 days); a User observer forgets trusted browsers on a new password or second factor.
+2. Resting rights (Claude): hasRole(Admin) false while the role rests, holdsRole() for the raw pivot; LoginResponse and the dashboard send a resting admin to /zwei-faktor, which mails a signed setup link (60 min, needs the same signed-in user); setup page with QR, code, recovery codes once.
+3. MCP (Claude): OAuth goes through /login (checked); token store needs a code, expires_at +90 days, tokens without expiry stop 90 days after the switch date (McpAccess).
+4. Dashboard API (Claude) then Vue (Sonnet subagent, own worktree): profile section setup/confirm/disable/regenerate with code, trusted browser list, code field on the MCP token form, banner until the date, 2FA column in Benutzer.
+5. Mails (Sonnet subagent, own worktree): reminders on setting the date, a week and a day before (daily command, sent-once table), a mail on setup and removal.
+Then tests, RouteInventoryTest rows, 21-security/17-mcp/Deploy.md (TWO_FACTOR_REQUIRED_FROM=2026-12-23, migrate, scheduler).
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-19: built on branch two-factor (worktree D:/Documents/viak.ch-two-factor), not merged, not deployed.
+- Core (c66b6c3a): login pipeline with ChallengeUnlessTrusted, /login/code, trusted_browsers (30 days), resting admin role via User::hasRole/holdsRole, /zwei-faktor with the signed setup link, dashboard API, MCP tokens behind a code and 90 days. Fortify's two-factor feature stays off on purpose (its /user/two-factor-* routes would set up behind the password alone); a test asks them for 404.
+- Vue (949808fe, Sonnet subagent, reviewed): profile section, banner in App.vue, code field on MCP tokens, 2FA badge in the customer list. Build only; not clicked through in a browser.
+- Mails (e0f3f920, Sonnet subagent, reviewed): two-factor:remind daily 08:00 with two_factor_reminders (announce / week / day, deploy-on-21-for-23 tested), notice mail on confirm and disable via a discovered listener, previews.
+- f59ce111: no Tag Manager on the pages showing the key or the codes (x-layout.site secret).
+- Docs: 21-security *How it is built*, Deploy.md *The pull with two-factor sign-in* (TWO_FACTOR_REQUIRED_FROM=2026-12-23), restore note now says APP_KEY is needed for the secrets; 17-mcp's no-2FA struck.
+
+Full suite on a2607bb2 + the test fix: all green (1892, 2 skipped; the one red was the new Tag Manager test's CSRF class, fixed). Open: #6 holds by construction (the consent comes after /login, which asks the code; McpOAuthTest covers the redirect to /login) but no test walks OAuth through the code; #9 is built and its data tested, the dashboard not yet clicked through in a browser.
+
+2026-12-19: clicked through locally in Chrome (headless, playwright-core, dev-admin@viak.test, switch date 23.12.): banner before setup and gone after; setup with QR and key, wrong code refused, recovery codes once; trusted browser listed; MCP token needs a code and shows gültig bis 19.03.2027; customer list 2FA / ohne 2FA; same browser signs in with the password alone, a fresh one is sent to /login/code, refuses a wrong code and passes a right one. Found and fixed: the trusted browser was listed as its raw user agent.
+<!-- SECTION:NOTES:END -->

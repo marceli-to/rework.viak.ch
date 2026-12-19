@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { fetchCustomers } from '@/api/customers';
+import Badge from '@/components/ui/Badge.vue';
 import Button from '@/components/ui/Button.vue';
 import Collapsible from '@/components/ui/Collapsible.vue';
 import EditableListItem from '@/components/list/EditableListItem.vue';
@@ -21,6 +22,10 @@ import NoResults from '@/components/ui/NoResults.vue';
  *
  * *Deaktivierte Kunden* below, closed unless a search finds someone in it
  * — the accounts that are switched off instead of deleted (#16).
+ *
+ * An account that holds the admin role carries a mark: *2FA* when it has a
+ * second factor, *ohne 2FA* when it has not ([[21-security]], *Two-factor for
+ * admins*). `two_factor` is `null` for everyone else, and then there is none.
  *
  * *Aufmerksam geworden durch* last, closed: the answers to the confirmation
  * page's question, counted ([[HeardFrom]]).
@@ -103,7 +108,11 @@ watch(search, load, { immediate: true });
 					:show="{ name: 'customer.show', params: { uuid: customer.uuid } }"
 					wide
 				>
-					<div class="col-span-12 sm:col-span-4">{{ customer.name }}<template v-if="customer.city">, {{ customer.city }}</template></div>
+					<div class="col-span-12 sm:col-span-4">
+						{{ customer.name }}<template v-if="customer.city">, {{ customer.city }}</template>
+						<Badge v-if="customer.two_factor === true" variant="success" class="ml-8">2FA</Badge>
+						<Badge v-else-if="customer.two_factor === false" variant="warning" class="ml-8">ohne 2FA</Badge>
+					</div>
 					<div class="col-span-12 min-w-0 truncate sm:col-span-4">
 						<a :href="`mailto:${customer.email}`" class="hover:text-teal">{{ customer.email }}</a>
 					</div>
@@ -129,7 +138,11 @@ watch(search, load, { immediate: true });
 					dimmed
 					wide
 				>
-					<div class="col-span-12 sm:col-span-4">{{ customer.name }}<template v-if="customer.city">, {{ customer.city }}</template></div>
+					<div class="col-span-12 sm:col-span-4">
+						{{ customer.name }}<template v-if="customer.city">, {{ customer.city }}</template>
+						<Badge v-if="customer.two_factor === true" variant="success" class="ml-8">2FA</Badge>
+						<Badge v-else-if="customer.two_factor === false" variant="warning" class="ml-8">ohne 2FA</Badge>
+					</div>
 					<div class="col-span-12 min-w-0 truncate sm:col-span-4">{{ customer.email }}</div>
 					<div class="col-span-12 pr-40 sm:col-span-4">{{ customer.phone }}</div>
 				</EditableListItem>

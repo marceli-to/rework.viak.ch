@@ -24,6 +24,12 @@ class CustomerRowResource extends JsonResource
 			'city' => $this->city,
 			'email' => $this->email,
 			'phone' => $this->phone,
+			/*
+			 * For an account holding Admin, whether it has a second factor
+			 * (TASK-9, [[21-security]]); null for everyone else, whom the
+			 * list marks with nothing. `holds_admin` is the index's subquery.
+			 */
+			'two_factor' => $this->holds_admin ? $this->hasTwoFactor() : null,
 		];
 	}
 }

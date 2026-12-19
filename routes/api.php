@@ -245,6 +245,14 @@ Route::middleware(['auth:sanctum', 'role:admin'])
 		Route::get('profile/mcp-tokens', [Admin\McpTokenController::class, 'index']);
 		Route::post('profile/mcp-tokens', [Admin\McpTokenController::class, 'store']);
 		Route::delete('profile/mcp-tokens/{token}', [Admin\McpTokenController::class, 'destroy'])->whereNumber('token');
+		// The admin's own second factor and trusted browsers ([[TwoFactorController]], TASK-9).
+		Route::get('profile/two-factor', [Admin\TwoFactorController::class, 'show']);
+		Route::post('profile/two-factor', [Admin\TwoFactorController::class, 'store']);
+		Route::post('profile/two-factor/confirm', [Admin\TwoFactorController::class, 'confirm'])->middleware('throttle:6,1');
+		Route::post('profile/two-factor/recovery-codes', [Admin\TwoFactorController::class, 'recoveryCodes'])->middleware('throttle:6,1');
+		Route::delete('profile/two-factor', [Admin\TwoFactorController::class, 'destroy'])->middleware('throttle:6,1');
+		Route::delete('profile/trusted-browsers', [Admin\TwoFactorController::class, 'forgetBrowsers']);
+		Route::delete('profile/trusted-browsers/{browser}', [Admin\TwoFactorController::class, 'forgetBrowser'])->whereNumber('browser');
 		// The admin's own OAuth connections, the claude.ai connector ([[17-mcp]]).
 		Route::get('profile/connected-apps', [Admin\ConnectedAppController::class, 'index']);
 		Route::delete('profile/connected-apps/{client}', [Admin\ConnectedAppController::class, 'destroy']);

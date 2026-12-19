@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Actions\Accounts\ChallengeUnlessTrusted;
 use App\Actions\Accounts\RegisterUser;
 use App\Actions\Accounts\ResetUserPassword;
 use App\Http\Middleware\SignOutDeactivated;
+use App\Http\Responses\FailedTwoFactorLoginResponse;
 use App\Http\Responses\LoginResponse;
 use App\Http\Responses\RegisterResponse;
+use App\Http\Responses\TwoFactorLoginResponse;
 use App\Models\User;
 use App\Support\Home;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
@@ -19,8 +22,14 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Fortify\Actions\AttemptToAuthenticate;
+use Laravel\Fortify\Actions\CanonicalizeUsername;
+use Laravel\Fortify\Actions\EnsureLoginIsNotThrottled;
+use Laravel\Fortify\Actions\PrepareAuthenticatedSession;
+use Laravel\Fortify\Contracts\FailedTwoFactorLoginResponse as FailedTwoFactorLoginResponseContract;
 use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 use Laravel\Fortify\Contracts\RegisterResponse as RegisterResponseContract;
+use Laravel\Fortify\Contracts\TwoFactorLoginResponse as TwoFactorLoginResponseContract;
 use Laravel\Fortify\Fortify;
 
 /**
@@ -42,6 +51,7 @@ class FortifyServiceProvider extends ServiceProvider
 		Fortify::resetPasswordView(fn (Request $request) => view('site.auth.reset-password', ['request' => $request]));
 		Fortify::verifyEmailView(fn () => view('site.auth.verify-email'));
 		Fortify::registerView(fn () => view('site.auth.register'));
+		Fortify::twoFactorChallengeView(fn () => view('site.auth.two-factor-challenge'));
 
 		Fortify::createUsersUsing(RegisterUser::class);
 		Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
@@ -67,6 +77,24 @@ class FortifyServiceProvider extends ServiceProvider
 
 		$this->app->singleton(LoginResponseContract::class, LoginResponse::class);
 		$this->app->singleton(RegisterResponseContract::class, RegisterResponse::class);
+		$this->app->singleton(TwoFactorLoginResponseContract::class, TwoFactorLoginResponse::class);
+		$this->app->singleton(FailedTwoFactorLoginResponseContract::class, FailedTwoFactorLoginResponse::class);
+
+		/*
+		 * **The login pipeline, with the two-factor step in it** ([[TwoFactor]],
+		 * [[21-security]], *Two-factor for admins*). Fortify's own list, in its
+		 * order, with [[ChallengeUnlessTrusted]] where its two-factor step would
+		 * be. Fortify adds that step only with its two-factor feature on, and
+		 * the feature stays off: it would also register `/user/two-factor-*`,
+		 * which set up a second factor behind the password alone.
+		 */
+		Fortify::authenticateThrough(fn (Request $request) => array_filter([
+			config('fortify.limiters.login') ? null : EnsureLoginIsNotThrottled::class,
+			config('fortify.lowercase_usernames') ? CanonicalizeUsername::class : null,
+			ChallengeUnlessTrusted::class,
+			AttemptToAuthenticate::class,
+			PrepareAuthenticatedSession::class,
+		]));
 
 		/*
 		 * **The `guest` middleware ignores `fortify.home`.** It looks for a route
@@ -99,6 +127,18 @@ class FortifyServiceProvider extends ServiceProvider
 
 				return back()->withErrors([Fortify::username() => $message])->onlyInput(Fortify::username());
 			}));
+
+		/*
+		 * **The code at sign-in: five a minute and thirty an hour, per account**
+		 * (the session's `login.id`, which the password step set). Per account
+		 * rather than per session, because a new session is one password away.
+		 * At thirty an hour, guessing one of the three codes a six-digit app
+		 * accepts at a time takes over a year on average.
+		 */
+		RateLimiter::for('two-factor', fn (Request $request) => [
+			Limit::perMinute(5)->by('two-factor:'.$request->session()->get('login.id')),
+			Limit::perHour(30)->by('two-factor-hour:'.$request->session()->get('login.id')),
+		]);
 
 	}
 }

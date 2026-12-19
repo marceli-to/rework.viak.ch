@@ -112,8 +112,9 @@ consent screen after the normal login, *Verbundene Apps* on *Mein Profil*, and
 `php artisan passport:keys` once on the server (into `Deploy.md` when built).
 The personal bearer tokens for Claude Code stay. About a day.
 
-**Proposed (Marcel, 2026-11-25): admins only, no 2FA.** VIAK has no 2FA and
-none is planned; the gate is an active admin account, the same as the
+**Proposed (Marcel, 2026-11-25): admins only, no 2FA** (the *no 2FA*
+replaced on 2026-12-18 by two-factor for admins, TASK-9). VIAK had no 2FA and
+none was planned then; the gate is an active admin account, the same as the
 dashboard's. **What the server should be capable of is still to be defined
 with VIAK (#64)**; asked on *Projektstand* for everyday examples from the
 office. OAuth was built ahead of that (Marcel, 2026-11-26), so the connector
@@ -141,8 +142,13 @@ Project Room's step (`../projects.nightnurse.ch/.rework/15-mcp.md`, commit
   its migration not published.
 - **The gate** ([[AdmitOAuthToMcp]], [[McpAccess::admitsOAuth]]): the
   `mcp:use` scope, an admin, not deactivated. The same rule as the personal
-  tokens, so losing the role or the account ends both at once. **No 2FA**
-  (Marcel, 2026-11-25).
+  tokens, so losing the role or the account ends both at once. ~~**No 2FA**
+  (Marcel, 2026-11-25)~~ **Two-factor since TASK-9** (decided 2026-12-18,
+  built 2026-12-19, `21-security.md` *Two-factor for admins*): the consent
+  comes after `/login`, which asks for the code; an admin whose role rests
+  without a second factor is no admin here; a personal token is made only
+  after a code and ends after 90 days, one made before 90 days after the
+  switch date ([[McpAccess::expiresAt]]).
 - **Signing in**: `/oauth/authorize` is on the `web` guard, so a signed-out
   browser goes through the site's normal login and comes back via
   `intended()` ([[LoginResponse]]). Then **the consent screen**

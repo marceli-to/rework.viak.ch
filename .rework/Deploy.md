@@ -80,6 +80,7 @@ Beyond Laravel's own keys:
 | `MAIL_*`, `MAIL_ADMIN_ADDRESS` | real SMTP; the office address. `MAIL_CATCH_ALL` is ignored in production, and on any other server it is where every mail goes | `10-mail.md` |
 | `DOCUMENTS_QR_IBAN`, `INVOICE_VAT_RATE` | the invoice's QR bill and rate | `03-invoices.md` |
 | `GOOGLEMAPS_APIKEY` | the Kontakt map; the client's key, restricted to the live site | `config/services.php` |
+| `TWO_FACTOR_REQUIRED_FROM` | `2026-12-23` (Christoph, 2026-12-19): from that day an admin without a second factor keeps the role, and it grants nothing. Empty, two-factor is offered and asked of nobody | `21-security.md`, *Two-factor for admins* |
 | `MAILCHIMP_APIKEY`, `MAILCHIMP_LIST_ID`, `MAILCHIMP_TAGS` | the client's newsletter list: legacy's three values (list `c19300bbec`, tag `VA Newsletter`). **Production only**; elsewhere signups are logged | `08-accounts.md` |
 
 PHP 8.3 (#11, Marcel 2026-11-25: 8.3 for the moment), as staging: set the
@@ -597,7 +598,12 @@ app's own host before the switch.
   2. The database: `gunzip db-dumps/mysql-viak_production.sql.gz`, then
      `mysql -h 127.0.0.1 -u <user> -p <database> < db-dumps/mysql-viak_production.sql`.
      Into a new, empty database first when the point is to compare, not to
-     replace. The dump restores without `APP_KEY` (no column is encrypted).
+     replace. **The two-factor secrets are encrypted with `APP_KEY`**
+     (`users.two_factor_secret`, `two_factor_recovery_codes`, since TASK-9):
+     restored under another key, every admin's second factor is unreadable,
+     sign-in with it fails, and each has to switch it off and set it up again
+     (an admin of the database clears the three columns). Keep `APP_KEY` with
+     the backup password in Passbolt.
   3. The files: the zip's `storage/app` over the app's `storage/app`, owned
      `dsoftwa:psacln` like the rest. Then step 4 of *Every deploy*
      (`media:move-attachments`), `search:rebuild` and `optimize:clear`.
@@ -605,6 +611,35 @@ app's own host before the switch.
      OAuth keys `storage/oauth-*.key` (without them every claude.ai
      connection is made again), the logs. The resized images come back by
      themselves.
+- **The pull with two-factor sign-in** (branch `two-factor`, TASK-9,
+  `21-security.md` *Two-factor for admins*; **not deployed**). No new
+  package (Fortify's QR and TOTP libraries were installed already). In this
+  order:
+  1. The pull as in *Every deploy*; `migrate` adds three columns to `users`
+     and the tables `trusted_browsers` and `two_factor_reminders`.
+  2. **`.env`**: `TWO_FACTOR_REQUIRED_FROM=2026-12-23`, then
+     `php artisan config:cache` where the configuration is cached. From that
+     moment the dashboard shows the date to every admin without a second
+     factor, and `two-factor:remind` (daily, through the existing crontab
+     line) mails them.
+  3. **Run the reminder once by hand**, so the announcement does not wait for
+     the next morning: `php artisan two-factor:remind`. It prints whom it
+     mailed.
+  4. **Check**: signed in as an admin with a second factor in a private
+     window, `/login` asks for the code at `/login/code`; after it, the same
+     window signs in with the password alone. `php artisan schedule:list`
+     shows `two-factor:remind`.
+  5. **On the day**: an admin without a second factor who signs in lands on
+     `/zwei-faktor` and gets the setup link by mail. Marcel's personal MCP
+     token (made 2026-12-17, without an end) stops 90 days after the date,
+     on 2027-03-23, unless he makes a new one sooner.
+
+  **To undo the switch** (an admin locked out with no app and no recovery
+  code): empty `TWO_FACTOR_REQUIRED_FROM` and `config:cache`; every admin's
+  rights hold again at once. For one account only: clear its three
+  `two_factor_*` columns, and it is mailed the setup link at its next
+  sign-in.
+
 - **Tidying the old domains** (*Die alten Domains aufräumen*, 2026-12-19,
   `21-security.md` *Plesk*; nothing below is done unless a step says so).
   One subscription holds the live site and what is left of the three sites

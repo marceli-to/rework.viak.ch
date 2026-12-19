@@ -11,6 +11,8 @@ use App\Mail\PasswordReset;
 use App\Models\Concerns\HasMedia;
 use App\Models\Concerns\HasUuid;
 use App\Support\Search\IndexedForSearch;
+use App\Support\TrustedBrowsers;
+use App\Support\TwoFactor;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -28,6 +30,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
@@ -43,7 +46,7 @@ use Laravel\Sanctum\HasApiTokens;
 	'street', 'street_no', 'zip', 'city', 'country_code', 'phone',
 	'gender', 'subscribe_newsletter',
 ])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
 	use HasApiTokens;
@@ -65,8 +68,26 @@ class User extends Authenticatable implements MustVerifyEmail
 	use Notifiable;
 	use SoftDeletes;
 
+	// Fortify's secret, recovery codes and QR code ([[TwoFactor]]); its routes are not used.
+	use TwoFactorAuthenticatable;
+
 	/** @var Collection<int, Role>|null */
 	private ?Collection $roleNames = null;
+
+	/**
+	 * **A new password, or a second factor set up again or removed, forgets
+	 * every trusted browser** ([[TrustedBrowsers]]). Here rather than in each
+	 * place that changes them (the reset, the profile, the dashboard, the
+	 * invite), so no new one can forget to.
+	 */
+	protected static function booted(): void
+	{
+		static::updated(function (User $user): void {
+			if ($user->wasChanged(['password', 'two_factor_secret', 'two_factor_confirmed_at'])) {
+				TrustedBrowsers::forgetAll($user);
+			}
+		});
+	}
 
 	/** @return array<string, string> */
 	protected function casts(): array
@@ -80,6 +101,7 @@ class User extends Authenticatable implements MustVerifyEmail
 			'password' => 'hashed',
 			'gender' => Gender::class,
 			'subscribe_newsletter' => 'boolean',
+			'two_factor_confirmed_at' => 'datetime',
 		];
 	}
 
@@ -128,9 +150,51 @@ class User extends Authenticatable implements MustVerifyEmail
 		Mail::to($this)->send(new PasswordReset($this, $token));
 	}
 
+	/**
+	 * What the role **grants**. Holding Admin grants nothing while it rests
+	 * ([[adminRightsRest]]), and every check of the admin's rights comes
+	 * through here: `role:admin` ([[EnsureUserHasRole]]), [[isAdmin]], [[Home]],
+	 * the policies and [[McpAccess]]. What a person *holds*, for the
+	 * *Benutzer-Rollen* form and the lists, is [[holdsRole]].
+	 */
 	public function hasRole(Role $role): bool
 	{
+		if ($role === Role::Admin && $this->adminRightsRest()) {
+			return false;
+		}
+
+		return $this->holdsRole($role);
+	}
+
+	/** Whether the pivot has the role, granted or resting. */
+	public function holdsRole(Role $role): bool
+	{
 		return $this->roles()->contains($role);
+	}
+
+	/** A second factor set up and confirmed by a first code ([[TwoFactor]]). */
+	public function hasTwoFactor(): bool
+	{
+		return ! empty($this->two_factor_secret) && $this->two_factor_confirmed_at !== null;
+	}
+
+	/**
+	 * **The admin role rests**: held, from the switch date on, by an account
+	 * without a second factor ([[21-security]], *Two-factor for admins*). The
+	 * role stays in the pivot and comes back the moment a factor is confirmed;
+	 * nobody has to give it back. Decided over sending such an admin to set it
+	 * up (Christoph, 2026-12-19): whoever knows the password of an admin
+	 * nobody uses would set up their own app first.
+	 */
+	public function adminRightsRest(): bool
+	{
+		return $this->holdsRole(Role::Admin) && TwoFactor::required() && ! $this->hasTwoFactor();
+	}
+
+	/** @return HasMany<TrustedBrowser, $this> */
+	public function trustedBrowsers(): HasMany
+	{
+		return $this->hasMany(TrustedBrowser::class);
 	}
 
 	/**

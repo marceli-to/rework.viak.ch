@@ -31,6 +31,9 @@ use App\Mail\PasswordReset;
 use App\Mail\RentalAdded;
 use App\Mail\RentalAddedInfoAdmin;
 use App\Mail\RentalCancelledInfoAdmin;
+use App\Mail\TwoFactorNoticeMail;
+use App\Mail\TwoFactorReminderMail;
+use App\Mail\TwoFactorSetupLinkMail;
 use App\Mail\VIAKMail;
 use App\Models\Booking;
 use App\Models\DiscountCode;
@@ -41,6 +44,7 @@ use App\Models\Location;
 use App\Models\Message;
 use App\Models\User;
 use App\Models\UserDocument;
+use Carbon\CarbonImmutable;
 use Closure;
 
 /**
@@ -135,6 +139,12 @@ final class MailPreviews
 		return [
 			'registrierung' => ['Customer registers, or an address changes', fn () => new EmailVerification($this->student)],
 			'zugang' => ['Admin creates an account', fn () => new AccountInvitation($this->student)],
+			'zwei-faktor-einrichten' => ['Admin whose role rests asks for the setup link', fn () => new TwoFactorSetupLinkMail($this->student)],
+			'zwei-faktor-ankuendigung' => ['Two-factor date set: each admin without a factor', fn () => new TwoFactorReminderMail($this->student, TwoFactorReminderMail::ANNOUNCE, CarbonImmutable::parse('2026-12-23', 'Europe/Zurich'))],
+			'zwei-faktor-woche' => ['Two-factor date in a week: each admin without a factor', fn () => new TwoFactorReminderMail($this->student, TwoFactorReminderMail::WEEK, CarbonImmutable::parse('2026-12-23', 'Europe/Zurich'))],
+			'zwei-faktor-tag' => ['Two-factor date tomorrow: each admin without a factor', fn () => new TwoFactorReminderMail($this->student, TwoFactorReminderMail::DAY, CarbonImmutable::parse('2026-12-23', 'Europe/Zurich'))],
+			'zwei-faktor-eingerichtet' => ['Second factor confirmed: the account itself', fn () => new TwoFactorNoticeMail($this->student, true, CarbonImmutable::now())],
+			'zwei-faktor-ausgeschaltet' => ['Second factor switched off: the account itself', fn () => new TwoFactorNoticeMail($this->student, false, CarbonImmutable::now())],
 			'passwort' => ['Password reset', fn () => new PasswordReset($this->student, 'vorschau')],
 			'buchung' => ['Booking made: student', fn () => new BookingCompleted($this->booking)],
 			'buchung-experte' => ['Booking made: each expert', fn () => new BookingCreatedInfo($this->booking, $this->expert, toExpert: true)],

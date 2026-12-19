@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Support\Mcp;
 
 use App\Models\User;
+use App\Support\TwoFactor;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Laravel\Mcp\Server\Registrar;
 use Laravel\Passport\AccessToken;
@@ -30,7 +32,10 @@ use Laravel\Sanctum\PersonalAccessToken;
  *
  * **OAuth tokens** (the claude.ai connector, Passport) get the same answer
  * from [[admitsOAuth]]: the `mcp:use` scope instead of the ability, the same
- * admin who is not deactivated. No 2FA (VIAK has none, Marcel 2026-11-25).
+ * admin who is not deactivated. Two-factor sits in front of both since TASK-9:
+ * the OAuth consent comes after `/login`, which asks for the code, and a
+ * personal token is made only after a code and ends ([[expiresAt]]). An admin
+ * whose role rests is no admin here ([[User::adminRightsRest]]).
  * Passport's guard is named on `/mcp` only, so such a token opens nothing else.
  */
 class McpAccess
@@ -45,12 +50,33 @@ class McpAccess
 			return false;
 		}
 
+		$expiresAt = self::expiresAt($token);
+
+		if ($expiresAt !== null && $expiresAt->isPast()) {
+			return false;
+		}
+
 		return self::isAdmitted($token->tokenable);
 	}
 
 	public static function admitsOAuth(AccessToken $token, ?User $user): bool
 	{
 		return $token->can(Registrar::OAUTH_SCOPE) && self::isAdmitted($user);
+	}
+
+	/**
+	 * **When a personal token stops** (TASK-9, [[21-security]]): 90 days
+	 * after it was made, a token made since then carrying its own end; one
+	 * made before, without an end, 90 days after the switch date. Null while
+	 * no date is set: such a token runs as it always did until VIAK names one.
+	 */
+	public static function expiresAt(PersonalAccessToken $token): ?CarbonInterface
+	{
+		if ($token->expires_at !== null) {
+			return $token->expires_at;
+		}
+
+		return TwoFactor::requiredFrom()?->addDays(TwoFactor::TOKEN_DAYS);
 	}
 
 	public static function isAdmitted(mixed $user): bool

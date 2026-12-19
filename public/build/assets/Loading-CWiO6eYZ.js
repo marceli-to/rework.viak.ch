@@ -1,0 +1,1 @@
+import{M as e,U as t,V as n,j as r,tt as i}from"./app-0cw2UDXL.js";var a={key:0},o={__name:`Loading`,setup(o){let s=i(!1),c=setTimeout(()=>s.value=!0,200);return n(()=>clearTimeout(c)),(n,i)=>s.value?(t(),e(`p`,a,`Wird geladen …`)):r(``,!0)}};export{o as t};
