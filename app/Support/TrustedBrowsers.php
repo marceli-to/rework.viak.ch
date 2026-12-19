@@ -75,7 +75,7 @@ final class TrustedBrowsers
 
 		$user->trustedBrowsers()->create([
 			'token_hash' => hash('sha256', $token),
-			'label' => Str::limit((string) $request->userAgent() ?: 'Unbekannter Browser', 250, ''),
+			'label' => self::label((string) $request->userAgent()),
 			'last_used_at' => now(),
 			'expires_at' => now()->addDays(TwoFactor::TRUST_DAYS),
 		]);
@@ -94,5 +94,38 @@ final class TrustedBrowsers
 	public static function forgetAll(User $user): void
 	{
 		$user->trustedBrowsers()->delete();
+	}
+
+	/**
+	 * What the profile lists the browser as, *Chrome auf Windows*: the user
+	 * agent itself reads as noise. Order matters, as Edge and Opera say
+	 * Chrome too and Chrome says Safari.
+	 */
+	public static function label(string $agent): string
+	{
+		$browser = match (true) {
+			str_contains($agent, 'Edg/') => 'Edge',
+			str_contains($agent, 'OPR/') => 'Opera',
+			str_contains($agent, 'Firefox/') || str_contains($agent, 'FxiOS/') => 'Firefox',
+			str_contains($agent, 'Chrome/') || str_contains($agent, 'CriOS/') => 'Chrome',
+			str_contains($agent, 'Safari/') => 'Safari',
+			default => null,
+		};
+
+		$system = match (true) {
+			str_contains($agent, 'iPhone') || str_contains($agent, 'iPad') => 'iOS',
+			str_contains($agent, 'Android') => 'Android',
+			str_contains($agent, 'Windows') => 'Windows',
+			str_contains($agent, 'Mac OS X') || str_contains($agent, 'Macintosh') => 'macOS',
+			str_contains($agent, 'Linux') => 'Linux',
+			default => null,
+		};
+
+		return match (true) {
+			$browser && $system => "{$browser} auf {$system}",
+			(bool) $browser => $browser,
+			(bool) $system => "Browser auf {$system}",
+			default => 'Unbekannter Browser',
+		};
 	}
 }

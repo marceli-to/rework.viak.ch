@@ -307,3 +307,14 @@ it('loads no Tag Manager on the pages that show the key or the codes', function 
 
 	app()->detectEnvironment(fn () => 'testing');
 });
+
+it('names a trusted browser by browser and system, not by its user agent', function (string $agent, string $label) {
+	expect(TrustedBrowsers::label($agent))->toBe($label);
+})->with([
+	['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', 'Chrome auf Windows'],
+	['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0', 'Edge auf Windows'],
+	['Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15', 'Safari auf macOS'],
+	['Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1', 'Safari auf iOS'],
+	['Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0', 'Firefox auf Linux'],
+	['', 'Unbekannter Browser'],
+]);
