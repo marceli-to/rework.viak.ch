@@ -30,6 +30,10 @@ class ChallengeUnlessTrusted extends RedirectIfTwoFactorAuthenticatable
 			return $next($request);
 		}
 
+		// Stays signed in: Fortify passes this on to the login, after the
+		// code too. It holds only on a trusted browser ([[RequireTrustedBrowser]]).
+		$request->merge(['remember' => true]);
+
 		if (TrustedBrowsers::recognises($request, $user)) {
 			return $next($request);
 		}

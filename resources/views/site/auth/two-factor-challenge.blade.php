@@ -20,8 +20,8 @@
 		@endif
 
 		<p class="mb-32">
-			Gib den sechsstelligen Code aus Deiner Authenticator-App ein. Danach fragt dieser
-			Browser 30 Tage lang nicht mehr danach.
+			Gib den sechsstelligen Code aus Deiner Authenticator-App ein. Danach bleibst Du in
+			diesem Browser 30 Tage lang angemeldet.
 		</p>
 
 		<form method="POST" action="{{ route('two-factor.login.store') }}" class="mb-16 lg:mb-32">

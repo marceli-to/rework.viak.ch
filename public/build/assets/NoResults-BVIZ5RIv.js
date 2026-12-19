@@ -1,1 +1,0 @@
-import{K as e,M as t,U as n}from"./app-0cw2UDXL.js";var r={class:`mt-16 text-md italic sm:mt-32 sm:text-lg lg:text-xl`},i={__name:`NoResults`,setup(i){return(i,a)=>(n(),t(`p`,r,[e(i.$slots,`default`)]))}};export{i as t};

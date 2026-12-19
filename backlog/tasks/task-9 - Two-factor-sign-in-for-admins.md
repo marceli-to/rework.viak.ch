@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@christoph'
 created_date: '2026-12-19T09:26:30Z'
-updated_date: '2026-12-19T13:25:39Z'
+updated_date: '2026-12-19T15:30:13Z'
 labels:
   - security
   - dashboard
@@ -38,6 +38,7 @@ Admins sign in with a password alone, and an admin account reaches every custome
 - [x] #10 Each admin without two-factor gets a mail when the date is set, a week before and the day before
 - [x] #11 Setting up or removing a second factor sends a mail to the account's address
 - [x] #12 A personal MCP token is made only after a two-factor code and expires after 90 days; a token made before the switch date expires 90 days after it
+- [x] #13 An account with a second factor stays signed in on a trusted browser for as long as it is trusted, and is signed in nowhere else: forgetting a browser signs it out at its next request
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -65,4 +66,8 @@ Then tests, RouteInventoryTest rows, 21-security/17-mcp/Deploy.md (TWO_FACTOR_RE
 Full suite on a2607bb2 + the test fix: all green (1892, 2 skipped; the one red was the new Tag Manager test's CSRF class, fixed). Open: #6 holds by construction (the consent comes after /login, which asks the code; McpOAuthTest covers the redirect to /login) but no test walks OAuth through the code; #9 is built and its data tested, the dashboard not yet clicked through in a browser.
 
 2026-12-19: clicked through locally in Chrome (headless, playwright-core, dev-admin@viak.test, switch date 23.12.): banner before setup and gone after; setup with QR and key, wrong code refused, recovery codes once; trusted browser listed; MCP token needs a code and shows gültig bis 19.03.2027; customer list 2FA / ohne 2FA; same browser signs in with the password alone, a fresh one is sent to /login/code, refuses a wrong code and passes a right one. Found and fixed: the trusted browser was listed as its raw user agent.
+
+2026-12-19, after the merge (Christoph asked whether the sign-in should not be remembered as well): an account with a second factor is always remembered at sign-in (remember cookie 30 days, config/auth.php) and RequireTrustedBrowser (web + api, before auth) keeps its session, open or restored, only while the trusted-browser cookie names a valid row; a remembered account without a second factor (switched off since) is signed out too. Abmelden renews the remember token: the remembered sign-in ends on every browser, the trust stays. Texts on /login/code and the profile changed. MCP tokens left as they are (fixed 90 days); the only one is Marcel's «Studio Mac», 1 real call (open invoices, 15.12.) in its log.
+
+Verified 2026-12-19: suite 1910 passed, 2 skipped; in Chrome: remember cookie 30 days, a reopened browser without its session cookie is still signed in, Vergessen of this browser signs it out at the next click, signing in again asks the code and is remembered again.
 <!-- SECTION:NOTES:END -->

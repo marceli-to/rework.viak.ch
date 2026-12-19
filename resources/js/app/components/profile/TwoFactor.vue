@@ -209,7 +209,7 @@ async function forgetAll() {
 				<!-- Trusted browsers -->
 				<template v-if="status.enabled">
 					<h3 class="mt-48 font-bold lg:mt-64">Vertraute Browser</h3>
-					<p class="mt-8 text-md sm:text-lg lg:text-xl">Ein Browser, der einen Code eingegeben hat, fragt 30 Tage lang nicht mehr danach.</p>
+					<p class="mt-8 text-md sm:text-lg lg:text-xl">In einem Browser, in dem Du einen Code eingegeben hast, bleibst Du 30 Tage lang angemeldet. Vergessen meldet ihn sofort ab.</p>
 
 					<article v-for="browser in status.trusted_browsers" :key="browser.id" class="mt-16 border-t border-black pt-8 leading-[1.5] sm:mt-32 sm:pt-16 sm:text-lg sm:leading-[1.4] lg:text-xl">
 						<div class="sm:grid sm:grid-cols-12 sm:gap-16 lg:gap-40">

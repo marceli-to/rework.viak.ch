@@ -10,6 +10,7 @@ use App\Support\TrustedBrowsers;
 use App\Support\TwoFactorSetupLink;
 use Database\Factories\UserFactory;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -174,6 +175,127 @@ it('forgets every trusted browser on a new password or a second factor changed',
 	'switched off' => [fn (User $user) => $user->forceFill(['two_factor_secret' => null, 'two_factor_confirmed_at' => null])->save()],
 ]);
 
+// --- Staying signed in on a trusted browser --------------------------------
+
+function recallerName(): string
+{
+	return Auth::guard('web')->getRecallerName();
+}
+
+/** The value of Laravel's remember cookie for the account, as its login sets it. */
+function recaller(User $user): string
+{
+	$user->forceFill(['remember_token' => Str::random(60)])->save();
+
+	return $user->id.'|'.$user->remember_token.'|'.$user->password;
+}
+
+it('remembers the sign-in of an account with a second factor, for as long as the browser is trusted', function () {
+	$admin = User::factory()->admin()->withTwoFactor()->create();
+	signIn($admin);
+
+	$cookie = $this->post('/login/code', ['code' => totp()])->getCookie(recallerName());
+
+	expect($cookie)->not->toBeNull()
+		->and(abs($cookie->getExpiresTime() - now()->addDays(30)->getTimestamp()))->toBeLessThan(60);
+});
+
+it('remembers a password-only sign-in on a trusted browser too', function () {
+	$admin = User::factory()->admin()->withTwoFactor()->create();
+	$this->withCookie(TrustedBrowsers::COOKIE, trustedToken($admin));
+
+	expect(signIn($admin)->getCookie(recallerName()))->not->toBeNull();
+});
+
+it('remembers nobody without a second factor', function () {
+	$customer = User::factory()->create();
+
+	$response = signIn($customer);
+
+	$this->assertAuthenticatedAs($customer);
+	expect($response->getCookie(recallerName()))->toBeNull();
+});
+
+it('keeps a remembered browser signed in where it is trusted', function () {
+	$admin = User::factory()->admin()->withTwoFactor()->create();
+
+	$this->withCookie(recallerName(), recaller($admin))
+		->withCookie(TrustedBrowsers::COOKIE, trustedToken($admin))
+		->get('/dashboard')
+		->assertOk();
+
+	$this->assertAuthenticatedAs($admin);
+});
+
+it('signs a remembered browser out where it is not trusted', function (Closure $trust) {
+	$admin = User::factory()->admin()->withTwoFactor()->create();
+	$token = $trust($admin);
+
+	$request = $this->withCookie(recallerName(), recaller($admin));
+	if ($token !== null) {
+		$request->withCookie(TrustedBrowsers::COOKIE, $token);
+	}
+
+	$response = $request->get('/dashboard')->assertRedirect(route('login'));
+
+	$this->assertGuest();
+	expect($response->getCookie(recallerName())?->getExpiresTime())->toBeLessThan(time());
+})->with([
+	'never trusted' => [fn (User $user) => null],
+	'trust ran out' => [fn (User $user) => trustedToken($user, daysLeft: -1)],
+	'forgotten in the profile' => [function (User $user) {
+		$token = trustedToken($user);
+		$user->trustedBrowsers()->delete();
+
+		return $token;
+	}],
+	'trusted for another account' => [fn (User $user) => trustedToken(User::factory()->admin()->withTwoFactor()->create())],
+	'second factor switched off since' => [function (User $user) {
+		$token = trustedToken($user);
+		$user->forceFill(['two_factor_secret' => null, 'two_factor_confirmed_at' => null])->save();
+
+		return $token;
+	}],
+]);
+
+it('signs an open session out at its next request once its browser is forgotten', function () {
+	$admin = User::factory()->admin()->withTwoFactor()->create();
+	$this->actingAs($admin)->withCookie(TrustedBrowsers::COOKIE, trustedToken($admin));
+	$this->get('/dashboard')->assertOk();
+
+	$admin->trustedBrowsers()->delete();
+
+	$this->get('/dashboard')->assertRedirect(route('login'));
+	$this->assertGuest();
+});
+
+it('leaves a public page to a signed-out browser rather than sending it to the login', function () {
+	$admin = User::factory()->admin()->withTwoFactor()->create();
+
+	$this->withCookie(recallerName(), recaller($admin))->get('/de')->assertOk();
+
+	$this->assertGuest();
+});
+
+it('holds the same on the dashboard API, whose first request is often the one that finds the session gone', function () {
+	$admin = User::factory()->admin()->withTwoFactor()->create();
+	$recaller = recaller($admin);
+	$token = trustedToken($admin);
+	$stateful = ['Referer' => config('app.url').'/dashboard', 'Accept' => 'application/json'];
+
+	$this->withCookie(recallerName(), $recaller)
+		->get('/api/admin/profile/two-factor', $stateful)
+		->assertUnauthorized();
+
+	Auth::forgetGuards();
+	$this->flushSession();
+
+	$this->withCookie(recallerName(), $recaller)
+		->withCookie(TrustedBrowsers::COOKIE, $token)
+		->get('/api/admin/profile/two-factor', $stateful)
+		->assertOk();
+});
+
 // --- The switch date --------------------------------------------------------
 
 it('keeps an admin without a second factor an admin until the date', function () {
@@ -230,6 +352,8 @@ it('sets up the second factor through the link, and gives the rights back at onc
 	$secret = $page->viewData('secret');
 
 	$done = $this->post('/zwei-faktor/einrichten', ['code' => totp($secret)])->assertOk()->assertSee('Wiederherstellungscodes');
+	// The browser keeps the cookie the setup trusted it with ([[RequireTrustedBrowser]]).
+	$this->withUnencryptedCookie(TrustedBrowsers::COOKIE, $done->getCookie(TrustedBrowsers::COOKIE, decrypt: false)->getValue());
 
 	$admin->refresh();
 	expect($admin->hasTwoFactor())->toBeTrue()

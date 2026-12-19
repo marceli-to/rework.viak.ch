@@ -15,12 +15,18 @@ use Symfony\Component\HttpFoundation\Cookie as SymfonyCookie;
  * *Diesem Browser vertrauen*: a browser that gave a correct code signs in with
  * the password alone for 30 days ([[21-security]], *Two-factor for admins*).
  *
- * Decided over *remember me* (Christoph, 2026-12-19): the cookie alone opens
- * nothing, it only spares the code, so a stolen password still needs the app
- * on any other browser, and a stolen cookie still needs the password. Without
- * it, a session that ends after two idle hours (`SESSION_LIFETIME=120`) would
- * ask the admins who work in the dashboard all day for a code several times a
- * day.
+ * Without it, a session that ends after two idle hours (`SESSION_LIFETIME=120`)
+ * would ask the admins who work in the dashboard all day for a code several
+ * times a day. The cookie alone spares only the code: a stolen password still
+ * needs the app on any other browser.
+ *
+ * **And the browser stays signed in** for as long as it is trusted (Christoph,
+ * 2026-12-19): an account with a second factor is remembered at every sign-in,
+ * and the remembered sign-in holds only here ([[RequireTrustedBrowser]]).
+ * So a code and the password once a month per browser, nothing between. What
+ * that gives up: a stolen pair of cookies is a way in until the trust runs out
+ * or the browser is forgotten. What still needs a code from the app: switching
+ * the second factor off, new recovery codes, an MCP token.
  *
  * **One cookie per browser, one row per account.** The cookie holds a random
  * token for one account; the row its SHA-256, the browser's User-Agent to tell

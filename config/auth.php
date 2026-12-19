@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Support\TwoFactor;
 
 return [
 
@@ -41,6 +42,9 @@ return [
 		'web' => [
 			'driver' => 'session',
 			'provider' => 'users',
+			// *Angemeldet bleiben*, in minutes: as long as a browser is trusted,
+			// and only where it is ([[RequireTrustedBrowser]]).
+			'remember' => TwoFactor::TRUST_DAYS * 24 * 60,
 		],
 
 		// OAuth access tokens (Passport). Only the MCP server uses this guard,

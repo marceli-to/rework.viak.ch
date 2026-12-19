@@ -5,8 +5,10 @@ use App\Exceptions\DiscountCodeNotRedeemable;
 use App\Exceptions\SeatNotAvailable;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\RecordAttribution;
+use App\Http\Middleware\RequireTrustedBrowser;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SignOutDeactivated;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -54,6 +56,13 @@ return Application::configure(basePath: dirname(__DIR__))
 		// request, on the site and on the API alike (#16).
 		$middleware->appendToGroup('web', SignOutDeactivated::class);
 		$middleware->appendToGroup('api', SignOutDeactivated::class);
+
+		// A remembered sign-in holds only on a trusted browser ([[21-security]]).
+		$middleware->appendToGroup('web', RequireTrustedBrowser::class);
+		$middleware->appendToGroup('api', RequireTrustedBrowser::class);
+		// Before `auth`, which Laravel's priority list would otherwise put
+		// first: a session it lets through would reach the controller signed out.
+		$middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: RequireTrustedBrowser::class);
 
 		// Where a visit came from, noted on its first page ([[Attribution]]).
 		$middleware->appendToGroup('web', RecordAttribution::class);

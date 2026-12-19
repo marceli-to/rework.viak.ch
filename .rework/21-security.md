@@ -512,16 +512,22 @@ not own it, and wants a refusal (24 cases).
 **Decided 2026-12-18 (Christoph)**: an authenticator app, a must for admins
 from a day VIAK names. **Decided 2026-12-19 (Christoph)**, the shape:
 
-- **A trusted browser for 30 days.** After a correct code the browser gets a
-  cookie of its own; a table keeps its hash, the browser, the last use and the
-  expiry. A sign-in there needs the password alone. The cookie alone opens
-  nothing, which is why it is this and not *remember me*: a stolen password
-  still needs the code on any other browser. The profile lists the trusted
-  browsers and forgets one or all; a new password or a new or removed second
-  factor forgets all. Built as a step of Fortify's login pipeline before its
-  `RedirectIfTwoFactorAuthenticatable`. Needed because a session ends after
+- **A trusted browser for 30 days, signed in for as long.** After a correct
+  code the browser gets a cookie of its own; a table keeps its hash, the
+  browser, the last use and the expiry. Needed because a session ends after
   two idle hours (`SESSION_LIFETIME=120`): without it the admins who work in
-  the dashboard all day would type a code several times a day.
+  the dashboard all day would type a code several times a day. First built to
+  spare only the code (the cookie alone opened nothing, the password was still
+  asked); **changed the same day (Christoph, 2026-12-19) to keep the browser
+  signed in** too, so a code and the password once a month per browser and
+  nothing between. What that gives up: whoever takes both cookies off the
+  computer is in until the trust ends or the browser is forgotten. What keeps
+  it small: an account with a second factor is signed in *only* on a browser
+  it trusts, checked on every request, so *Vergessen* on the profile signs
+  that browser out at its next click; and switching the second factor off,
+  new recovery codes and an MCP token still want a code from the app. The
+  profile lists the trusted browsers and forgets one or all; a new password or
+  a new or removed second factor forgets all.
 - **No admin is sent to set it up with the password alone.** Whoever knows an
   unused admin's password would set up their own app, and on an account
   nobody uses nobody would notice. So from the day it is a must, an admin
@@ -571,6 +577,14 @@ sign-in*).
   an end 30 days after the code (using it does not extend it). A new password
   or a second factor set up again or removed forgets them all ([[User]]'s
   `booted`). Listed on *Mein Profil*, forgotten one by one or all.
+- **Signed in on it** ([[RequireTrustedBrowser]], in `web` and `api`, before
+  `auth`): an account with a second factor is always remembered at sign-in
+  (Laravel's remember cookie, its life set to the 30 days in `config/auth.php`),
+  and a session of such an account, open or restored from that cookie, holds
+  only while the trusted-browser cookie names a valid row; otherwise this
+  device is signed out and the request goes on as a guest. *Abmelden* renews
+  the account's remember token, so it ends the remembered sign-in on every
+  browser at its next restore; the trust stays, the code is not asked again.
 - **The resting role** ([[User::adminRightsRest]]): `hasRole(Admin)` answers
   false for an account holding Admin without a second factor from the date
   on, so `role:admin`, `isAdmin()`, the policies, [[Home]] and [[McpAccess]]
