@@ -506,6 +506,49 @@ not own it, and wants a refusal (24 cases).
    bound, which staging with its Stripe test key is not. Nothing to change;
    it is one more reason staging stays closed.
 
+## Two-factor for admins (TASK-9)
+
+**Decided 2026-12-18 (Christoph)**: an authenticator app, a must for admins
+from a day VIAK names. **Decided 2026-12-19 (Christoph)**, the shape:
+
+- **A trusted browser for 30 days.** After a correct code the browser gets a
+  cookie of its own; a table keeps its hash, the browser, the last use and the
+  expiry. A sign-in there needs the password alone. The cookie alone opens
+  nothing, which is why it is this and not *remember me*: a stolen password
+  still needs the code on any other browser. The profile lists the trusted
+  browsers and forgets one or all; a new password or a new or removed second
+  factor forgets all. Built as a step of Fortify's login pipeline before its
+  `RedirectIfTwoFactorAuthenticatable`. Needed because a session ends after
+  two idle hours (`SESSION_LIFETIME=120`): without it the admins who work in
+  the dashboard all day would type a code several times a day.
+- **No admin is sent to set it up with the password alone.** Whoever knows an
+  unused admin's password would set up their own app, and on an account
+  nobody uses nobody would notice. So from the day it is a must, an admin
+  without it **keeps the role, but the role grants nothing** until it is set
+  up, and setting it up then takes a link mailed to the account's address
+  (password and mailbox). The rights come back the moment it is done; nobody
+  has to give them back.
+- **The admins who rarely sign in** (nine held the role; four since 2026-12-19, *To decide* 4):
+  Christoph's first instinct was to take their role; the resting rights make
+  that unnecessary for 2FA's sake, so *which stay* remains a question of who
+  needs the backoffice, not of 2FA.
+
+**Decided 2026-12-19 (Christoph)**, how the admins are asked:
+
+- The switch is a date, not on/off: *2FA Pflicht ab …*.
+- Until then every admin without it sees a banner in the dashboard with the
+  date and a link to the profile, and the *Benutzer* list shows who has it.
+- A mail to each admin without it when the date is set, a week before and the
+  day before.
+- A mail to the account's address whenever a second factor is set up or
+  removed, so a setup nobody asked for is seen.
+
+**Personal MCP tokens** do not pass the login, so 2FA alone would not cover
+them (one exists, Marcel's, last used 2026-12-17), and they never expire
+(`sanctum.expiration` is `null`). **Decided 2026-12-19 (Christoph)**: a token
+is made only after a two-factor code and expires after 90 days; one made
+before the switch date expires 90 days after it ([[17-mcp]]).
+
 ## To decide
 
 What becomes of the old domains and their databases, and in which order, is
@@ -517,7 +560,7 @@ decisions it waits for.
 | 1 | **The dump that was public** (moved out 2026-12-19): switch the six old subdomains off in Plesk, delete the moved files and the other old dumps once nobody needs them, and judge whether the shop's customers of January 2024 have to be told (nDSG): the logs cover seven weeks of almost three years | Christoph |
 | 2 | The old academy app is off the web (*Plesk*); its folder and its database `viak`, reachable from the internet with a password: when do they go | Christoph, Marcel |
 | 3 | **Backups: there are none of files and databases** (*Plesk*, 1). The schedule on, a remote storage, one restore tried | Christoph, Marcel |
-| 4 | The nine admins: which stay | VIAK |
+| 4 | ~~The nine admins: which stay~~ **Decided and done 2026-12-19 (Christoph)**: four stay, Christoph Deiters, Güneş Direk, Marcel Stadelmann, Oliver Baumberger. The admin role taken on production from Oliver Schmid (keeps *Experte*), Adrianna Costamagna, Lutz Kögler, Benedikt Flüeler and Bettina Puorger; the accounts stay. None had an open session or a token | — |
 | 5 | The shell's and the crontab's PHP 8.3.21: ask Metanet for a current 8.3 or for 8.4 in the shell, so the scheduler runs what the site runs | Marcel |
 | 6 | Two-factor for admins: build, then the day it becomes a must | Christoph, VIAK |
 | 7 | The CSP: read its reports for two weeks, then enforce it | Christoph |
