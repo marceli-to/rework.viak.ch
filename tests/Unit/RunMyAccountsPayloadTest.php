@@ -180,6 +180,22 @@ it('names the customer by the company of the account, and by the person where th
 	expect(mb_strlen(postedToTheBooks($invoice)['customer']['name']))->toBe(64);
 });
 
+/**
+ * VIAK_000618 was paid by QR reference alone on 2026-12-17 and landed on 1099
+ * unmatched: the books did not know the reference. It goes with the entry now,
+ * exactly as the slip prints and encodes it.
+ */
+it('gives the books the QR reference of the payment slip, without spaces', function () {
+	$invoice = invoiceForTheBooks([[InvoiceItemType::Licence, '1080.00']]);
+
+	expect(postedToTheBooks($invoice)['dcn'])->toBe('000000000000000000000006170')
+		->toBe((new App\Support\Documents\QrBill)->reference($invoice))
+		->and(postedToTheBooks($invoice, cancellation: true)['dcn'])->toBe('');
+
+	$invoice->number = '000618';
+	expect(postedToTheBooks($invoice)['dcn'])->toBe('000000000000000000000006181');
+});
+
 /** The quantity is a field of the line now, and the entry's one text still names it ([[InvoiceItem::label]]). */
 it('says how many of a line were sold', function () {
 	$payload = postedToTheBooks(invoiceForTheBooks([[InvoiceItemType::Licence, '1080.00', '0.00', null, 3]]));

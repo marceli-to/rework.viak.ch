@@ -8,6 +8,7 @@ use App\Enums\InvoiceItemType;
 use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Support\Documents\QrBill;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -39,6 +40,14 @@ use RuntimeException;
  *   Legacy hard-coded "0.00" here, which was true for courses and wrong for
  *   all 29 rentals; this sends the real figure, and a mixed invoice sends the
  *   sum of its taxed lines.
+ * - `dcn` — the QR reference the invoice's payment slip carries, 27 digits
+ *   and no spaces ([[QrBill::reference]]). Run My Accounts matches a bank
+ *   payment to its invoice by this number and the amount; without it a payment
+ *   that brings only the reference lands on 1099 *Unklare Beträge* with
+ *   «Kein passender OP gefunden». Legacy sent it: VIAK_000612, paid by QR
+ *   reference alone on 2026-11-26, was matched the same morning, while
+ *   VIAK_000618, the rework's, was not (2026-12-17). A reversal carries none;
+ *   nobody pays a Storno.
  */
 class RunMyAccounts implements AccountingSystem
 {
@@ -134,6 +143,7 @@ class RunMyAccounts implements AccountingSystem
 		return [
 			'invnumber' => $this->number($invoice).($cancellation ? '_STORNO' : ''),
 			'ordnumber' => $invoice->items->first()?->reference ?? '',
+			'dcn' => $cancellation ? '' : (new QrBill)->reference($invoice),
 			'currency' => 'CHF',
 			'ar_accno' => '1100',
 			'transdate' => $invoice->date->toIso8601String(),

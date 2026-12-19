@@ -803,3 +803,35 @@ account has no company; a Firmenkurs was its company already
   customers filed so far are renamed in Run My Accounts by hand.
 
 Pinned by `tests/Unit/RunMyAccountsPayloadTest.php`.
+
+## The QR reference goes to the books — 2026-12-19 (Christoph)
+
+**Found:** a bank payment for `VIAK_000618` (2'724.12, 2026-12-17) landed on
+1099 *Unklare Beträge* with Run My Accounts' note «Kein passender OP
+gefunden». The payer's bank sent the QR reference `…0006181` and nothing else,
+which is correct and is what the slip asks for; the payer was the customer's
+employer, which does not matter to the match.
+
+**Cause:** Run My Accounts matches a payment to an open invoice by its `dcn`
+(the QR number) and the amount. The rework's payload sent no `dcn`. Legacy's
+did: `VIAK_000612`, posted by legacy and paid by QR reference alone on
+2026-11-26 (NZZ, `…0006128`, no message), was matched automatically the same
+morning; `VIAK_000618` was the first rework invoice paid that way. Left empty,
+Run My Accounts derives the number from `invnumber`, and per its own docs that
+needs a numeric invoice number, which `VIAK_000618` is not.
+
+Christoph remembers a problem with **spaces** in the numbers once: legacy's
+`Qr.php` builds the printed form `00 00000 00000 00000 00000 06181`. What goes
+to the books is the bare 27 digits, the string the QR code encodes.
+
+**Now:** `dcn` is `QrBill::reference()`, the very string the slip encodes; a
+reversal sends it empty. Pinned in `tests/Unit/RunMyAccountsPayloadTest.php`.
+
+Not verified, because nothing here may post to the live books: that Run My
+Accounts stores a `dcn` sent with a non-numeric `invnumber`. The first rework
+invoice paid by QR reference after the deploy shows it: matched, or on 1099.
+
+**Owed:** rework invoices posted before the fix carry no `dcn` (the open ones
+on 2026-12-19: 000616, 000618, 000619, 000622, 000623, 000624). A payment for
+one of them is assigned by hand, or the invoice is posted again with
+`invoices:repost` after its entry is renamed in the books.
