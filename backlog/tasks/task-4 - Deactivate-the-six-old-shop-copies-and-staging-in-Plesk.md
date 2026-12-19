@@ -5,7 +5,7 @@ status: To Do
 assignee:
   - '@christoph'
 created_date: '2026-12-19T09:26:24Z'
-updated_date: '2026-12-19T09:37:07Z'
+updated_date: '2026-12-19T11:38:38Z'
 labels:
   - security
   - host
@@ -37,4 +37,6 @@ Six old copies of the 3d-software.ch shop are still served from production's sys
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-19: the steps, in order, are in Deploy.md, Production, *Tidying the old domains* (step 4 here; the never-touch list in step 1). Before deactivating: Open-Questions 94, through which address Oliver works in the old shop's backend; if it hangs on one of these copies, step 3 gives it a way of its own first.
+
+2026-12-19 afternoon: with db01 reachable again, live.3d-software.ch answers 403 with Apache's test page (as before the changes) and update.3d-software.ch/public/ answers 500 with a public PHP notice naming a server path (config/jwt/public.pem permissions). Both are to be deactivated here anyway; the notice is one more reason not to wait long.
 <!-- SECTION:NOTES:END -->

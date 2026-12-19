@@ -8,7 +8,7 @@ assignee:
   - '@christoph'
   - '@marcel'
 created_date: '2026-12-19T09:26:26Z'
-updated_date: '2026-12-19T11:12:29Z'
+updated_date: '2026-12-19T11:38:37Z'
 labels:
   - security
   - host
@@ -50,4 +50,6 @@ The host still holds the old databases, the dumps moved out of the web folder on
 2026-12-19 afternoon: the webspace root still holds the unencrypted Plesk exports of today (3d-db-old, 3d-software-6421, dsoftwa_before, dsoftwa_live, viak, viak_staging, wootest, wptest; about 25 MB, not served on the web) and older zips of the shop's databases (3d-software 2021-02 to 2022-01, six files of 19 to 31 MB; 3d-software-update 2022-01 and 2024-01). Today's are kept encrypted in the drive and can go; the older ones are not yet copied anywhere. Still to export: 3d-software and 3d-software-update on db01 (their users to allowed host 80.74.152.40 first).
 
 2026-12-19: the eight older shop database zips of the webspace root (3d-software 2021-02 to 2022-01, 3d-software-update 2022-01 and 2024-01) encrypted (7z AES-256, hidden names, the backup password), each checked against the original and against a wrong password, and kept in the shared drive, Backups/2026-12-19 Alte Datenbanken (sizes compared to the byte). Then all 16 unencrypted .sql.zip in the webspace root deleted (Christoph's yes): the eight Plesk exports of today and these eight. No archive is left in the root. The encrypted copies are also on Christoph's machine, D:\Backups\viak-2026-12-19\alte-datenbanken.
+
+2026-12-19 afternoon: 3d-software (225 tables, 83 235 264 bytes) and 3d-software-update (265 tables, 8 393 232 bytes) exported from db01 through Plesk, both with mysqldump's completion line and the table count Plesk shows; encrypted like the others and checked, the unencrypted local copies deleted. Their encrypted copies are on Christoph's machine, D:\Backups\viak-2026-12-19\alte-datenbanken; to go into the drive by hand (over the connector's size), then the two unencrypted exports in the webspace root can be deleted.
 <!-- SECTION:NOTES:END -->
