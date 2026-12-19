@@ -508,6 +508,33 @@ app's own host before the switch.
   `php artisan --version` reads 13.48 or later and
   `composer audit --locked --no-dev` finds nothing. One thing behaves
   differently: a failed login takes 200 ms whatever the reason (Fortify 1.45).
+- **The pull with the hardening** (branch `hardening`, 2026-12-18,
+  `21-security.md` *What stage 2 builds*; **not merged, on no server yet**)
+  needs only the usual: no migration, no new package, no script rebuilt.
+  One optional `.env` line, `SECURITY_CSP_REPORT_ONLY=false`, takes the CSP
+  header away; without it the header is sent, as Report-Only, and blocks
+  nothing. Check after it, each by `curl -sI`:
+  - `https://visualisierungs-akademie.ch/de` carries
+    `strict-transport-security`, `x-content-type-options`, `x-frame-options`,
+    `referrer-policy`, `permissions-policy` and
+    `content-security-policy-report-only`, **each exactly once**, and no
+    `content-security-policy` without `-report-only`. No HSTS there means PHP
+    does not know the request came by https (`isSecure()`).
+  - a file under `/build/assets/` carries `x-content-type-options: nosniff`
+    once. If it does not, Plesk's nginx serves static files itself and the
+    rules in `public/.htaccess` do not reach them: say so in
+    `21-security.md`, the answer is then a line in Plesk's nginx settings.
+  - `https://visualisierungs-akademie.ch/.well-known/security.txt` answers
+    200 with a `Contact` and an `Expires` in the future.
+  - `storage/logs/csp-<date>.log` fills with lines as people visit. They are
+    what the policy in `config/security.php` still gets wrong, not errors:
+    read them after a few days and correct the list.
+  - in a browser: the homepage with Tag Manager, Kontakt with *Karte laden*
+    and the Turnstile box, a course page with its video, the basket priced,
+    the dashboard. Nothing may look or behave differently; the console shows
+    `[Report Only]` lines and no blocked resource.
+  Twelve old messages lose pasted inline styles (`21-security.md`, *The
+  output*); nothing else reads differently.
 - **The old app** stays in the visualisierungs-akademie.ch subscription as the
   rollback for a few weeks after the cutover. Then: a dump of its database and
   a zip of its storage kept, the folder and database removed, with the shop

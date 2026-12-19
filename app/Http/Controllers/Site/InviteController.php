@@ -11,6 +11,7 @@ use App\Support\Home;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 /**
@@ -35,7 +36,8 @@ class InviteController extends Controller
 		$user = $this->invited($request, $uuid);
 
 		$data = $request->validate([
-			'password' => ['required', 'string', 'min:8', 'confirmed'],
+			// The one rule every password meets ([[AppServiceProvider::passwordRule]]).
+			'password' => ['required', 'string', Password::defaults(), 'confirmed'],
 		]);
 
 		$user->forceFill([

@@ -38,8 +38,12 @@ it('renders at /de/firmenschulung with Oliver’s copy, then the enquiry', funct
 		->assertSee('<title>Firmenschulung • Visualisierungs-Akademie</title>', false)
 		->assertSeeInOrder([
 			'Individualschulungen für Firmen und Einzelpersonen',
-			'Was ist Ihr Thema?<br>Gemeinsam finden wir',
-			'href="tel:+41435014040"',
+			// `<br />` and the `+` as its entity since 2026-12-18: [[RichText]]'s
+			// sanitizer writes the tree out again, a line break in its closed
+			// form and an address's punctuation as entities. A browser reads
+			// both back as before, `tel:+41435014040`.
+			'Was ist Ihr Thema?<br />Gemeinsam finden wir',
+			'href="tel:&#43;41435014040"',
 			'Anfrage', 'Firmenschulung anfragen',
 			'name="company"', 'name="name"', 'name="email"', 'name="phone"', 'name="message"',
 			'Anfrage senden',

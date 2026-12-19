@@ -7,6 +7,7 @@ namespace App\Http\Requests\Accounts;
 use App\Enums\Gender;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 /**
  * Editing your own details ([[08-accounts]]).
@@ -42,7 +43,9 @@ class UpdateProfileRequest extends FormRequest
 				'nullable', 'email', 'max:255',
 				Rule::unique('users', 'email')->ignore($this->user()->id),
 			],
-			'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+			// The one rule every password meets ([[AppServiceProvider::passwordRule]]).
+			// An empty box keeps the password: `nullable` stops the rule first.
+			'password' => ['nullable', 'string', Password::defaults(), 'confirmed'],
 
 			// The check legacy never made. Without it a session left open on a
 			// shared machine is enough to take an account over permanently.

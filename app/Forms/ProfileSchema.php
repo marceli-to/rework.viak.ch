@@ -6,6 +6,7 @@ namespace App\Forms;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 /**
  * *Mein Profil* on the dashboard — legacy's `views/admin/Index.vue`
@@ -41,9 +42,14 @@ final class ProfileSchema extends Schema
 					->rules(fn (?Model $user) => ['email', Rule::unique('users', 'email')->ignore($user?->getKey())])
 					->message('unique', 'Diese E-Mail-Adresse gehört bereits zu einem Konto.')
 					->with(['input' => 'email', 'hint' => 'Eine neue Adresse muss bestätigt werden.']),
-				Field::text('password')->label('Neues Passwort')->rules(['min:8', 'confirmed'])
+				// The one rule every password meets ([[AppServiceProvider::passwordRule]]).
+				// A rule object is fine here: the dashboard is sent a field's
+				// label, hint and props, never its rules ([[Field::jsonSerialize]]),
+				// and it checks nothing itself. The hint is the only place the
+				// form says the number, and it arrives with the schema.
+				Field::text('password')->label('Neues Passwort')->rules([Password::defaults(), 'confirmed'])
 					->message('confirmed', 'Die beiden Passwörter stimmen nicht überein.')
-					->with(['input' => 'password', 'hint' => 'Mindestens 8 Zeichen. Leer lassen, um es zu behalten.']),
+					->with(['input' => 'password', 'hint' => 'Mindestens 10 Zeichen. Leer lassen, um es zu behalten.']),
 				Field::text('password_confirmation')->label('Neues Passwort wiederholen')->with(['input' => 'password']),
 				Field::text('current_password')->label('Aktuelles Passwort')
 					->with(['input' => 'password', 'hint' => 'Nur nötig, wenn du E-Mail oder Passwort änderst.']),

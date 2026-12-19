@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Dev\FakeCheckoutController;
 use App\Http\Controllers\Dev\MailPreviewController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Site\PaymentController;
 use App\Http\Controllers\Site\ProjectController;
 use App\Http\Controllers\Site\RobotsController;
 use App\Http\Controllers\Site\SearchController;
+use App\Http\Controllers\Site\SecurityTxtController;
 use App\Http\Controllers\Site\ShopRedirectController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\SoftwareController;
@@ -86,6 +88,23 @@ Route::get('/robots.txt', RobotsController::class)->name('robots');
 
 /* What VIAK is, for AI assistants ([[LlmsController]]). */
 Route::get('/llms.txt', LlmsController::class)->name('llms');
+
+/* Where to report a weakness, RFC 9116 ([[SecurityTxtController]]). */
+Route::get('/.well-known/security.txt', SecurityTxtController::class)->name('security-txt');
+
+/*
+ * What the Report-Only CSP would have blocked ([[CspReportController]],
+ * [[21-security]]). **Without the whole `web` group**, not only its CSRF
+ * check: a browser posts a report by itself, with no token, and a report
+ * needs no session either. With the group every report without a cookie
+ * would have started a session, a row in `sessions` each. Thirty a minute
+ * per address is more than a page of violations and bounds what a stranger
+ * can write into the log.
+ */
+Route::post('/csp-report', CspReportController::class)
+	->withoutMiddleware('web')
+	->middleware('throttle:30,1')
+	->name('csp-report');
 
 /*
  * On-demand image rendering ([[08-accounts]]). Parameters are clamped to the

@@ -6,6 +6,7 @@ namespace App\Actions\Accounts;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Contracts\ResetsUserPasswords;
 
 /**
@@ -21,7 +22,8 @@ class ResetUserPassword implements ResetsUserPasswords
 	public function reset(User $user, array $input): void
 	{
 		Validator::make($input, [
-			'password' => ['required', 'string', 'confirmed', 'min:8'],
+			// The one rule every password meets ([[AppServiceProvider::passwordRule]]).
+			'password' => ['required', 'string', 'confirmed', Password::defaults()],
 		], [
 			'password.confirmed' => 'Die beiden Passwörter stimmen nicht überein.',
 		])->validate();
