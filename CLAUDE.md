@@ -60,6 +60,12 @@ domain 301s to it). The legacy application is checked out beside this one at
   is what is still unanswered and who owes it.
 - **`.rework/Deploy.md`** — the runbook: every deploy, the environment, the
   cutover. Anything a server has to do goes there when it is built.
+- **`backlog/`** — the open work as Backlog.md tasks (`backlog task list --plain`,
+  `backlog board`). A task is the *what, who and done when*; the reasoning and
+  the measurements stay in the chunk doc it links (`--doc .rework/…`), and a
+  question stays in `Open-Questions.md`, the task naming its number. Progress
+  goes in the task's notes, the outcome in its final summary, what was decided
+  in the chunk doc.
 - **`resources/css/README.md`** — styling conventions for **both** the Blade site
   and the Vue dashboard. Three of the four differ from stock Tailwind, so a class
   copied from the docs will compile and be silently wrong.
@@ -74,3 +80,27 @@ has no legacy design worth keeping.
 
 **Run My Accounts stays mocked** outside production. Nothing posts to the
 client's live accounting from a prototype; see `.rework/03-invoices.md`.
+
+<!-- BACKLOG.MD GUIDELINES START -->
+<!-- backlog.md-instructions-version: 1.57.4 -->
+<CRITICAL_INSTRUCTION>
+
+## Backlog.md Workflow
+
+This project uses Backlog.md for task and project management.
+
+**At the beginning of each conversation in this project, run `backlog instructions overview` before answering or taking action. Re-read it only if you have not read it yet in the current conversation.**
+
+Use the overview to decide whether to search, read, create, or update Backlog tasks.
+
+Before task lifecycle actions, read the matching detailed guide:
+- `backlog instructions task-creation` before creating or splitting tasks
+- `backlog instructions task-execution` before planning, changing status or assignee, adding a plan or implementation notes, or implementing task work
+- `backlog instructions task-finalization` before checking acceptance criteria, writing final summaries, or moving tasks to terminal statuses
+
+Use `backlog <command> --help` before running unfamiliar commands. Help shows options, fields, and examples.
+
+Do not edit Backlog task, draft, document, decision, or milestone markdown files directly. Use the `backlog` CLI so metadata, relationships, and history stay consistent.
+
+</CRITICAL_INSTRUCTION>
+<!-- BACKLOG.MD GUIDELINES END -->

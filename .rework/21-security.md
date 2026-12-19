@@ -165,6 +165,16 @@ all active, one system user.
    cutover, with password hashes), `viak_staging`, and four of the old
    shop's. `viak_production`'s user is local only, which the shell showed
    too. A password is all that stands between the internet and the others.
+   **Closed 2026-12-19** for the five on this server (`viak`, `viak_staging`
+   and three of the old shop's) to local connections in Plesk; checked from
+   the shell that the old academy's and staging's accounts now match
+   `localhost` only, and the site answered 200 after. The port itself stays
+   open (MariaDB still greets); only the accounts refuse. Whoever needs a
+   database from outside sets *allowed hosts* with their own address in
+   Plesk rather than *any host*. Still open from anywhere: the three users
+   on `db01.metanet.ch`, the host's separate MySQL 5.7 server, whose port
+   3306 answers the internet too; they hold the old shop's orders and wait
+   for the decision on the old shop.
 3. **Removing a domain in Plesk deletes the databases assigned to it, and the
    old shop's are assigned crosswise**: `dsoftwa_live` belongs to
    `before.3d-software.ch`, and `3d-software` (on the host's separate MySQL
@@ -207,15 +217,29 @@ of blocked addresses.
    by hand: it is no backup plan, only the floor until item 2 runs.
 2. **Switch the Plesk backup schedule on**, with files and databases, and a
    remote storage for it; then restore one backup somewhere as a trial.
+   **Switched on 2026-12-19**: daily at 03:30, incremental, a full one
+   weekly, 2 full ones kept (the field counts full backups only, each with
+   its days; 35 was the most and would not fit), files, databases,
+   configuration and mail, on the server; excluded the two old shop folders
+   (58 GB of the 66), `httpdocs/stand_live.zip` and
+   `/moved-out-of-web-2026-12-19`; failures mailed to `hallo@viak.ch`. The
+   only storage Plesk offers outside the host is FTP, not set up. **The
+   backup made by hand the same morning failed** on the server side
+   (`copy(/usr/local/psa/PMM/tmp/…): Failed to open stream: No such file or
+   directory`), so there is still none: to be reported to Metanet. The nightly
+   backup the app makes itself is to be the copy off the host (*The nightly
+   backup*).
 3. **Close the database to the internet**: each user to *local connections
    only* in Plesk (the apps all connect on `127.0.0.1` or from the host),
-   and ask Metanet whether 3306 has to be open at all.
-4. **Deactivate, not remove**, the six old copies of the shop and staging;
-   staging's crontab line first.
+   and ask Metanet whether 3306 has to be open at all. Done for this
+   server's users on 2026-12-19 (*Plesk*, 2).
+4. **Deactivate, not remove**, the six old copies of the shop and staging:
+   the steps, in order, are in `Deploy.md`, *Production*, *Tidying the old
+   domains*.
 5. FTP accounts nobody uses: remove; new passwords for the rest and for the
    database users that keep remote access.
 6. Dump and then drop what is waste: the old databases, the moved dumps, the
-   old archives.
+   old archives (the same entry in `Deploy.md`, steps 2 and 7).
 7. The Plesk sign-in: a second factor through Metanet, or an account of our
    own.
 ## What stage 2 builds (branch `hardening`)
@@ -396,6 +420,10 @@ both stop without a word. Only Plesk's own backup, or someone looking into
 the drive, would notice that.
 
 ## To decide
+
+What becomes of the old domains and their databases, and in which order, is
+in `Deploy.md`, *Production*, *Tidying the old domains*; rows 1 and 2 are the
+decisions it waits for.
 
 | | | Who |
 |---|---|---|

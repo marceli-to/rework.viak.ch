@@ -596,10 +596,72 @@ app's own host before the switch.
      OAuth keys `storage/oauth-*.key` (without them every claude.ai
      connection is made again), the logs. The resized images come back by
      themselves.
-- **The old app** stays in the visualisierungs-akademie.ch subscription as the
-  rollback for a few weeks after the cutover. Then: a dump of its database and
-  a zip of its storage kept, the folder and database removed, with the shop
-  database and the old `viak_staging`.
+- **Tidying the old domains** (*Die alten Domains aufräumen*, 2026-12-19,
+  `21-security.md` *Plesk*; nothing below is done unless a step says so).
+  One subscription holds the live site and what is left of the three sites
+  before it. **Removing a domain or subdomain in Plesk deletes its folder and
+  the databases assigned to it**, and the old shop's assignments are crossed:
+  `dsoftwa_live` hangs on `before.3d-software.ch`, `3d-software` (on
+  `db01.metanet.ch`) on `live.3d-software.ch`, and `dsoftwa_before`, the
+  shop itself, on `3d-software.ch`, which serves this app now. In this order:
+  1. **Never touch**: the domains `visualisierungs-akademie.ch` and
+     `3d-software.ch` and the subdomain `production.viak.ch`; the databases
+     `viak_production` and `dsoftwa_before`; the mailbox
+     `info@3d-software.ch`; production's crontab line. `3d-software.ch` stays
+     even once nothing of the shop is left: the mailbox, the shop's database
+     and the 301s ([[ShopRedirects]]) hang on it.
+  2. **Dump every old database first**, encrypted and kept like the backup of
+     2026-12-19 (`21-security.md`, *The order to act in*, 1: 7-Zip, AES-256,
+     file names hidden, the same password from Passbolt, the same folder in
+     the shared drive): on this server `dsoftwa_before` (the shop's orders
+     from 2020-04 to the cutover, which fall under the ten years'
+     retention), `dsoftwa_live`, `3d-db-old`, `viak` (the old academy, with a
+     zip of its folder's `storage`), `viak_staging`, `wootest` and `wptest`;
+     on `db01.metanet.ch` `3d-software`, `3d-software-update` and
+     `3d-software-6421`. Plesk's *Datenbanken → Dump exportieren* makes them
+     without the credentials leaving the panel. Open each dump before anything
+     it holds goes: its table count, and for a shop database
+     `SELECT MAX(order_date_time) FROM \`order\``.
+  3. **The old shop's backend stays reachable for Oliver** as long as he
+     needs it (`Open-Questions.md` 94). If today's way in no longer works: a
+     subdomain of its own (`*.3d-software.ch` is a wildcard in the DNS, so any
+     name resolves) with the shop's folder `httpdocs/3d-software.ch/public` as
+     document root; a PHP version its Shopware 6.5 supports (8.2 only until
+     2026-12-31, when its security support ends); the new address as
+     `APP_URL` in the shop's `.env`, and as a domain of its sales channel only
+     if the storefront is wanted too; and a lock in front, Plesk's
+     password-protected directories or access from Oliver's address alone. Its
+     database stays `dsoftwa_before`, local: it needs neither db01 nor remote
+     access.
+  4. **Deactivate, never remove**: the status menu of each to *Deaktiviert*,
+     which keeps folder and databases and is undone by setting it back.
+     `before.`, `update.`, `latest.` (a domain of its own in Plesk), `live.`,
+     `new.` and `wootest.3d-software.ch`, and `staging.viak.ch`, whose line in
+     *Geplante Aufgaben* is deleted first (it runs `schedule:run` every minute
+     for a site in maintenance mode). Then a few weeks of watching: Oliver's
+     work in the backend, the mailbox, production's log, the product domains.
+  5. **Every product domain one 301 straight to the new site, over https.**
+     First check which do that today (the loop under *The cutover*, *The
+     product domains*, once with `https://` and once with `http://`): Plesk
+     shows some of them without a certificate. `vray.ch` (and
+     `hdrlightstudio.ch`) still forward by way of 3d-software.ch's old
+     address: if their folders are in this Plesk they take the same
+     `RedirectMatch` line, otherwise their forward is changed at Hoststar.
+  6. **The three database users on db01 to local connections** once the old
+     shop no longer needs them. The shop's own database is `dsoftwa_before`
+     on this server, so nothing Oliver works with should hang on db01.
+     **Done 2026-12-19 for two of the three** (`3d-software` and
+     `3d-software-update`; `3d-software-6421` left as it was, the panel
+     failed). Since then `update.3d-software.ch/public/` answers 500 with
+     *Access denied* for its database, as expected; it answered 500 before
+     too. `live.3d-software.ch` answers Apache's test page, 403.
+  7. **Remove for good** only after Oliver is done with the shop and every
+     dump of step 2 is checked and kept: the deactivated domains with their
+     folders and databases, the old academy's folder
+     (`httpdocs/visualisierungs-akademie.ch`), the old dumps
+     (`/moved-out-of-web-2026-12-19`, the `*.sql.zip` at the top of the
+     webspace, `httpdocs/stand_live.zip`). The product domains' folders stay:
+     they are those domains' document roots.
 
 ## The cutover (once)
 
