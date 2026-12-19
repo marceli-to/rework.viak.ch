@@ -564,13 +564,15 @@ app's own host before the switch.
      `BACKUP_ENABLED=true`. `BACKUP_DUMP_BINARY_PATH` is not needed: unset
      means `/usr/bin`. Then `php artisan config:cache` where the
      configuration is cached.
-  4. **The first run by hand**, `php artisan backup:run`. From the jailed
-     shell it needs the CA bundle as Run My Accounts does (above):
-     `CA=/httpdocs/production.viak.ch/vendor/stripe/stripe-php/data/ca-certificates.crt; php -d openssl.cafile=$CA -d curl.cainfo=$CA artisan backup:run`.
+  4. **The first run by hand**, `php artisan backup:run`, **without** the
+     `-d openssl.cafile` flags Run My Accounts needs (above). The disk brings
+     its own CA bundle (composer/ca-bundle, [[GoogleDriveDisk]]); a flag would
+     replace it with Stripe's, which lacks Google's root, and the run fails
+     with *certificate verify failed*, as the first try did, 2026-12-19.
      It prints each step: the dump, the number of files, the zip's size
      (expect about 800 MB), the copy. The upload takes minutes. A failure
      prints its reason and mails it.
-  5. **Check**: `php artisan backup:list` (with the same `-d` flags) shows
+  5. **Check**: `php artisan backup:list` (also without flags) shows
      one backup on `backup-drive`, healthy, with its size; the shared drive
      holds `visualisierungs-akademie/<date>.zip` of that size; downloaded and
      opened with 7-Zip and the password, it lists `db-dumps/` and

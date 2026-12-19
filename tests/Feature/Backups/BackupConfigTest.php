@@ -231,7 +231,7 @@ it('roots the disk in the folder of the shared drive, and asks for every drive',
 	}
 
 	$adapter = $disk->getAdapter();
-	[$actualRoot, $params] = (fn () => [$this->root, $this->optParams])->call($adapter);
+	[$actualRoot, $params] = Closure::bind(fn () => [$this->root, $this->optParams], $adapter, GoogleDriveAdapter::class)();
 
 	expect($disk)->toBeInstanceOf(FilesystemAdapter::class)
 		->and($adapter)->toBeInstanceOf(GoogleDriveAdapter::class)
