@@ -5,6 +5,9 @@ namespace App\Providers;
 use App\Support\Accounting\AccountingSystem;
 use App\Support\Accounting\FakeAccountingSystem;
 use App\Support\Accounting\RunMyAccounts;
+use App\Support\Backups\CreateBackupFolder;
+use App\Support\Backups\GoogleDriveDisk;
+use App\Support\Backups\RefuseUnencryptedArchive;
 use App\Support\Mcp\McpAccess;
 use App\Support\Newsletter\FakeNewsletterList;
 use App\Support\Newsletter\Mailchimp;
@@ -16,8 +19,10 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\NotPwnedVerifier;
 use Illuminate\Validation\Rules\Password;
@@ -25,6 +30,8 @@ use Laravel\Passport\Passport;
 use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\Sanctum;
 use RuntimeException;
+use Spatie\Backup\Events\BackupManifestWasCreated;
+use Spatie\Backup\Events\BackupZipWasCreated;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -150,6 +157,7 @@ class AppServiceProvider extends ServiceProvider
 		$this->catchMailOutsideProduction();
 		$this->passwordRule();
 		$this->limitBasket();
+		$this->offsiteBackup();
 
 		// A token opens `/mcp` and nothing else ([[McpAccess]]).
 		Sanctum::authenticateAccessTokensUsing(
@@ -230,6 +238,23 @@ class AppServiceProvider extends ServiceProvider
 			UncompromisedVerifier::class,
 			fn (UncompromisedVerifier $verifier, $app) => new NotPwnedVerifier($app[HttpFactory::class], 5),
 		);
+	}
+
+	/**
+	 * The nightly backup to Google Drive ([[21-security]], *The nightly
+	 * backup*; `config/backup.php`). The `google-drive` disk driver, which the
+	 * `backup-drive` disk uses ([[GoogleDriveDisk]]); the backups' folder made
+	 * before the first upload looks for it ([[CreateBackupFolder]]); and the
+	 * check that stops an archive that is not encrypted before it is copied
+	 * anywhere ([[RefuseUnencryptedArchive]]). Always, in every environment: a
+	 * backup run by hand on a laptop is held to the same rule.
+	 */
+	private function offsiteBackup(): void
+	{
+		Storage::extend('google-drive', fn ($app, array $config) => GoogleDriveDisk::make($config));
+
+		Event::listen(BackupManifestWasCreated::class, CreateBackupFolder::class);
+		Event::listen(BackupZipWasCreated::class, RefuseUnencryptedArchive::class);
 	}
 
 	/**

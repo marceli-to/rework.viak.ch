@@ -534,6 +534,68 @@ app's own host before the switch.
     `[Report Only]` lines and no blocked resource.
   Twelve old messages lose pasted inline styles (`21-security.md`, *The
   output*); nothing else reads differently.
+- **The pull with the nightly backup** (branch `backups`, 2026-12-19,
+  `21-security.md` *The nightly backup*; **on no server yet**). `composer
+  install` brings spatie/laravel-backup 10.3 and Google's Drive client (eight
+  packages; a composer script deletes every Google API but Drive's, 337 of
+  them, on each install). No migration. It does nothing until switched on,
+  and then only in production. To switch it on, in this order:
+  1. **Google**, in VIAK's Workspace: a Cloud project with the Drive API
+     enabled, a service account in it, and a JSON key for that account. The
+     folder `Backups/Nächtlich (Website, automatisch)` in the shared drive
+     *VIAK Data* (made 2026-12-19) shared with the service account alone,
+     role *Content manager* (it uploads and moves to the trash). Not the
+     drive, not `Backups`: the account is to reach nothing else, the
+     hand-made backups included. If Google refuses the account as outside
+     the organisation, the drive's setting for access from outside has to
+     allow it.
+  2. **The key** to `storage/google-backup-key.json` (scp, never by mail),
+     then `chmod 600 storage/google-backup-key.json`. It is gitignored and
+     outside `storage/app`, so never in a backup. Leave
+     `GOOGLE_BACKUP_KEY_PATH` unset: the jailed shell and the crontab see the
+     app under different absolute paths, and the default is right in both.
+  3. **`.env`**: `BACKUP_ARCHIVE_PASSWORD` (from Passbolt),
+     `BACKUP_NOTIFICATION_MAIL` (a malformed or missing address falls back
+     to one that reaches nobody, rather than stopping artisan),
+     `GOOGLE_BACKUP_SHARED_DRIVE_ID` (*VIAK Data*'s, `0AH1qwMyANtuKUk9PVA`),
+     `GOOGLE_BACKUP_FOLDER_ID` (the folder's, `1JwsVHeqnGqx49gXegz4iaRFCWqkCrqL5`;
+     with it the listings search by parent across drives, since the account
+     is no member of the drive, [[GoogleDriveDisk]]), and last
+     `BACKUP_ENABLED=true`. `BACKUP_DUMP_BINARY_PATH` is not needed: unset
+     means `/usr/bin`. Then `php artisan config:cache` where the
+     configuration is cached.
+  4. **The first run by hand**, `php artisan backup:run`. From the jailed
+     shell it needs the CA bundle as Run My Accounts does (above):
+     `CA=/httpdocs/production.viak.ch/vendor/stripe/stripe-php/data/ca-certificates.crt; php -d openssl.cafile=$CA -d curl.cainfo=$CA artisan backup:run`.
+     It prints each step: the dump, the number of files, the zip's size
+     (expect about 800 MB), the copy. The upload takes minutes. A failure
+     prints its reason and mails it.
+  5. **Check**: `php artisan backup:list` (with the same `-d` flags) shows
+     one backup on `backup-drive`, healthy, with its size; the shared drive
+     holds `visualisierungs-akademie/<date>.zip` of that size; downloaded and
+     opened with 7-Zip and the password, it lists `db-dumps/` and
+     `storage/app/`, and without the password it opens nothing. `php artisan
+     schedule:list` shows `backup:clean` at 02:00, `backup:run` at 02:30,
+     `backup:monitor` at 09:15.
+  6. **The next morning**: no mail is the good news (a success sends none);
+     `backup:list` shows two backups.
+
+  **To restore**, from the newest zip in *VIAK Data*, `Backups/Nächtlich (Website, automatisch)`
+  (`visualisierungs-akademie/YYYY-MM-DD-HH-MM-SS.zip`, Swiss time):
+  1. Open it with 7-Zip and the password from Passbolt:
+     `7z x -p backup.zip` (it asks for the password). Out come
+     `db-dumps/mysql-viak_production.sql.gz` and `storage/app/…`.
+  2. The database: `gunzip db-dumps/mysql-viak_production.sql.gz`, then
+     `mysql -h 127.0.0.1 -u <user> -p <database> < db-dumps/mysql-viak_production.sql`.
+     Into a new, empty database first when the point is to compare, not to
+     replace. The dump restores without `APP_KEY` (no column is encrypted).
+  3. The files: the zip's `storage/app` over the app's `storage/app`, owned
+     `dsoftwa:psacln` like the rest. Then step 4 of *Every deploy*
+     (`media:move-attachments`), `search:rebuild` and `optimize:clear`.
+  4. What the zip does not hold, and so must come from elsewhere: `.env`, the
+     OAuth keys `storage/oauth-*.key` (without them every claude.ai
+     connection is made again), the logs. The resized images come back by
+     themselves.
 - **Tidying the old domains** (*Die alten Domains aufräumen*, 2026-12-19,
   `21-security.md` *Plesk*; nothing below is done unless a step says so).
   One subscription holds the live site and what is left of the three sites

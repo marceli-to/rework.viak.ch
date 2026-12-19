@@ -101,6 +101,15 @@ return [
 			'options' => extension_loaded('pdo_mysql') ? array_filter([
 				Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
 			]) : [],
+			// The nightly backup's dump of this connection (`config/backup.php`,
+			// [[21-security]]): one transaction, so it is consistent without
+			// locking the tables the site is writing, and `mysqldump` from the
+			// folder production has it in (MariaDB 10.6's, 2026-12-19). A
+			// laptop points BACKUP_DUMP_BINARY_PATH at its own MySQL's `bin`.
+			'dump' => [
+				'use_single_transaction' => true,
+				'dump_binary_path' => env('BACKUP_DUMP_BINARY_PATH') ?: '/usr/bin',
+			],
 		],
 
 		'mariadb' => [
