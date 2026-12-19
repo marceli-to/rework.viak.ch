@@ -9,12 +9,15 @@
     # A file served from here never reaches Laravel, so it gets none of the
     # headers SecurityHeaders sets (2026-12-18, 21-security.md). nosniff for
     # everything: a browser then takes a file for what its Content-Type says,
-    # not for what its bytes look like. "set", which replaces: a page from PHP
-    # arrives with the same header from Laravel and leaves with one, not two.
-    # Only this header is repeated here. Should a server ever send it twice
-    # after all, a browser reads the first value and it is the same; two
-    # X-Frame-Options are not as harmless, so that one stays Laravel's alone.
-    Header set X-Content-Type-Options "nosniff"
+    # not for what its bytes look like. A page from PHP arrives with the same
+    # header from Laravel. A plain "Header set" did not replace it on
+    # production, behind Plesk's PHP-FPM (2026-12-19: pages carried it twice),
+    # because Apache keeps two lists of response headers and "set" changes
+    # only one. So: unset in the one, set in the other ("always"), and the
+    # header leaves once, wherever PHP's copy was. Only this header is
+    # repeated here; X-Frame-Options and the rest stay Laravel's alone.
+    Header unset X-Content-Type-Options
+    Header always set X-Content-Type-Options "nosniff"
 
     # An admin uploads an Angebot's logo, and it may be an SVG
     # (SoftwareLogoController). In an <img> an SVG runs nothing; opened by its

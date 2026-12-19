@@ -296,9 +296,11 @@ certificate for a year after a visitor's last visit.
 Static files never reach Laravel. `public/.htaccess` sets `nosniff` for all of
 them, and `Content-Security-Policy: sandbox` for an SVG under `/storage/`: an
 admin may upload an SVG logo, and opened by its own address an SVG is a
-document that runs its script on our origin. **Untested until it is on a
-server**: if Plesk's nginx serves static files itself, the rules do not reach
-them (`Deploy.md` has the check).
+document that runs its script on our origin. On production (2026-12-19) the
+rules reach static files, but a plain `Header set` sent `nosniff` twice on
+pages from PHP, beside Laravel's: Apache keeps two lists of response headers
+and PHP-FPM's copy was not in the one `set` changes. Now `Header unset` and
+`Header always set`, one in each list, so it leaves once.
 
 **The CSP is sent as `Content-Security-Policy-Report-Only` and blocks
 nothing.** An enforcing one would break the site today: Tag Manager loads
@@ -314,9 +316,10 @@ fourteen days kept. `SECURITY_CSP_REPORT_ONLY=false` in `.env` takes the
 header away without a deploy. It goes on pages only, not on JSON, PDFs or
 images.
 
-`/.well-known/security.txt` (RFC 9116) names `hallo@visualisierungs-akademie.ch`
-from `config/site.php`, and its `Expires` is computed, the end of the next
-quarter. **The address is to confirm.**
+`/.well-known/security.txt` (RFC 9116) names `hallo@viak.ch`
+(`site.security_contact`; Christoph, 2026-12-19: where the alarms go, not
+the Kontakt page's `hallo@visualisierungs-akademie.ch`), and its `Expires`
+is computed, the end of the next quarter.
 
 ### The limits
 

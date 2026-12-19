@@ -21,8 +21,9 @@ use Illuminate\Http\Response;
  * git would collide with; `.htaccess` hands what is not a file there on to
  * Laravel.
  *
- * `Contact` is the office's address, the one the Kontakt page and the
- * structured data publish (`site.seo.organization.email`). `Canonical` is on
+ * `Contact` is `site.security_contact`, `hallo@viak.ch`, where the site's
+ * alarms go too (Christoph, 2026-12-19); not the Kontakt page's address.
+ * `Canonical` is on
  * the canonical host, so a copy fetched from staging names the site's own
  * and not itself.
  */
@@ -33,7 +34,7 @@ class SecurityTxtController extends Controller
 		$expires = now()->utc()->addQuarterNoOverflow()->endOfQuarter()->format('Y-m-d\TH:i:s\Z');
 
 		$body = implode("\n", [
-			'Contact: mailto:'.config('site.seo.organization.email'),
+			'Contact: mailto:'.config('site.security_contact'),
 			'Expires: '.$expires,
 			'Preferred-Languages: de, en',
 			'Canonical: https://'.config('site.canonical_host').'/.well-known/security.txt',

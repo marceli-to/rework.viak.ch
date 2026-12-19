@@ -14,18 +14,18 @@ it('names the office, the languages and its own address on the canonical host', 
 		->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
 
 	expect($response->getContent())->toBe(implode("\n", [
-		'Contact: mailto:hallo@visualisierungs-akademie.ch',
+		'Contact: mailto:hallo@viak.ch',
 		'Expires: 2027-03-31T23:59:59Z',
 		'Preferred-Languages: de, en',
 		'Canonical: https://'.config('site.canonical_host').'/.well-known/security.txt',
 	])."\n");
 });
 
-/** The address the Kontakt page shows, from the one place the structured data reads it. */
-it('gives the contact the site publishes', function () {
-	$this->get('/de/kontakt')->assertOk()->assertSee('mailto:'.config('site.seo.organization.email'), false);
-
-	$this->get('/.well-known/security.txt')->assertSee('Contact: mailto:'.config('site.seo.organization.email'), false);
+/** Its own address, where the alarms go, not the one the Kontakt page shows. */
+it('gives the security contact, not the office address', function () {
+	$this->get('/.well-known/security.txt')
+		->assertSee('Contact: mailto:'.config('site.security_contact'), false)
+		->assertDontSee(config('site.seo.organization.email'), false);
 });
 
 /**
