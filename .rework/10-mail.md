@@ -99,9 +99,12 @@ in a scenario (below).
 | | `InvoicePaidNotification` | admin | — | ″ | **Built**; *Kund:in* for legacy's *Teilnehmer*, as a licence order has no participant |
 | Licences ordered (shop or dashboard) | — (new, legacy sold none) | customer | invoice, if priced | Bestellbestätigung – Bestellung *no.* | **Built 2026-10-20** ([[SendLicenceOrderMails]]); says *bezahlt* or offers the card, whichever is true when it is sent |
 | | — (new) | admin | — | Neue Softwarebestellung *no.* | **Built**, with article numbers, hosts and the dashboard link; shop orders only |
+| Admin without a second factor, before the switch date | — (new) | each admin without a confirmed factor | — | Ab *date*: Zwei-Faktor-Anmeldung für Dein Admin-Konto; *In einer Woche*; *Morgen* | **Built 2026-12-19** as `TwoFactorReminderMail` (`announce`, `week`, `day`) from `two-factor:remind`, daily 08:00 ([[RemindTwoFactor]]); each kind once per person (`two_factor_reminders`), at most one a run, nothing once the date is reached ([[21-security]]) |
+| Second factor confirmed or switched off | — (new) | the account itself | — | Zwei-Faktor-Anmeldung eingerichtet / ausgeschaltet | **Built 2026-12-19** as `TwoFactorNoticeMail` from Fortify's `TwoFactorAuthenticationConfirmed` / `…Disabled` ([[SendTwoFactorNotices]]); says when, and what to do if it was not them |
+| Admin whose role rests asks for the setup link | — (new) | the account itself | — | Zwei-Faktor-Anmeldung einrichten | **Built 2026-12-19** as `TwoFactorSetupLinkMail` ([[TwoFactorSetupLink]]) |
 | Event deleted | nothing — **refused while active bookings exist** | — | — | — | The API deletes regardless — see *Oddities* |
 
-24 mailables, 28 rows: four are sent from two triggers.
+24 mailables and 28 rows when counted (2026-09); the licence-order, payment and two-factor mails came after. Four are sent from two triggers.
 
 ### Open, 2026-09-29
 

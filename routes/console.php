@@ -35,6 +35,14 @@ Schedule::command('queue:work --stop-when-empty --max-time=55 --tries=3 --backof
  */
 Schedule::command('events:remind')->hourly()->withoutOverlapping();
 
+/*
+ * Every morning at 08:00, the admins without a second factor are asked to set
+ * one up, while the switch date is ahead: when it is set, a week before, the
+ * day before; each once ([[RemindTwoFactor]], [[21-security]]). Silent once
+ * the date is reached or while none is set.
+ */
+Schedule::command('two-factor:remind')->dailyAt('08:00')->withoutOverlapping();
+
 // Failed jobs are kept a month to look into, then go.
 Schedule::command('queue:prune-failed --hours=720')->daily();
 
