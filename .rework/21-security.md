@@ -199,7 +199,11 @@ of blocked addresses.
    tables, 1.4 MB gzipped; a tar of `storage/app`, 2478 files and 589
    folders, 799 933 279 bytes of files, the same counts as on the server).
    Not in it: `.env` (no column is encrypted, so the dump restores without
-   `APP_KEY`), the code (it is in git). A copy in one place, one day old,
+   `APP_KEY`), the code (it is in git). Both encrypted with 7-Zip (AES-256,
+   file names hidden; the password in Passbolt, nowhere else) and kept in the
+   shared drive *VIAK Data*, `Website_general/Backups/2026-12-19 Produktion`,
+   whose four members are admins of the site anyway. Unencrypted they go
+   nowhere: the dump holds every customer with address and password hash. A copy in one place, one day old,
    by hand: it is no backup plan, only the floor until item 2 runs.
 2. **Switch the Plesk backup schedule on**, with files and databases, and a
    remote storage for it; then restore one backup somewhere as a trial.
