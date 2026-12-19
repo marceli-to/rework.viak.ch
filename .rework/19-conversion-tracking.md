@@ -674,9 +674,13 @@ Tag Manager publishes this too**, so it should be the preview of phase 4.
   15, *Conversion-Tracking Phase 3*, published 2026-12-19** (Christoph's go
   the same day). Version 14 exists and was never live as far as this doc
   knows; 13 is what was live before.
-- [ ] Live check, no preview: one `ev=PageView` per page, no
+- [x] Live check, no preview: one `ev=PageView` per page, no
   `SubscribedButtonClick` (the `autoConfig` line, the one change not
-  previewed), nothing to Facebook with the banner refused.
+  previewed), nothing to Facebook with the banner refused. **Passed
+  2026-12-19**: accepted, one `PageView` on the first acceptance and on each
+  page, `ViewContent`, `AddToCart` (899 CHF, `28-140127`), never a
+  `SubscribedButtonClick`; refused, no request to Facebook, no script,
+  `fbq` undefined.
 - [ ] A day later: Ads shows the new actions as *Conversions werden erfasst*;
   GA4's realtime shows `purchase` with revenue.
 
