@@ -65,8 +65,10 @@ return [
 	 * `pdf/partials/signature.blade.php`, `Oliver Schmid, Kurs Organisator` over
 	 * `env('APP_NAME')`, which is the company on production. Every one of the
 	 * 447 confirmations in the 2026-09-23 prod storage copy ends with it.
+	 * Oliver Baumberger, Geschäftsführer, from 2026-12-19 (Christoph): he runs
+	 * the company now, not Oliver Schmid; the Impressum names him too.
 	 */
-	'signature' => 'Oliver Schmid, Kurs Organisator',
+	'signature' => 'Oliver Baumberger, Geschäftsführer',
 
 	/*
 	 * The page furniture, as files on disk.

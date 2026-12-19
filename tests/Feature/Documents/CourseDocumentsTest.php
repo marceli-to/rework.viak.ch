@@ -105,14 +105,15 @@ it('names the student and the booking on the certificate', function () {
 		->and($html)->toContain('erfolgreich absolviert hat');
 });
 
-it('signs the certificate the way every legacy one is signed', function () {
+it('signs the certificate as legacy does, by the Geschäftsführer since 2026-12-19', function () {
 	$booking = closedSeat();
 
 	$html = view('documents.participation-confirmation', [
 		'booking' => $booking->load(['event.course', 'event.dates', 'event.experts', 'user']),
 	])->render();
 
-	expect($html)->toContain('Oliver Schmid, Kurs Organisator<br>Visualisierungs-Akademie Schweiz GmbH');
+	expect($html)->toContain('Oliver Baumberger, Geschäftsführer<br>Visualisierungs-Akademie Schweiz GmbH')
+		->and($html)->not->toContain('Oliver Schmid');
 });
 
 /*
