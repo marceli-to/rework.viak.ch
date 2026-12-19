@@ -216,6 +216,25 @@ class Software extends Model
 	}
 
 	/**
+	 * **The picture over its pages** (the Angebot, *Was ist …?*, *Lizenzen*):
+	 * its own first, else the first published course's that has one, as its
+	 * tile on the homepage does (`card/angebot.blade.php`). Null when neither
+	 * has one, and the pages then show none: until 2026-12-19 they drew an
+	 * empty grey 16:9 box, which 32 of 33 Angebote showed on production
+	 * (Christoph; VIAK uploads their own, [[14-angebote]]).
+	 */
+	public function heroImage(): ?Media
+	{
+		return $this->visuals()->first()
+			?? $this->courses
+				->filter(fn ($course) => $course->publish)
+				->sortBy('order')
+				->map(fn ($course) => $course->visuals()->first())
+				->filter()
+				->first();
+	}
+
+	/**
 	 * *Beliebte Angebote* ([[14-angebote]]): flagged *Beliebt* itself, **or
 	 * one of its published courses is**, so the flags VIAK set on courses
 	 * keep counting now that the homepage shows Angebote, not courses.

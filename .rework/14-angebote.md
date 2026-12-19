@@ -447,7 +447,12 @@ bis Z* beside the heading. It reverses the one grid of 2026-10-09.
   that is Bongo, a plugin under it~~: since #67 its own licences come
   first, and Rhino reads 550.
 - An Angebot without a picture of its own takes its first course's (on dev,
-  SketchUp, Photoshop, After Effects).
+  SketchUp, Photoshop, After Effects). **Its pages do too since 2026-12-19**
+  ([[Software::heroImage]]: the Angebot, *Was ist …?*, *Lizenzen*); before,
+  they drew an empty grey 16:9 box, and on production 32 of 33 Angebote did
+  (only Rhinoceros has its own; Christoph found it on SketchUp Pro). With no
+  course picture either, the pages show none. VIAK's own pictures are
+  Backlog's task for Oliver.
 
 **Step 4 is done.** Open: #68 (#66 and #67 answered 2026-11-03), the client's confirmation of #52 and of
 the *Beliebt* rule (#55), and #54 (copy: features, leads, *Mehr über*).

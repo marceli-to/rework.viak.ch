@@ -6,6 +6,8 @@
 	$subtitle = trim((string) $software->getTranslation('about_subtitle', $locale, false));
 	$html = $software->getTranslation('full_description', $locale);
 	$visuals = $software->visuals();
+	// Its own picture, else its first course's ([[Software::heroImage]]).
+	$hero = $software->heroImage();
 	$og = $software->openGraph();
 @endphp
 
@@ -34,22 +36,20 @@
 		[$heading, \App\Support\SiteUrl::softwareAbout($software->getTranslation('slug', $locale))],
 	])]"
 >
-	<figure class="mb-24 sm:mb-32">
-		@if ($visuals->isNotEmpty())
+	@if ($hero)
+		<figure class="mb-24 sm:mb-32">
 			<x-media.image
-				:media="$visuals->first()"
+				:media="$hero"
 				ratio="16/9"
 				sizes="(min-width: 1132px) 1068px, 100vw"
 				:max-width="1600"
-				:alt="$visuals->first()->alt ?: $title"
+				:alt="$hero->alt ?: $title"
 				loading="eager"
 				fetchpriority="high"
 				class="block w-full"
 			/>
-		@else
-			<div class="aspect-video w-full bg-gray-200"></div>
-		@endif
-	</figure>
+		</figure>
+	@endif
 
 	<x-layout.article class="mb-64">
 		<x-slot:aside>

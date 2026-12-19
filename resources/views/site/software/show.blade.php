@@ -2,7 +2,8 @@
 	$locale = app()->getLocale();
 	$title = $software->getTranslation('title', $locale);
 	$subtitle = $software->getTranslation('subtitle', $locale, false);
-	$visuals = $software->visuals();
+	// Its own picture, else its first course's ([[Software::heroImage]]).
+	$hero = $software->heroImage();
 	$information = $software->getTranslation('information', $locale, false);
 	$og = $software->openGraph();
 
@@ -66,23 +67,21 @@
 	])]"
 >
 	<article class="text-teal sm:flex sm:flex-col">
-		<figure class="mb-24 sm:mb-32">
-			@if ($visuals->isNotEmpty())
+		@if ($hero)
+			<figure class="mb-24 sm:mb-32">
 				<x-media.image
-					:media="$visuals->first()"
+					:media="$hero"
 					ratio="16/9"
 					sizes="(min-width: 1132px) 1068px, 100vw"
 					:max-width="1600"
 					{{-- The picture's own alt text first (media:import-alts, 2026-12-16). --}}
-					:alt="$visuals->first()->alt ?: $title"
+					:alt="$hero->alt ?: $title"
 					loading="eager"
 					fetchpriority="high"
 					class="block w-full"
 				/>
-			@else
-				<div class="aspect-video w-full bg-gray-200"></div>
-			@endif
-		</figure>
+			</figure>
+		@endif
 
 		<div class="sm:grid sm:grid-cols-12 sm:gap-16 lg:gap-40">
 			<div class="mb-12 sm:col-span-4">
