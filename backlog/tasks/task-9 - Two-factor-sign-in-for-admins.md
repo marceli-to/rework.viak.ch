@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@christoph'
 created_date: '2026-12-19T09:26:30Z'
-updated_date: '2026-12-19T15:30:13Z'
+updated_date: '2026-12-19T15:40:41Z'
 labels:
   - security
   - dashboard
@@ -70,4 +70,6 @@ Full suite on a2607bb2 + the test fix: all green (1892, 2 skipped; the one red w
 2026-12-19, after the merge (Christoph asked whether the sign-in should not be remembered as well): an account with a second factor is always remembered at sign-in (remember cookie 30 days, config/auth.php) and RequireTrustedBrowser (web + api, before auth) keeps its session, open or restored, only while the trusted-browser cookie names a valid row; a remembered account without a second factor (switched off since) is signed out too. Abmelden renews the remember token: the remembered sign-in ends on every browser, the trust stays. Texts on /login/code and the profile changed. MCP tokens left as they are (fixed 90 days); the only one is Marcel's «Studio Mac», 1 real call (open invoices, 15.12.) in its log.
 
 Verified 2026-12-19: suite 1910 passed, 2 skipped; in Chrome: remember cookie 30 days, a reopened browser without its session cookie is still signed in, Vergessen of this browser signs it out at the next click, signing in again asks the code and is remembered again.
+
+Deployed 2026-12-19 (d3b0015d), TWO_FACTOR_REQUIRED_FROM=2026-12-23 in production's .env (backup .env.bak-two-factor-20261219), two-factor:remind run by hand: announcement queued and sent to Marcel Stadelmann, Güneş Direk, Christoph Deiters, Oliver Baumberger. First migrate failed on MariaDB's explicit_defaults_for_timestamp=0 (second timestamp NOT NULL); the three users columns it had added were empty and dropped, the migrations moved to dateTime (Deploy.md). Checks: 145 sitemap URLs 200, /login/code, /zwei-faktor, /dashboard redirect guests to /login, no new production.ERROR. Open: #6 (no test walks OAuth through the code).
 <!-- SECTION:NOTES:END -->

@@ -27,7 +27,7 @@ short form.
 | 3 | No response carries HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` or a CSP | built (stage 2) |
 | 4 | Registration, `POST /api/basket/price` and `/api/basket/recommendations` have no limit | built (stage 2) |
 | 5 | Passwords: `min:8`, no check against known breaches, written out in five places | built (stage 2) |
-| 6 | Admins sign in with a password alone | built (two-factor), a must from 2026-12-23 |
+| 6 | Admins sign in with a password alone | built (two-factor), deployed 2026-12-19, a must from 2026-12-23 |
 | 7 | staging.viak.ch stood open with the dev accounts, whose password is in this repository, beside production on one host | in maintenance mode since that evening (`Deploy.md`, *Staging*) |
 | 8 | DMARC is `p=none` on both domains, SPF ends in `~all`, no CAA record | to decide |
 

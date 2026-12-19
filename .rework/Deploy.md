@@ -611,8 +611,15 @@ app's own host before the switch.
      OAuth keys `storage/oauth-*.key` (without them every claude.ai
      connection is made again), the logs. The resized images come back by
      themselves.
-- **The pull with two-factor sign-in** (branch `two-factor`, TASK-9,
-  `21-security.md` *Two-factor for admins*; **not deployed**). No new
+- **The pull with two-factor sign-in** (TASK-9, `21-security.md` *Two-factor
+  for admins*; **deployed 2026-12-19** at d3b0015d: the switch date set, the
+  announcement mailed to the four admins, all 145 sitemap URLs 200). **The
+  first `migrate` failed** on production's MariaDB 10.6
+  (`explicit_defaults_for_timestamp=0`: a second `timestamp NOT NULL` in a
+  table is refused) after adding the three `users` columns; those were empty
+  and dropped by hand, the migrations changed to `dateTime`, and the second
+  run went through. **A new migration on this server uses `dateTime`, or a
+  nullable `timestamp`, never a `timestamp NOT NULL`.** No new
   package (Fortify's QR and TOTP libraries were installed already). In this
   order:
   1. The pull as in *Every deploy*; `migrate` adds three columns to `users`
@@ -631,7 +638,7 @@ app's own host before the switch.
      shows `two-factor:remind`.
   5. **On the day**: an admin without a second factor who signs in lands on
      `/zwei-faktor` and gets the setup link by mail. Marcel's personal MCP
-     token (made 2026-12-17, without an end) stops 90 days after the date,
+     token (*Studio Mac*, made 2026-12-14, without an end) stops 90 days after the date,
      on 2027-03-23, unless he makes a new one sooner.
 
   **To undo the switch** (an admin locked out with no app and no recovery
