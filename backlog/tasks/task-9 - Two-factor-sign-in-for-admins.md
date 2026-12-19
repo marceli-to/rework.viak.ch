@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@christoph'
 created_date: '2026-12-19T09:26:30Z'
-updated_date: '2026-12-19T12:45:01Z'
+updated_date: '2026-12-19T12:57:56Z'
 labels:
   - security
   - dashboard
@@ -26,18 +26,18 @@ Admins sign in with a password alone, and an admin account reaches every custome
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 An admin can set up an authenticator app from their profile and is asked for a code at sign-in
-- [ ] #2 Recovery codes are shown once at setup and work once each
-- [ ] #3 After a correct code the browser is trusted for 30 days: there the password alone signs in; the profile lists trusted browsers and forgets one or all; a new password or second factor forgets all
-- [ ] #4 A setting makes two-factor a must for admins from a date; from then an admin without it keeps the role but it grants nothing, and is never sent to set it up with the password alone
-- [ ] #5 An admin whose rights rest sets it up through a link mailed to the account's address, and has the rights back at once
+- [x] #1 An admin can set up an authenticator app from their profile and is asked for a code at sign-in
+- [x] #2 Recovery codes are shown once at setup and work once each
+- [x] #3 After a correct code the browser is trusted for 30 days: there the password alone signs in; the profile lists trusted browsers and forgets one or all; a new password or second factor forgets all
+- [x] #4 A setting makes two-factor a must for admins from a date; from then an admin without it keeps the role but it grants nothing, and is never sent to set it up with the password alone
+- [x] #5 An admin whose rights rest sets it up through a link mailed to the account's address, and has the rights back at once
 - [ ] #6 The MCP OAuth sign-in goes through the same two-factor step
-- [ ] #7 Tests cover setup, sign-in with and without a code, the trusted browser, recovery codes, the switch and the mailed setup link
-- [ ] #8 17-mcp.md and 21-security.md say what was built; VIAK has named the day it becomes a must
+- [x] #7 Tests cover setup, sign-in with and without a code, the trusted browser, recovery codes, the switch and the mailed setup link
+- [x] #8 17-mcp.md and 21-security.md say what was built; VIAK has named the day it becomes a must
 - [ ] #9 Until the date every admin without two-factor sees a dashboard banner with the date and a link to the profile; the Benutzer list shows who has it
-- [ ] #10 Each admin without two-factor gets a mail when the date is set, a week before and the day before
-- [ ] #11 Setting up or removing a second factor sends a mail to the account's address
-- [ ] #12 A personal MCP token is made only after a two-factor code and expires after 90 days; a token made before the switch date expires 90 days after it
+- [x] #10 Each admin without two-factor gets a mail when the date is set, a week before and the day before
+- [x] #11 Setting up or removing a second factor sends a mail to the account's address
+- [x] #12 A personal MCP token is made only after a two-factor code and expires after 90 days; a token made before the switch date expires 90 days after it
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -61,4 +61,6 @@ Then tests, RouteInventoryTest rows, 21-security/17-mcp/Deploy.md (TWO_FACTOR_RE
 - Mails (e0f3f920, Sonnet subagent, reviewed): two-factor:remind daily 08:00 with two_factor_reminders (announce / week / day, deploy-on-21-for-23 tested), notice mail on confirm and disable via a discovered listener, previews.
 - f59ce111: no Tag Manager on the pages showing the key or the codes (x-layout.site secret).
 - Docs: 21-security *How it is built*, Deploy.md *The pull with two-factor sign-in* (TWO_FACTOR_REQUIRED_FROM=2026-12-23), restore note now says APP_KEY is needed for the secrets; 17-mcp's no-2FA struck.
+
+Full suite on a2607bb2 + the test fix: all green (1892, 2 skipped; the one red was the new Tag Manager test's CSRF class, fixed). Open: #6 holds by construction (the consent comes after /login, which asks the code; McpOAuthTest covers the redirect to /login) but no test walks OAuth through the code; #9 is built and its data tested, the dashboard not yet clicked through in a browser.
 <!-- SECTION:NOTES:END -->
