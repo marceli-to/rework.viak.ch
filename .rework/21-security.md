@@ -358,7 +358,7 @@ and meets the rule when its password next changes.
 - The registration, reset and invitation forms do not state the minimum
   length; a person learns it from the error.
 
-## The nightly backup (branch `backups`, 2026-12-19, not deployed)
+## The nightly backup (2026-12-19, on production since `84b85453`)
 
 The lasting copy off the server, the second of the two layers decided on
 2026-12-19 for item 2 of *The order to act in*. The first is Plesk's own
@@ -413,6 +413,14 @@ it on and how to restore is in `Deploy.md`, *Production*.
   backup is older than two days or the drive holds more than 20 GB. A
   success sends nothing. Two days, not one: once a year, the night the
   clocks go forward, 02:30 does not exist and nothing runs.
+- **The first run**, by hand on 2026-12-19 at 11:47: 2092 files and the
+  dump in a zip of 664.28 MB (696 544 726 bytes), zipped and uploaded in 37
+  seconds. Fetched back from the drive on the server and checked: every
+  file AES-256, the dump refused without the password and with a wrong
+  one, and with the right one 75 tables, as many as the database has.
+  (spatie's dump leaves out mysqldump's comments, so it has no *Dump
+  completed* line to look for.) The first try, at 11:25, had failed on the
+  certificates (above).
 - **Only production, only when switched on** (`BACKUP_ENABLED`). Staging is
   a copy of the app on the same host and never runs it.
 

@@ -535,7 +535,8 @@ app's own host before the switch.
   Twelve old messages lose pasted inline styles (`21-security.md`, *The
   output*); nothing else reads differently.
 - **The pull with the nightly backup** (branch `backups`, 2026-12-19,
-  `21-security.md` *The nightly backup*; **on no server yet**). `composer
+  `21-security.md` *The nightly backup*; **on production and switched on
+  since 2026-12-19**, `84b85453`; the steps below were done that day). `composer
   install` brings spatie/laravel-backup 10.3 and Google's Drive client (eight
   packages; a composer script deletes every Google API but Drive's, 337 of
   them, on each install). No migration. It does nothing until switched on,
@@ -583,7 +584,13 @@ app's own host before the switch.
      `backup:list` shows two backups.
 
   **To restore**, from the newest zip in *VIAK Data*, `Backups/Nächtlich (Website, automatisch)`
-  (`visualisierungs-akademie/YYYY-MM-DD-HH-MM-SS.zip`, Swiss time):
+  (`visualisierungs-akademie/YYYY-MM-DD-HH-MM-SS.zip`, Swiss time), downloaded
+  in the browser by a member of the drive. To fetch it from the server's
+  shell through the app instead (`Storage::disk('backup-drive')->readStream`),
+  run PHP with `-d openssl.cafile=vendor/composer/ca-bundle/res/cacert.pem`:
+  the adapter downloads over a socket of its own, which sees neither the
+  disk's CA bundle nor a system one, and fails with *Connection to
+  www.googleapis.com failed* (read 2026-12-19).
   1. Open it with 7-Zip and the password from Passbolt:
      `7z x -p backup.zip` (it asks for the password). Out come
      `db-dumps/mysql-viak_production.sql.gz` and `storage/app/…`.
