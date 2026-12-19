@@ -103,6 +103,30 @@ return [
 			'report' => false,
 		],
 
+		/*
+		 * Where the nightly backup goes ([[21-security]], *The nightly backup*;
+		 * [[GoogleDriveDisk]]): VIAK's shared drive *VIAK Backups*, as a Google
+		 * service account that is a member of that drive only.
+		 *
+		 * The key file lives in `storage/`, beside the OAuth keys and **outside
+		 * `storage/app`**, so it is never inside a backup and never under the
+		 * public link; it is gitignored. Leave GOOGLE_BACKUP_KEY_PATH unset on
+		 * the server: the jailed shell and the crontab see the app under
+		 * different absolute paths ([[Deploy]]), and this default is right in
+		 * both. Without a folder id, the backups go to the drive's top level.
+		 *
+		 * `throw`, so a delete that fails stops the cleanup and is mailed rather
+		 * than passing as done.
+		 */
+		'backup-drive' => [
+			'driver' => 'google-drive',
+			'key_path' => env('GOOGLE_BACKUP_KEY_PATH') ?: storage_path('google-backup-key.json'),
+			'shared_drive_id' => env('GOOGLE_BACKUP_SHARED_DRIVE_ID'),
+			'folder_id' => env('GOOGLE_BACKUP_FOLDER_ID'),
+			'throw' => true,
+			'report' => false,
+		],
+
 		's3' => [
 			'driver' => 's3',
 			'key' => env('AWS_ACCESS_KEY_ID'),

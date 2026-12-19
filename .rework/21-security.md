@@ -333,6 +333,64 @@ and meets the rule when its password next changes.
 - The registration, reset and invitation forms do not state the minimum
   length; a person learns it from the error.
 
+## The nightly backup (branch `backups`, 2026-12-19, not deployed)
+
+The lasting copy off the server, the second of the two layers decided on
+2026-12-19 for item 2 of *The order to act in*. The first is Plesk's own
+backup on the same server, for a quick restore, set up in the panel. This one
+is in the app: spatie/laravel-backup 10.3 (`config/backup.php`), the last
+release that runs on the crontab's PHP 8.3; 10.4 asks for 8.4. How to switch
+it on and how to restore is in `Deploy.md`, *Production*.
+
+- **What**: every night at 02:30, a dump of the app's database
+  (`mysqldump --single-transaction`, utf8mb4, gzipped) and `storage/app`, in
+  one zip. Left out of `storage/app` is what is made again: `glide-cache`
+  (the resized images), `app/dompdf` (dompdf's compiled fonts) and
+  `backup-temp` (where the zip itself is written). About 800 MB (2478 files,
+  799 933 279 bytes on 2026-12-19), almost all images and PDFs, so the zip
+  stores them without compressing.
+- **Where**: the shared drive *VIAK Backups* in Google Drive, through a
+  Google service account that is a member of that shared drive and nothing
+  else. A shared drive because a service account has no storage of its own.
+  Its key is `storage/google-backup-key.json` on the server: outside
+  `storage/app`, so never inside a backup and never under the public link,
+  gitignored, mode 600. The upload is resumable, in 100 MB pieces read from
+  the file, so the CLI's 256 MB should be enough (read in the adapter's
+  source, [[GoogleDriveDisk]]; not yet measured on the server). A deleted
+  backup goes to the drive's trash, where Google keeps it 30 days.
+- **Locked**: AES-256 on every file in the zip, with the password in
+  `BACKUP_ARCHIVE_PASSWORD`, which is in Passbolt with the hand-made
+  backup's. Without a password, or on a PHP whose zip library cannot
+  encrypt, the run stops before anything is copied and mails why
+  ([[RefuseUnencryptedArchive]]): it checks the zip as written, not the
+  setting. A zip hides the contents, not the file names, so the names of
+  invoices and attachments are readable to whoever has the file. Checked
+  locally with 7-Zip: `7z t` passes with the password and reports *Wrong
+  password* for every file without it or with a wrong one.
+- **Kept**: 7 daily, 4 weekly and 12 monthly backups, about 25, which at
+  800 MB each comes close to 20 GB. The cleanup at 02:00 also deletes the
+  oldest until less than 19 GB is left, so the night's zip still fits under
+  the 20 GB the monitor allows. So, once the uploads grow, the oldest
+  monthly backups go first.
+- **Watched**: a failed backup or cleanup is mailed at once, to
+  `BACKUP_NOTIFICATION_MAIL`; at 09:15 the monitor mails when the newest
+  backup is older than two days or the drive holds more than 20 GB. A
+  success sends nothing. Two days, not one: once a year, the night the
+  clocks go forward, 02:30 does not exist and nothing runs.
+- **Only production, only when switched on** (`BACKUP_ENABLED`). Staging is
+  a copy of the app on the same host and never runs it.
+
+**What it does not cover.** The code is in git. **`.env` is not in the
+backup** and has to be kept separately: it holds `APP_KEY` and the secret
+of every service, and the database restores without it. Not in it either:
+the OAuth keys `storage/oauth-*.key` and the logs in `storage/logs`, which
+`Deploy.md` says belong in a backup (*Every deploy*, the MCP server and
+`passport:keys`). And two limits: whoever holds the server holds the key,
+and can move every backup to the trash (30 days to notice); and the monitor
+runs from the same crontab line as the backup, so if that line stops,
+both stop without a word. Only Plesk's own backup, or someone looking into
+the drive, would notice that.
+
 ## To decide
 
 | | | Who |

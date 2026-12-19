@@ -18,6 +18,8 @@
 /public/hot
 /public/storage
 /storage/*.key
+# The backup's Google service-account key (`config/filesystems.php`, `backup-drive`)
+/storage/google-backup-key.json
 /storage/pail
 /vendor
 _ide_helper.php

@@ -534,6 +534,63 @@ app's own host before the switch.
     `[Report Only]` lines and no blocked resource.
   Twelve old messages lose pasted inline styles (`21-security.md`, *The
   output*); nothing else reads differently.
+- **The pull with the nightly backup** (branch `backups`, 2026-12-19,
+  `21-security.md` *The nightly backup*; **on no server yet**). `composer
+  install` brings spatie/laravel-backup 10.3 and Google's Drive client (eight
+  packages; a composer script deletes every Google API but Drive's, 337 of
+  them, on each install). No migration. It does nothing until switched on,
+  and then only in production. To switch it on, in this order:
+  1. **Google**, in VIAK's Workspace: a Cloud project with the Drive API
+     enabled, a service account in it, and a JSON key for that account. The
+     shared drive *VIAK Backups*, with the service account as its only
+     non-human member, role *Content manager* (it uploads and moves to the
+     trash; it does not need to manage members). A folder in the drive if the
+     backups should not sit at its top.
+  2. **The key** to `storage/google-backup-key.json` (scp, never by mail),
+     then `chmod 600 storage/google-backup-key.json`. It is gitignored and
+     outside `storage/app`, so never in a backup. Leave
+     `GOOGLE_BACKUP_KEY_PATH` unset: the jailed shell and the crontab see the
+     app under different absolute paths, and the default is right in both.
+  3. **`.env`**: `BACKUP_ARCHIVE_PASSWORD` (from Passbolt),
+     `BACKUP_NOTIFICATION_MAIL` (a malformed or missing address falls back
+     to one that reaches nobody, rather than stopping artisan),
+     `GOOGLE_BACKUP_SHARED_DRIVE_ID` (the last part of the shared drive's
+     address), `GOOGLE_BACKUP_FOLDER_ID` if a folder, and last
+     `BACKUP_ENABLED=true`. `BACKUP_DUMP_BINARY_PATH` is not needed: unset
+     means `/usr/bin`. Then `php artisan config:cache` where the
+     configuration is cached.
+  4. **The first run by hand**, `php artisan backup:run`. From the jailed
+     shell it needs the CA bundle as Run My Accounts does (above):
+     `CA=/httpdocs/production.viak.ch/vendor/stripe/stripe-php/data/ca-certificates.crt; php -d openssl.cafile=$CA -d curl.cainfo=$CA artisan backup:run`.
+     It prints each step: the dump, the number of files, the zip's size
+     (expect about 800 MB), the copy. The upload takes minutes. A failure
+     prints its reason and mails it.
+  5. **Check**: `php artisan backup:list` (with the same `-d` flags) shows
+     one backup on `backup-drive`, healthy, with its size; the shared drive
+     holds `visualisierungs-akademie/<date>.zip` of that size; downloaded and
+     opened with 7-Zip and the password, it lists `db-dumps/` and
+     `storage/app/`, and without the password it opens nothing. `php artisan
+     schedule:list` shows `backup:clean` at 02:00, `backup:run` at 02:30,
+     `backup:monitor` at 09:15.
+  6. **The next morning**: no mail is the good news (a success sends none);
+     `backup:list` shows two backups.
+
+  **To restore**, from the newest zip in *VIAK Backups*
+  (`visualisierungs-akademie/YYYY-MM-DD-HH-MM-SS.zip`, Swiss time):
+  1. Open it with 7-Zip and the password from Passbolt:
+     `7z x -p backup.zip` (it asks for the password). Out come
+     `db-dumps/mysql-viak_production.sql.gz` and `storage/app/…`.
+  2. The database: `gunzip db-dumps/mysql-viak_production.sql.gz`, then
+     `mysql -h 127.0.0.1 -u <user> -p <database> < db-dumps/mysql-viak_production.sql`.
+     Into a new, empty database first when the point is to compare, not to
+     replace. The dump restores without `APP_KEY` (no column is encrypted).
+  3. The files: the zip's `storage/app` over the app's `storage/app`, owned
+     `dsoftwa:psacln` like the rest. Then step 4 of *Every deploy*
+     (`media:move-attachments`), `search:rebuild` and `optimize:clear`.
+  4. What the zip does not hold, and so must come from elsewhere: `.env`, the
+     OAuth keys `storage/oauth-*.key` (without them every claude.ai
+     connection is made again), the logs. The resized images come back by
+     themselves.
 - **The old app** stays in the visualisierungs-akademie.ch subscription as the
   rollback for a few weeks after the cutover. Then: a dump of its database and
   a zip of its storage kept, the folder and database removed, with the shop

@@ -46,3 +46,23 @@ Schedule::command('queue:prune-failed --hours=720')->daily();
  * system is a fake with nothing to report ([[AccountingSystem]]).
  */
 Schedule::command('invoices:sync')->dailyAt('09:00')->environments('production')->withoutOverlapping();
+
+/*
+ * **The nightly backup to Google Drive** (2026-12-19, `config/backup.php`,
+ * [[21-security]] *The nightly backup*). Only in production, and only with
+ * BACKUP_ENABLED: staging is a second copy of the app on the same host and
+ * must never send its own, and a laptop has nothing to keep. Read when the
+ * schedule is built, so off means absent from `schedule:list`.
+ *
+ * The cleanup first, so the night's zip finds the room the cleanup keeps for
+ * it; the monitor in office hours, so its mail is read the same morning.
+ * Swiss time (`config/app.php`). The run in the background: the upload of
+ * about 800 MB takes minutes, and the queue worker starts from the same
+ * crontab line every minute. Each lock lasts twelve hours, so a run killed
+ * with the server does not block the next night (the default is a day).
+ */
+if (config('backup.enabled')) {
+	Schedule::command('backup:clean')->dailyAt('02:00')->environments('production')->withoutOverlapping(720);
+	Schedule::command('backup:run')->dailyAt('02:30')->environments('production')->withoutOverlapping(720)->runInBackground();
+	Schedule::command('backup:monitor')->dailyAt('09:15')->environments('production')->withoutOverlapping(720);
+}
