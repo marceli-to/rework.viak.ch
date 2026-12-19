@@ -35,8 +35,12 @@ return new class extends Migration
 			$table->char('token_hash', 64)->unique();
 			// What the profile shows to tell two browsers apart: the User-Agent, cut.
 			$table->string('label', 255);
-			$table->timestamp('last_used_at');
-			$table->timestamp('expires_at')->index();
+			// `dateTime`, not `timestamp`: production's MariaDB runs with
+			// `explicit_defaults_for_timestamp=0`, where a second `timestamp NOT
+			// NULL` is refused and a first one silently gets `ON UPDATE
+			// CURRENT_TIMESTAMP` ([[21-security]], deploy of 2026-12-19).
+			$table->dateTime('last_used_at');
+			$table->dateTime('expires_at')->index();
 			$table->timestamps();
 		});
 	}
