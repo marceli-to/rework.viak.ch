@@ -438,6 +438,16 @@ Turnstile was not in the review; it is listed so the table is whole.
 - Text of the policy: VIAK's, or their privacy advisor's. One round, with the
   enhanced-conversions sentence above and the attribution's
   (`11-tracking.md`, *Step 3 as built*).
+  **Drafted 2026-12-19** for VIAK to approve, before and after for each
+  place (Claude doc *Datenschutzerklärung visualisierungs-akademie.ch –
+  Änderungsentwurf*, https://claude.ai/artifact/CrywkjMTsBfNpBN39R38mP):
+  enhanced conversions in 11.11, a new 8.4 on where a visit came from, 8.1
+  with the banner's three categories and Consent Mode, one *Meta-Werbung*
+  entry in place of Facebook and Instagram, 11.6 on a click, LinkedIn to
+  strike or keep, the banner's *Notwendig* (Adobe Fonts) and *Marketing*
+  (the hashed address). Open for VIAK: attribution without consent or not,
+  how long it is kept, LinkedIn, and whether the Datenschutzpartner
+  generator is kept in step.
 - ~~To decide first: where the two links go (point 2), advanced or basic
   (point 3).~~ Both decided 2026-12-18, and the map: on a click. Still open:
   how the fonts are named (point 3).
