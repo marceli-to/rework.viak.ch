@@ -9,7 +9,7 @@ use App\Models\User;
 use App\Support\TrustedBrowsers;
 use App\Support\TwoFactorSetupLink;
 use Database\Factories\UserFactory;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -297,7 +297,7 @@ it('loads no Tag Manager on the pages that show the key or the codes', function 
 
 	$setup = $this->get(TwoFactorSetupLink::url($admin))->assertOk()->assertDontSee('googletagmanager.com', false);
 	// Outside `testing` the CSRF check runs again; the token is not what this is about.
-	$this->withoutMiddleware(ValidateCsrfToken::class)
+	$this->withoutMiddleware(PreventRequestForgery::class)
 		->post('/zwei-faktor/einrichten', ['code' => totp($setup->viewData('secret'))])
 		->assertOk()
 		->assertDontSee('googletagmanager.com', false);

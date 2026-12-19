@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@christoph'
 created_date: '2026-12-19T09:26:30Z'
-updated_date: '2026-12-19T12:13:57Z'
+updated_date: '2026-12-19T12:45:01Z'
 labels:
   - security
   - dashboard
@@ -51,3 +51,14 @@ Branch two-factor, worktree D:/Documents/viak.ch-two-factor. Fortify's two-facto
 5. Mails (Sonnet subagent, own worktree): reminders on setting the date, a week and a day before (daily command, sent-once table), a mail on setup and removal.
 Then tests, RouteInventoryTest rows, 21-security/17-mcp/Deploy.md (TWO_FACTOR_REQUIRED_FROM=2026-12-23, migrate, scheduler).
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-19: built on branch two-factor (worktree D:/Documents/viak.ch-two-factor), not merged, not deployed.
+- Core (c66b6c3a): login pipeline with ChallengeUnlessTrusted, /login/code, trusted_browsers (30 days), resting admin role via User::hasRole/holdsRole, /zwei-faktor with the signed setup link, dashboard API, MCP tokens behind a code and 90 days. Fortify's two-factor feature stays off on purpose (its /user/two-factor-* routes would set up behind the password alone); a test asks them for 404.
+- Vue (949808fe, Sonnet subagent, reviewed): profile section, banner in App.vue, code field on MCP tokens, 2FA badge in the customer list. Build only; not clicked through in a browser.
+- Mails (e0f3f920, Sonnet subagent, reviewed): two-factor:remind daily 08:00 with two_factor_reminders (announce / week / day, deploy-on-21-for-23 tested), notice mail on confirm and disable via a discovered listener, previews.
+- f59ce111: no Tag Manager on the pages showing the key or the codes (x-layout.site secret).
+- Docs: 21-security *How it is built*, Deploy.md *The pull with two-factor sign-in* (TWO_FACTOR_REQUIRED_FROM=2026-12-23), restore note now says APP_KEY is needed for the secrets; 17-mcp's no-2FA struck.
+<!-- SECTION:NOTES:END -->
