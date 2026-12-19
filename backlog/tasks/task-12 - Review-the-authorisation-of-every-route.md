@@ -1,11 +1,11 @@
 ---
 id: TASK-12
 title: Review the authorisation of every route
-status: In Progress
+status: Done
 assignee:
   - '-a'
 created_date: '2026-12-19T09:26:33Z'
-updated_date: '2026-12-19T10:21:30Z'
+updated_date: '2026-12-19T10:42:49Z'
 labels:
   - security
 dependencies: []
@@ -37,6 +37,8 @@ The spot check of 2026-12-18 looked at limits and one message path, not at who m
 Finding 1 (legacy invoice link guessable for experts via their public uuid): kept as it is, Christoph 2026-12-19.
 
 Verified: full suite 1811/1814 passed before the last change (the 2 failures were the new inventory test's own pattern, fixed); after it Security 66/66, Documents+Site+Media+Angebote 564/564. The main checkout's vendor/ is behind composer.lock (laravel/mcp 1.1.1 vs 1.4.0): SecurityHeadersTest's framing test fails there only; the worktree ran composer install.
+
+Merged into master as 05ae1568 (conflict in 21-security.md with the backups section resolved by keeping both); Security tests 66/66 on the merged master.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
