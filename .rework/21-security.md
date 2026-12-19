@@ -13,7 +13,8 @@ short form.
 | Checked | 2026-12-19: Plesk, read-only (*Plesk*). 2026-12-18: `composer audit`, `npm audit`, the routes without a limit, the message path, the live site's headers, cookies and exposed paths, DNS; the same evening the server itself, read-only over SSH (*The server*) |
 | Stage 1, live | 2026-12-18, master `323ddcf9`, production at `4831656c`: the packages current (`Deploy.md`, *The pull with the package update*), the messages API cleans its body on the way in |
 | Stage 2, built | 2026-12-18 on branch `hardening`, merged 2026-12-19 (`ccf7be87`), **not deployed**: the output gate, the headers, the limits, the password rule, `security.txt` (*What stage 2 builds*) |
-| Not built | two-factor sign-in for admins (decided: build it, Christoph 2026-12-18), the authorisation review of every route, a scheduled audit of the packages (question 93) |
+| Routes | 2026-12-19: every route's authorisation reviewed, nothing that lets one customer reach another's data; two tests keep it so (*Who may call what*) |
+| Not built | two-factor sign-in for admins (decided: build it, Christoph 2026-12-18), a scheduled audit of the packages (question 93) |
 | Waiting on | **no backup of files or databases exists, and the database port is open to the internet** (*Plesk*, 1 and 2; *The order to act in*): Christoph, Marcel. Then the old shop's copies and whether its customers of January 2024 are to be told. The rest under *To decide* |
 
 ## What the spot check found (2026-12-18)
@@ -418,6 +419,66 @@ and can move every backup to the trash (30 days to notice); and the monitor
 runs from the same crontab line as the backup, so if that line stops,
 both stop without a word. Only Plesk's own backup, or someone looking into
 the drive, would notice that.
+
+## Who may call what (2026-12-19)
+
+Every route the app registers was gone through once for what guards it: the
+middleware on it, then the policy, form request or relation in its
+controller. Telescope's 44 are not among them: it is registered only when the
+app runs locally (`AppServiceProvider::registerTelescopeLocally`), and its
+gate admits nobody even there. Read in the code, on branch
+`security-route-review`, not on a server.
+
+| Group | Routes | What guards it | Held |
+|---|---:|---|---|
+| The dashboard API, `api/admin/*` | 139 | `auth:sanctum` and `role:admin` on the whole group; an admin's own MCP tokens and connected apps are looked up through the admin's own relation | yes |
+| Licence warehouse `software-ops`, `dokumente/firmenrechnung` | 4 | `auth` and `role:admin` | yes |
+| The expert portal, `{locale}/experte/profil/*` | 10 | `role:admin,expert`, then every event through `EventPolicy::viewParticipants` (404 for a course the expert does not teach); message and upload through their form requests | yes |
+| The customer's own: addresses, bookings, bookmarks, profile, documents, invoices, the course page, the checkout | ~35 | `auth` (plus `verified` on the site), then a policy (`UserAddressPolicy`, `BookingPolicy`, `UserDocumentPolicy`), the user's own relation, or `PaymentController::own` | yes |
+| The course thread and its files, `api/events/{event}/messages`, `medien/{media}` | 4 | `MessagePolicy` and `MediaPolicy`: admins, the course's experts, students with a live seat; writing staff only | yes |
+| MCP and OAuth | 12 | `POST /mcp`: a Sanctum token with the `mcp` ability or an OAuth token with `mcp:use`, of an active admin (`McpAccess`); either kind is refused on every other route | yes |
+| Links that carry their own proof | 4 | the invitation (signed, single use by `AccountInvite::fingerprint`); the two public invoice links (03-invoices, decided 2026-12-15); `storage/{path}` (finding 2) | see 1 and 2 |
+| Public | ~70 | the site, the search, the basket's price, the forms, redirects of old addresses; the API's courses and events give the unpublished ones to admins and the course's experts only | yes |
+
+So no route lets a customer reach another customer's data with that
+customer's uuid in hand, and no route lets an expert reach a course they do
+not teach. Every uuid in a route is a v4, so none of this is reachable by
+counting in the first place: the policies are the second line, for a uuid
+that leaks in a forwarded mail or a screenshot.
+
+**Two tests keep it so.** `tests/Feature/Security/RouteInventoryTest.php` has
+one row per group of routes with the middleware it must carry, and fails for a
+route that matches no row: a new route waits for someone to say what guards
+it, and a guard taken off is caught. The public pages under `{locale}` are
+named one by one for the same reason. `CrossUserAccessTest.php` asks every
+route that takes the uuid of something a person owns, as somebody who does
+not own it, and wants a refusal (24 cases).
+
+**What it found**
+
+1. **The old invoice link can be guessed for an expert.**
+   `/storage/files/{user uuid}/{filename}` (03-invoices, *The invoice link*)
+   serves an invoice to whoever names the user's uuid and the file's name, and
+   counted on the uuid being secret. An expert's is not: it is the last part
+   of their public page's address, `/de/experte/{slug}/{uuid}`, indexed by
+   Google. The filename is `viak-rechnung-{dd-mm-yyyy}-{number}.pdf`, a date
+   and a running number that go up together, so for one expert the guesses
+   are thousands, not billions; at 60 a minute from one address that is
+   hours, from several less. What it gives away: the invoices of experts who
+   bought a course or a licence themselves, with their address. How many
+   such invoices production holds is not counted yet.
+   Not reachable for anyone else: no other page shows a customer's uuid.
+   **Kept as it is, decided 2026-12-19 (Christoph)**: not serious enough to
+   change a link the bookkeeping relies on.
+2. `storage/{path}` is Laravel's route for temporary URLs on the `local` disk,
+   on because `config/filesystems.php` says `'serve' => true`. It answers a
+   valid signature only, and nothing in the app makes one (no
+   `temporaryUrl()` anywhere), so it serves nothing. Switched off, so the
+   route is gone.
+3. `/dev/zahlung/{session}`, the fake Stripe page, is registered everywhere
+   but production, staging included. It answers only when the fake gateway is
+   bound, which staging with its Stripe test key is not. Nothing to change;
+   it is one more reason staging stays closed.
 
 ## To decide
 
