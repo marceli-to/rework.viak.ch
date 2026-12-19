@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Support\Backups;
 
+use Composer\CaBundle\CaBundle;
 use Google\Client;
 use Google\Service\Drive;
 use GuzzleHttp\Client as GuzzleClient;
 use Illuminate\Filesystem\FilesystemAdapter;
 use League\Flysystem\Filesystem;
-use Masbug\Flysystem\GoogleDriveAdapter;
 use RuntimeException;
 
 /**
@@ -81,25 +81,44 @@ final class GoogleDriveDisk
 		// app created, and the folder was made by a person. What the account can
 		// reach at all is decided by its membership, one shared drive.
 		$client->setScopes([Drive::DRIVE]);
-		// Google's own default client, plus the timeouts.
-		$client->setHttpClient(new GuzzleClient([
+		// Google's own default client, plus the timeouts and a CA bundle.
+		$http = new GuzzleClient([
 			'base_uri' => $client->getConfig('base_path'),
 			'http_errors' => false,
 			'connect_timeout' => 15,
 			'timeout' => self::TIMEOUT_SECONDS,
-		]));
+			'verify' => self::caBundle(),
+		]);
+		$client->setHttpClient($http);
 
 		if ($folderId === '') {
-			$adapter = new GoogleDriveAdapter(new Drive($client), null, ['sharedFolderId' => $driveId]);
+			$adapter = new DriveAdapter(new Drive($client), null, ['sharedFolderId' => $driveId]);
 			$adapter->setTeamDriveId($driveId);
 		} else {
-			$adapter = new GoogleDriveAdapter(new Drive($client), null, [
+			$adapter = new DriveAdapter(new Drive($client), null, [
 				'sharedFolderId' => $folderId,
 				'parameters' => ['files.list' => ['corpora' => 'allDrives', 'includeItemsFromAllDrives' => true]],
 			]);
 			$adapter->enableTeamDriveSupport();
 		}
 
+		$adapter->fetchTokensThrough($http);
+
 		return new FilesystemAdapter(new Filesystem($adapter), $adapter, $config);
+	}
+
+	/**
+	 * The certificates Google's are checked against. **Production's jailed
+	 * shell has none of the system's** (no `/etc/pki/tls`; its curl is built on
+	 * NSS, which finds no database either), so the first backup by hand failed
+	 * with *certificate verify failed*, 2026-12-19. Stripe's bundle, which the
+	 * Run My Accounts commands borrow there ([[Deploy]]), holds twelve roots
+	 * and not Google's. composer/ca-bundle answers the system's file where
+	 * there is one, else its own copy of Mozilla's list; either way a path, so
+	 * the check stays on.
+	 */
+	private static function caBundle(): string
+	{
+		return CaBundle::getSystemCaRootBundlePath();
 	}
 }

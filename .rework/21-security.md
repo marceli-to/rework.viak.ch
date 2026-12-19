@@ -386,6 +386,13 @@ it on and how to restore is in `Deploy.md`, *Production*.
   the file, so the CLI's 256 MB should be enough (read in the adapter's
   source, [[GoogleDriveDisk]]; not yet measured on the server). A deleted
   backup goes to the drive's trash, where Google keeps it 30 days.
+  **Certificates**: production's jailed shell has no CA bundle of the
+  system's (`/etc/pki/tls` missing, its libcurl is built on NSS and finds no
+  database either), and Stripe's bundle, which Run My Accounts borrows, has
+  twelve roots and not Google's. The first run by hand failed on that,
+  2026-12-19, at the token request, which the adapter sends through a client
+  of Google's own ([[DriveAdapter]]). So the disk carries Mozilla's list from
+  composer/ca-bundle, and the token goes through the disk's client.
 - **Locked**: AES-256 on every file in the zip, with the password in
   `BACKUP_ARCHIVE_PASSWORD`, which is in Passbolt with the hand-made
   backup's. Without a password, or on a PHP whose zip library cannot
