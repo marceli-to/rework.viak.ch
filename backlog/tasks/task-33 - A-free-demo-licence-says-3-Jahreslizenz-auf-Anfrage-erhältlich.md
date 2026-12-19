@@ -2,8 +2,10 @@
 id: TASK-33
 title: A free demo licence says 3-Jahreslizenz auf Anfrage erhältlich
 status: To Do
-assignee: []
+assignee:
+  - '@oliver'
 created_date: '2026-12-19T09:26:58Z'
+updated_date: '2026-12-19T13:23:55Z'
 labels:
   - licences
   - site

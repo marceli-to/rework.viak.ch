@@ -3,8 +3,9 @@ id: TASK-28
 title: 'eLIS: warn when the stock runs low'
 status: To Do
 assignee:
-  - '@christoph'
+  - '@guenes'
 created_date: '2026-12-19T09:26:52Z'
+updated_date: '2026-12-19T13:24:42Z'
 labels:
   - elis
 dependencies: []

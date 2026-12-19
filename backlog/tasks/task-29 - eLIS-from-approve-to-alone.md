@@ -3,8 +3,9 @@ id: TASK-29
 title: 'eLIS: from approve to alone'
 status: To Do
 assignee:
-  - '@christoph'
+  - '@guenes'
 created_date: '2026-12-19T09:26:53Z'
+updated_date: '2026-12-19T13:24:23Z'
 labels:
   - elis
 dependencies:
