@@ -219,13 +219,15 @@ of blocked addresses.
    remote storage for it; then restore one backup somewhere as a trial.
 3. **Close the database to the internet**: each user to *local connections
    only* in Plesk (the apps all connect on `127.0.0.1` or from the host),
-   and ask Metanet whether 3306 has to be open at all.
-4. **Deactivate, not remove**, the six old copies of the shop and staging;
-   staging's crontab line first.
+   and ask Metanet whether 3306 has to be open at all. Done for this
+   server's users on 2026-12-19 (*Plesk*, 2).
+4. **Deactivate, not remove**, the six old copies of the shop and staging:
+   the steps, in order, are in `Deploy.md`, *Production*, *Tidying the old
+   domains*.
 5. FTP accounts nobody uses: remove; new passwords for the rest and for the
    database users that keep remote access.
 6. Dump and then drop what is waste: the old databases, the moved dumps, the
-   old archives.
+   old archives (the same entry in `Deploy.md`, steps 2 and 7).
 7. The Plesk sign-in: a second factor through Metanet, or an account of our
    own.
 ## What stage 2 builds (branch `hardening`)
@@ -344,6 +346,10 @@ and meets the rule when its password next changes.
   length; a person learns it from the error.
 
 ## To decide
+
+What becomes of the old domains and their databases, and in which order, is
+in `Deploy.md`, *Production*, *Tidying the old domains*; rows 1 and 2 are the
+decisions it waits for.
 
 | | | Who |
 |---|---|---|

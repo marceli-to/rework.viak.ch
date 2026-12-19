@@ -5,6 +5,7 @@ status: To Do
 assignee:
   - '@christoph'
 created_date: '2026-12-19T09:26:24Z'
+updated_date: '2026-12-19T09:37:07Z'
 labels:
   - security
   - host
@@ -31,3 +32,9 @@ Six old copies of the 3d-software.ch shop are still served from production's sys
 - [ ] #4 Staging's SMTP account is decided: its own, or none (Marcel)
 - [ ] #5 Deploy.md, *Staging*, says what is off and how to bring it back
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-19: the steps, in order, are in Deploy.md, Production, *Tidying the old domains* (step 4 here; the never-touch list in step 1). Before deactivating: Open-Questions 94, through which address Oliver works in the old shop's backend; if it hangs on one of these copies, step 3 gives it a way of its own first.
+<!-- SECTION:NOTES:END -->

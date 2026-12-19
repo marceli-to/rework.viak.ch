@@ -8,6 +8,7 @@ assignee:
   - '@christoph'
   - '@marcel'
 created_date: '2026-12-19T09:26:26Z'
+updated_date: '2026-12-19T09:37:07Z'
 labels:
   - security
   - host
@@ -36,3 +37,9 @@ The host still holds the old databases, the dumps moved out of the web folder on
 - [ ] #3 The old shop database, `viak_staging`, the moved dumps and the old archives are gone
 - [ ] #4 21-security.md lists what was removed, on which day, and where its copy is
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-19: Deploy.md, Production, *Tidying the old domains*, steps 2 and 7, replaces the old app's 'rollback for a few weeks' point. dsoftwa_before, the shop itself, is on the never-touch list (Oliver's backend, the ten years' retention of its orders): criterion 3's 'the old shop database' means the copies (dsoftwa_live, 3d-db-old, the three on db01), not it. Removing for good waits for Open-Questions 94.
+<!-- SECTION:NOTES:END -->
