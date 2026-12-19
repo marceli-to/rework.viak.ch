@@ -31,6 +31,13 @@ return [
 	'canonical_host' => env('SITE_CANONICAL_HOST', 'visualisierungs-akademie.ch'),
 
 	/*
+	 * Where `/.well-known/security.txt` sends a report of a weakness
+	 * ([[SecurityTxtController]]). Not the Kontakt page's address: the one
+	 * the alarms of the site go to as well (Christoph, 2026-12-19).
+	 */
+	'security_contact' => 'hallo@viak.ch',
+
+	/*
 	 * The old licence shop's hosts ([[ShopRedirects]], 2026-11-12). The
 	 * rework replaces 3d-software.ch (`05-licences.md`); at the cutover its
 	 * domain points here too, and every request on it is sent to the page
