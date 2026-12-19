@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@christoph'
 created_date: '2026-12-19T12:17:18Z'
-updated_date: '2026-12-19T12:27:36Z'
+updated_date: '2026-12-19T12:28:57Z'
 labels:
   - swops
 dependencies: []
@@ -43,4 +43,6 @@ Bei Bestellung 013173 steht in der Liste von Software Ops nur «Armand Fuerst» 
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-19 umgesetzt (noch nicht committet, nicht deployt): OrderView::company() nimmt die Firma der Rechnungsadresse, sonst users.company; buyerName() den Namen des Kontos; customerName() = Firma, sonst Name (Sortierung Kunde A–Z, Fakten «Kunde», eLIS-Dialog, Platzhalter in Vorlagen). Liste: oben Name, darunter Firma statt Ort. Kopf der Bestellseite: «Name, Firma, Ort». Suche findet Name, Firma und weiterhin den Ort; Platzhalter «Nummer, Name, Firma, Ort, Produkt». Tests: OrderViewTest (Firma aus dem Konto) und ListTest (Anzeige, Suche, Bestellseite); tests/Feature/Swops 404 bestanden, 1 übersprungen; Pint sauber. AC #1 ist erst nach dem Deploy an 013173 zu prüfen.
+
+2026-12-19 deployt (59e2a8c0): Pull, composer, migrate (nichts), search:rebuild, optimize:clear; Startseite 200, kein neuer Fehler im Log. Offen: AC #1 an 013173 in Software Ops ansehen.
 <!-- SECTION:NOTES:END -->
