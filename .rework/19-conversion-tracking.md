@@ -21,7 +21,7 @@ from the one `purchase` event to the soft conversions (Christoph, 2026-12-17).
 | Waiting on | decision 6, which GA4 property stays: answerable once GA4 can be read |
 | Built 2026-12-18 | **the app's events** (*What the app still has to push*, *As built*): `generate_lead`, `newsletter_signup`, `sign_up`, `add_to_cart`, `begin_checkout`, `view_item`, and `purchase` with the hashed address. Branch `tracking-events`. And a saved consent is restored before anything is pushed, which `purchase` lacked |
 | Noted 2026-12-18 | a review of the cookie banner: its wording, a permanent link to the policy and the settings, Google Maps and Adobe Fonts loading unasked (*The banner and the Datenschutzerklärung*, below). **Decided the same day (Christoph), not built**: no link in the menu or a footer, the policy stays on Kontakt and the banner's link opens it; Consent Mode stays advanced and the bar's sentence changes |
-| In the workspace 2026-12-18, **not published** | phase 3 without the Ads tags: GA4 for every new event, Meta's events with the consent check, the pixel counted on the page a visitor accepts on (*Phase 3 as built*, below). In Ads, phase 2's five secondary actions. Waiting on: the labels, read by hand; then the preview (phase 4) |
+| **Published 2026-12-19, container version 15** *Conversion-Tracking Phase 3* | all of phase 3 (*Phase 3 as built*, below): GA4 for every new event, Meta's events with the consent check, the pixel counted on the page a visitor accepts on, the five secondary Ads tags, `Kauf`. Previewed accepted and refused the day before (phase 4). The served `gtm.js` read version 15 right after, with the six labels, the pixel's flag and `autoConfig`, and no UA id. **Rollback**: publish version 13 again |
 | Deployed 2026-12-18 | both branches and the bar's sentence, `f7d5f186` (phase 1; `Deploy.md` has the checks). **Nothing counts differently yet**: the container reads only `purchase` |
 | Built 2026-12-18, branch `footer-privacy` | of that review: **two links in the homepage's footer after all** (*Impressum*, *Datenschutz*; Christoph, later the same day, in place of *no link*), still no text link in the menu; the collapsible on Kontakt is *Impressum und Datenschutz* and opens for `#impressum` and `#datenschutz`; the banner's link goes to `#datenschutz`; LinkedIn beside Instagram and Facebook, in the footer and as the menu row's third icon; **the map on Kontakt asks Google on a click**. Not in it: the bar's sentence, the wording for Meta, the fonts |
 
@@ -670,7 +670,13 @@ Tag Manager publishes this too**, so it should be the preview of phase 4.
   (`autoClear` clears it when a choice changes, not on a later load).
 - [ ] Meta's Events Manager, *Events testen*: each event arrives once,
   `Purchase` with its value in CHF.
-- [ ] Publish, with a version name and a note that points here.
+- [x] Publish, with a version name and a note that points here. **Version
+  15, *Conversion-Tracking Phase 3*, published 2026-12-19** (Christoph's go
+  the same day). Version 14 exists and was never live as far as this doc
+  knows; 13 is what was live before.
+- [ ] Live check, no preview: one `ev=PageView` per page, no
+  `SubscribedButtonClick` (the `autoConfig` line, the one change not
+  previewed), nothing to Facebook with the banner refused.
 - [ ] A day later: Ads shows the new actions as *Conversions werden erfasst*;
   GA4's realtime shows `purchase` with revenue.
 
