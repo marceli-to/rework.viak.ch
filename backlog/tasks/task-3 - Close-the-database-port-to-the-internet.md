@@ -6,6 +6,7 @@ assignee:
   - '@christoph'
   - '@marcel'
 created_date: '2026-12-19T09:26:23Z'
+updated_date: '2026-12-19T09:41:35Z'
 labels:
   - security
   - host
@@ -34,4 +35,6 @@ Plesk showed the database port open to the internet with most users allowed from
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-19: the database users on the host set to local connections; the three on db01 still open (commit 9de76e48).
+
+2026-12-19: on db01, 3d-software and 3d-software-update set to local connections; 3d-software-6421 not (the panel failed). update.3d-software.ch/public/ now answers 500 with Access denied, as expected. Deploy.md, Tidying the old domains, 6.
 <!-- SECTION:NOTES:END -->

@@ -588,7 +588,11 @@ app's own host before the switch.
   6. **The three database users on db01 to local connections** once the old
      shop no longer needs them. The shop's own database is `dsoftwa_before`
      on this server, so nothing Oliver works with should hang on db01.
-     **Asked for in Plesk on 2026-12-19**, its report outstanding.
+     **Done 2026-12-19 for two of the three** (`3d-software` and
+     `3d-software-update`; `3d-software-6421` left as it was, the panel
+     failed). Since then `update.3d-software.ch/public/` answers 500 with
+     *Access denied* for its database, as expected; it answered 500 before
+     too. `live.3d-software.ch` answers Apache's test page, 403.
   7. **Remove for good** only after Oliver is done with the shop and every
      dump of step 2 is checked and kept: the deactivated domains with their
      folders and databases, the old academy's folder

@@ -217,6 +217,18 @@ of blocked addresses.
    by hand: it is no backup plan, only the floor until item 2 runs.
 2. **Switch the Plesk backup schedule on**, with files and databases, and a
    remote storage for it; then restore one backup somewhere as a trial.
+   **Switched on 2026-12-19**: daily at 03:30, incremental, a full one
+   weekly, 2 full ones kept (the field counts full backups only, each with
+   its days; 35 was the most and would not fit), files, databases,
+   configuration and mail, on the server; excluded the two old shop folders
+   (58 GB of the 66), `httpdocs/stand_live.zip` and
+   `/moved-out-of-web-2026-12-19`; failures mailed to `hallo@viak.ch`. The
+   only storage Plesk offers outside the host is FTP, not set up. **The
+   backup made by hand the same morning failed** on the server side
+   (`copy(/usr/local/psa/PMM/tmp/…): Failed to open stream: No such file or
+   directory`), so there is still none: to be reported to Metanet. The nightly
+   backup the app makes itself is to be the copy off the host (*The nightly
+   backup*).
 3. **Close the database to the internet**: each user to *local connections
    only* in Plesk (the apps all connect on `127.0.0.1` or from the host),
    and ask Metanet whether 3306 has to be open at all. Done for this

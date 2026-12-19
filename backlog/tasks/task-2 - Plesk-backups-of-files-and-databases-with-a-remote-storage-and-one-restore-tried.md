@@ -3,11 +3,12 @@ id: TASK-2
 title: >-
   Plesk backups of files and databases, with a remote storage and one restore
   tried
-status: To Do
+status: In Progress
 assignee:
   - '@christoph'
   - '@marcel'
 created_date: '2026-12-19T09:26:22Z'
+updated_date: '2026-12-19T09:41:35Z'
 labels:
   - security
   - host
@@ -32,3 +33,9 @@ Plesk, read on 2026-12-19, keeps no backup of files or databases: the schedule i
 - [ ] #3 One backup has been restored somewhere as a trial, and the result is written in 21-security.md
 - [ ] #4 Deploy.md says where the backups are and how to restore one
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-19: the Plesk schedule switched on (daily 03:30, incremental, weekly full, 2 full kept, files and databases, four exclusions, failures to hallo@viak.ch). The backup by hand failed on the server (PMM tmp file missing): reported to Metanet. Remote storage: Plesk offers FTP only; the app's own nightly backup to the shared drive is being built (branch backups). 21-security.md, The order to act in, 2.
+<!-- SECTION:NOTES:END -->
