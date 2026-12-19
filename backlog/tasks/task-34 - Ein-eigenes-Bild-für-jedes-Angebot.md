@@ -5,7 +5,7 @@ status: To Do
 assignee:
   - '@oliver'
 created_date: '2026-12-19T11:13:44Z'
-updated_date: '2026-12-19T11:16:38Z'
+updated_date: '2026-12-19T11:16:48Z'
 labels:
   - content client
 dependencies: []
@@ -30,5 +30,5 @@ Von 33 Angebotsseiten hat nur Rhinoceros ein eigenes Bild (Stand 2026-12-19). Bi
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-2026-12-19, nach dem Deploy (25c0181f): 14 Angebote zeigen jetzt das Bild ihres ersten Kurses (z. B. SketchUp Pro, Blender, Photoshop), Rhinoceros sein eigenes. Gar kein Bild haben 18, weil auch kein Kurs eines hat, die zuerst: Cinema 4D, Corona Renderer, Drakon, Unreal Engine, Veras, FormZ, KeyShot, Anima, RealFlow, HDR Light Studio, myArchitectAI, Bongo, VisualARQ, Lands Design, Karamba3D, Rhino.Inside/RhinoIO, Maxon One.
+2026-12-19, nach dem Deploy (25c0181f): 15 Angebote zeigen jetzt das Bild ihres ersten Kurses (z. B. SketchUp Pro, Blender, Photoshop), Rhinoceros sein eigenes. Gar kein Bild haben 17, weil auch keiner ihrer Kurse eines hat. Die zuerst: Cinema 4D, Corona Renderer, Drakon, Unreal Engine, Veras, FormZ, KeyShot, Anima, RealFlow, HDR Light Studio, myArchitectAI, Bongo, VisualARQ, Lands Design, Karamba3D, RhinoIO, Maxon One.
 <!-- SECTION:NOTES:END -->
