@@ -89,7 +89,9 @@ export default function cookieConsent() {
 							},
 							{
 								title: 'Notwendig',
-								description: 'Damit die Website funktioniert: Anmeldung, Warenkorb und Buchung, der Schutz der Formulare und das Speichern dieser Auswahl. Diese Cookies verfolgen dich nicht.',
+								// Adobe Fonts and the hashed address of enhanced conversions
+								// named, 2026-12-19 ([[19-conversion-tracking]]).
+								description: 'Damit die Website funktioniert: Anmeldung, Warenkorb und Buchung, der Schutz der Formulare und das Speichern dieser Auswahl. Diese Cookies verfolgen dich nicht. Die Schriften der Website laden wir von Adobe Fonts; dabei erhält Adobe deine IP-Adresse.',
 								linkedCategory: 'necessary',
 							},
 							{
@@ -99,7 +101,7 @@ export default function cookieConsent() {
 							},
 							{
 								title: 'Marketing',
-								description: 'Mit Google Ads und Meta messen wir, welche Werbung zu einer Buchung führt, und zeigen dir passende Angebote. Google und Meta können diese Daten auch in den USA bearbeiten.',
+								description: 'Mit Google Ads und Meta messen wir, welche Werbung zu einer Buchung führt, und zeigen dir passende Angebote. Bei einem Kauf erhält Google dazu deine E-Mail-Adresse als Hashwert, nie im Klartext. Google und Meta können diese Daten auch in den USA bearbeiten.',
 								linkedCategory: 'marketing',
 							},
 						],

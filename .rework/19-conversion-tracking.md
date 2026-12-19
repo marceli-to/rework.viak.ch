@@ -23,6 +23,7 @@ from the one `purchase` event to the soft conversions (Christoph, 2026-12-17).
 | Noted 2026-12-18 | a review of the cookie banner: its wording, a permanent link to the policy and the settings, Google Maps and Adobe Fonts loading unasked (*The banner and the Datenschutzerklärung*, below). **Decided the same day (Christoph), not built**: no link in the menu or a footer, the policy stays on Kontakt and the banner's link opens it; Consent Mode stays advanced and the bar's sentence changes |
 | **Published 2026-12-19, container version 15** *Conversion-Tracking Phase 3* | all of phase 3 (*Phase 3 as built*, below): GA4 for every new event, Meta's events with the consent check, the pixel counted on the page a visitor accepts on, the five secondary Ads tags, `Kauf`. Previewed accepted and refused the day before (phase 4). The served `gtm.js` read version 15 right after, with the six labels, the pixel's flag and `autoConfig`, and no UA id. **Rollback**: publish version 13 again |
 | Deployed 2026-12-18 | both branches and the bar's sentence, `f7d5f186` (phase 1; `Deploy.md` has the checks). **Nothing counts differently yet**: the container reads only `purchase` |
+| **Decided 2026-12-19 (Christoph, for VIAK)**, built, not deployed | the policy's round of changes as drafted: enhanced conversions in 11.11 yes; where a visit came from (new 8.4) kept **without consent, as long as the order or the account**; LinkedIn Ads struck; 8.1, one *Meta-Werbung* entry, 11.6 and the banner's *Notwendig* and *Marketing* as drafted (*What it comes to*, below). Enhanced conversions are switched on in Ads and Tag Manager only once this is online |
 | Built 2026-12-18, branch `footer-privacy` | of that review: **two links in the homepage's footer after all** (*Impressum*, *Datenschutz*; Christoph, later the same day, in place of *no link*), still no text link in the menu; the collapsible on Kontakt is *Impressum und Datenschutz* and opens for `#impressum` and `#datenschutz`; the banner's link goes to `#datenschutz`; LinkedIn beside Instagram and Facebook, in the footer and as the menu row's third icon; **the map on Kontakt asks Google on a click**. Not in it: the bar's sentence, the wording for Meta, the fonts |
 
 ## What is set up today (measured 2026-12-17)
@@ -236,8 +237,8 @@ No client input needed except decisions 2 and 3. Tests beside
   and hashed on the server, so the plain address never sits in `dataLayer`
   where every tag of the container could read it. Google's tags send it only
   with `ad_user_data` granted.
-- [ ] **The Datenschutzerklärung** (`site/contact/_imprint.blade.php`) names
-  it: a hashed e-mail address goes to Google Ads with a purchase, with
+- [x] **The Datenschutzerklärung** (`site/contact/_imprint.blade.php`) names
+  it (built 2026-12-19, 11.11; not deployed when this was written): a hashed e-mail address goes to Google Ads with a purchase, with
   marketing consent. The banner's *Marketing* text may need the same half
   sentence. **Before** the tag that sends it is published. One round of
   changes to the policy with what *The banner and the Datenschutzerklärung*
@@ -312,7 +313,7 @@ Google Analytics and Google Tag Manager. The live page has the same text. And
 Meta is in use: VIAK runs its ads on and off (*Decisions* 5). What is left of
 the point is why a reader does not find it:
 
-- [ ] **Two words for one thing.** The banner says *Meta*; the policy says
+- [x] **Two words for one thing.** Built 2026-12-19: one *Meta-Werbung (Facebook und Instagram)* entry with the *Meta-Pixel*. The banner says *Meta*; the policy says
   *Facebook-Werbung*, *Facebook-Pixel*, *Instagram Ads*, with *Meta* only in
   the provider's company name. One wording in both.
 - [x] **The banner's link does not land on the policy.** `privacy` in
@@ -320,11 +321,13 @@ the point is why a reader does not find it:
   14,000px long inside *Impressum*, the last collapsible, closed. **Decided
   2026-12-18: the link goes straight to the policy and opens it** (the
   anchor of point 2). Built: `/de/kontakt#datenschutz`.
-- [ ] **8.1 *Cookies* names no service and none of the banner's three
-  categories**; the services are ten sections further down.
-- [ ] **The policy names more than runs**: *LinkedIn Ads* with the Insight
+- [x] **8.1 *Cookies* names no service and none of the banner's three
+  categories**; the services are ten sections further down. Built 2026-12-19:
+  two paragraphs, the three categories and Consent Mode.
+- [x] **The policy names more than runs**: *LinkedIn Ads* with the Insight
   Tag, and the container holds no LinkedIn tag (version 13). VIAK's call, or
-  their privacy advisor's, whether it stays for later.
+  their privacy advisor's, whether it stays for later. **Struck 2026-12-19**
+  (Christoph): it comes back with a LinkedIn tag, if one comes.
 - Enhanced conversions are not in it yet: the item above. The policy says
   *Sie*, the banner *du*; that is how it came from legacy.
 
@@ -419,7 +422,8 @@ Turnstile was not in the review; it is listed so the table is whole.
   beside it already. A category of its own (*Externe Inhalte*) is the larger
   change and makes a fourth switch for one map. **Decided 2026-12-18
   (Christoph): on a click.** Built.
-- [ ] **Adobe Fonts**: name them in the banner's *Notwendig* text. Hosting
+- [x] **Adobe Fonts**: name them in the banner's *Notwendig* text. Built
+  2026-12-19, with the IP address Adobe receives. Hosting
   Effra ourselves would take the request away, but an Adobe Fonts kit does
   not, as far as known, allow it: to check before anybody proposes it.
 
@@ -448,6 +452,16 @@ Turnstile was not in the review; it is listed so the table is whole.
   (the hashed address). Open for VIAK: attribution without consent or not,
   how long it is kept, LinkedIn, and whether the Datenschutzpartner
   generator is kept in step.
+  **Decided 2026-12-19 (Christoph: «Das passt alles für die VIAK»)**, each
+  point as proposed: enhanced conversions yes, the attribution kept without
+  consent as long as the order or the account, LinkedIn struck. **Built the
+  same day**: `_imprint.blade.php` (8.1, 8.4, 11.6, 11.11),
+  `cookie-consent.js` (*Notwendig*, *Marketing*), `public/build`;
+  `ContactPageTest` holds the policy's new places and the banner's two
+  sentences in the served bundle. Not deployed when this was written. Still
+  open: whether VIAK keeps a Datenschutzpartner generator account in step;
+  the text on the site is the current one either way, and section 13's
+  credit stays.
 - ~~To decide first: where the two links go (point 2), advanced or basic
   (point 3).~~ Both decided 2026-12-18, and the map: on a click. Still open:
   how the fonts are named (point 3).

@@ -95,7 +95,8 @@ it('draws the map’s box without a key, and nothing of Google’s', function ()
 	$this->get('/de/kontakt')
 		->assertSee('id="js-map"', false)
 		->assertDontSee('maps.googleapis.com')
-		->assertDontSee('Karte laden');
+		// The button, not the words: 11.6 of the policy names them since 2026-12-19.
+		->assertDontSee('onclick="loadMap()"', false);
 });
 
 /**
@@ -166,4 +167,37 @@ it('says on the cookie banner what consent decides, in the bundle that is served
 
 	expect($bundle)->toContain($sentence)
 		->not->toContain('nur aktiviert, wenn du ausdrücklich zustimmst');
+});
+
+/**
+ * The round of changes of 2026-12-19 ([[19-conversion-tracking]]): enhanced
+ * conversions on Kauf are switched on only once this text is online, so the
+ * policy has to say it first.
+ */
+it('names what the tracking sends: the hashed address, where a visit came from, Meta by its name', function () {
+	$this->get('/de/kontakt')
+		->assertSee('8.4 Herkunft von Besuchen')
+		->assertSee('(gclid, gbraid und wbraid von Google, fbclid von Meta, msclkid von Microsoft)')
+		->assertSee('(«erweiterte Conversions»)', false)
+		->assertSee('Meta-Werbung (Facebook und Instagram):')
+		->assertSee('Die Karte auf unserer Kontaktseite wird erst geladen')
+		->assertSee('«Google Consent Mode»', false)
+		->assertDontSee('Facebook-Werbung (Facebook Ads)')
+		->assertDontSee('Instagram Ads:')
+		->assertDontSee('LinkedIn Ads')
+		->assertDontSee('LinkedIn Insight Tag');
+});
+
+it('names Adobe Fonts and the hashed address on the cookie banner, in the bundle that is served too', function () {
+	$sentences = [
+		'Die Schriften der Website laden wir von Adobe Fonts; dabei erhält Adobe deine IP-Adresse.',
+		'Bei einem Kauf erhält Google dazu deine E-Mail-Adresse als Hashwert, nie im Klartext.',
+	];
+	$manifest = json_decode(file_get_contents(public_path('build/manifest.json')), true);
+	$bundle = file_get_contents(public_path('build/'.$manifest['resources/js/site/site.js']['file']));
+
+	foreach ($sentences as $sentence) {
+		expect(file_get_contents(resource_path('js/site/components/cookie-consent.js')))->toContain($sentence)
+			->and($bundle)->toContain($sentence);
+	}
 });
