@@ -99,6 +99,19 @@ it('searches number, customer and product across both lists', function () use ($
 	$this->get('/software-ops?suche=mxo')->assertSee('Offen<span class="n">1</span>', false)->assertSee('Erledigt<span class="n">1</span>', false);
 });
 
+it('shows who ordered and the company below, also from the account, and finds both', function () use ($numbers) {
+	$order = Fixtures::order('91001');
+	$order->user->update(['first_name' => 'Armand', 'last_name' => 'Fuerst', 'company' => 'Fürst Laffranchi']);
+	Fixtures::paid($order);
+
+	$this->get('/software-ops')->assertOk()
+		->assertSee('<span>Armand Fuerst</span><span class="sub">Fürst Laffranchi</span>', false);
+	expect($numbers($this->get('/software-ops?suche=laffranchi')->getContent()))->toBe(['091001'])
+		->and($numbers($this->get('/software-ops?suche=armand')->getContent()))->toBe(['091001']);
+	$this->get('/software-ops/bestellung/091001')->assertOk()
+		->assertSee('<p class="who">Armand Fuerst, Fürst Laffranchi</p>', false);
+});
+
 it('sorts by customer and turns round', function () use ($make, $numbers) {
 	$make('91001', 'Zeta AG', deliveredDay: 1);
 	$make('91002', 'Alpha AG', deliveredDay: 1);

@@ -25,7 +25,7 @@
 		@if (session('swops_error'))<p class="flash error" role="alert">{{ session('swops_error') }}</p>@endif
 		<div class="dhead">
 			<h1>Bestellung {{ $view->number() }}</h1>
-			<p class="who">{{ $view->customerName() }}@if ($city), {{ $city }}@endif</p>
+			<p class="who">{{ implode(', ', array_filter([$view->buyerName(), $view->company(), $city], 'filled')) }}</p>
 			@if ($cancelled)
 				<p class="now-big done"><span class="k">Nächster Schritt</span>Keiner, die Bestellung ist storniert.</p>
 			@elseif ($next->done())

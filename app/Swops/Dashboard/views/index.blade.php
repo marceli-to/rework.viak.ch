@@ -28,7 +28,7 @@
 			</nav>
 			<form class="search" method="get" action="{{ route('swops.dashboard') }}" role="search">
 				<label for="suche">Suchen</label>
-				<input type="search" id="suche" name="suche" value="{{ $listing->search }}" placeholder="Nummer, Kunde, Ort, Produkt" autocomplete="off" maxlength="100">
+				<input type="search" id="suche" name="suche" value="{{ $listing->search }}" placeholder="Nummer, Name, Firma, Ort, Produkt" autocomplete="off" maxlength="100">
 				@if ($listing->tab !== 'offen')<input type="hidden" name="liste" value="{{ $listing->tab }}">@endif
 				@if ($listing->filter !== 'alle')<input type="hidden" name="zeigen" value="{{ $listing->filter }}">@endif
 				@if ($listing->sort !== Listing::sortsFor($listing->tab)[0])<input type="hidden" name="sort" value="{{ $listing->sort }}">@endif
@@ -81,7 +81,7 @@
 				@php $o = $row->order; @endphp
 				<div class="row{{ $row->next->stuck ? ' is-stuck' : '' }}" role="row">
 					<div class="num" role="cell"><a href="{{ route('swops.dashboard.order', $o->number()) }}">{{ $o->number() }}</a><span class="sub">{{ Format::when($o->date()) }}</span></div>
-					<div role="cell"><span>{{ $o->customerName() }}</span><span class="sub">{{ $row->city() }}</span></div>
+					<div role="cell"><span>{{ $o->buyerName() }}</span>@if ($o->company())<span class="sub">{{ $o->company() }}</span>@endif</div>
 					<div class="lines" role="cell" aria-colspan="2">
 						@foreach ($lines[$o->number()] as $l)
 							<div><span>{{ $l['line']->quantity() }} × {{ $l['line']->title() }}</span><span class="sub">{{ $l['path'] }}</span></div>

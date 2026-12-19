@@ -53,11 +53,34 @@ final class OrderView
 		return CarbonImmutable::instance($this->order->created_at);
 	}
 
+	/** The customer: the company if there is one, else the person who ordered. */
 	public function customerName(): string
 	{
-		$company = $this->order->invoice_address['company'] ?? null;
+		return $this->company() ?? $this->buyerName();
+	}
 
-		return filled($company) ? (string) $company : (string) $this->order->user?->name;
+	/**
+	 * The company of the invoice address, else of the account. An order placed with the account's own
+	 * address has no `invoice_address` at all, so the company stood nowhere (013173, 2026-12-19).
+	 */
+	public function company(): ?string
+	{
+		foreach ([$this->order->invoice_address['company'] ?? null, $this->order->user?->company] as $company) {
+			if (filled($company)) {
+				return trim((string) $company);
+			}
+		}
+
+		return null;
+	}
+
+	/** The person who ordered: the account's name, else the invoice address's. */
+	public function buyerName(): string
+	{
+		$name = (string) $this->order->user?->name;
+		$address = $this->order->invoice_address ?? [];
+
+		return $name !== '' ? $name : trim(($address['first_name'] ?? '').' '.($address['last_name'] ?? ''));
 	}
 
 	public function customerEmail(): string

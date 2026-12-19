@@ -186,6 +186,24 @@ it('describes the customer, payment and totals', function () {
 	expect($view->customerName())->toBe('Beispiel GmbH')->and($view->deliveryEmail())->toBe('konto@example.test');
 });
 
+it('takes the company from the account when the order has no invoice address of its own', function () {
+	$order = Fixtures::order();
+	$order->forceFill(['invoice_address' => null])->save();
+	$order->user->update(['first_name' => 'Armand', 'last_name' => 'Fuerst', 'company' => 'Fürst Laffranchi']);
+	$view = (new Orders)->find('91001');
+
+	expect($view->company())->toBe('Fürst Laffranchi')
+		->and($view->buyerName())->toBe('Armand Fuerst')
+		->and($view->customerName())->toBe('Fürst Laffranchi');
+
+	$order->user->update(['company' => null]);
+	$view = (new Orders)->find('91001');
+	expect($view->company())->toBeNull()->and($view->customerName())->toBe('Armand Fuerst');
+
+	$order->forceFill(['invoice_address' => ['company' => 'Beispiel GmbH']])->save();
+	expect((new Orders)->find('91001')->company())->toBe('Beispiel GmbH');
+});
+
 it('records history in order', function () {
 	Fixtures::order();
 	$view = (new Orders)->find('91001');

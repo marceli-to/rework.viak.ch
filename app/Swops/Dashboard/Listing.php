@@ -127,7 +127,7 @@ final class Listing
 			return true;
 		}
 		$o = $r->order;
-		$hay = implode(' ', [$o->number(), ltrim($o->number(), '0'), $o->customerName(), $r->city(), (string) $o->deliveryEmail(),
+		$hay = implode(' ', [$o->number(), ltrim($o->number(), '0'), $o->buyerName(), (string) $o->company(), $r->city(), (string) $o->deliveryEmail(),
 			...array_map(fn ($l) => $l->title(), $o->lines())]);
 
 		return str_contains(mb_strtolower($hay), mb_strtolower($this->search));
