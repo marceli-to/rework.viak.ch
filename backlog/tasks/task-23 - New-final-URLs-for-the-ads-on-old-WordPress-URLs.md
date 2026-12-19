@@ -2,8 +2,10 @@
 id: TASK-23
 title: New final URLs for the ads on old WordPress URLs
 status: To Do
-assignee: []
+assignee:
+  - '@tomi'
 created_date: '2026-12-19T09:26:46Z'
+updated_date: '2026-12-19T11:06:53Z'
 labels:
   - seo
   - ads

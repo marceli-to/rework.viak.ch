@@ -1,10 +1,11 @@
 ---
 id: TASK-24
 title: 'Facebook & Instagram Ads and Storytelling mit KI: still offered?'
-status: To Do
+status: Done
 assignee:
   - '@oliver'
 created_date: '2026-12-19T09:26:48Z'
+updated_date: '2026-12-19T11:06:53Z'
 labels:
   - seo
   - content
@@ -25,6 +26,18 @@ Both courses are unpublished on production, yet Google showed their legacy URLs 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 VIAK has answered for each course
-- [ ] #2 A course still offered is published, and its old URL lands on it
+- [x] #1 VIAK has answered for each course
+- [x] #2 A course still offered is published, and its old URL lands on it
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-19: answered by Christoph for VIAK: neither course is offered at the moment. Both stay unpublished; their legacy URLs keep 301ing to the course list.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+VIAK does not offer Facebook & Instagram Ads or Storytelling mit KI at the moment (Christoph, 2026-12-19). Both stay unpublished; their legacy URLs 301 to the course list, so the visitor is kept and the two courses' own rankings are given up. Publishing one later gives its old URL its course back with nothing else to do. Open-Questions #88 and 18-seo.md updated.
+<!-- SECTION:FINAL_SUMMARY:END -->

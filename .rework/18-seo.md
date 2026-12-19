@@ -11,7 +11,7 @@ work of its own, with a watch that runs for weeks after the cutover
 
 | | |
 |---|---|
-| Built | `/llms.txt`; `/robots.txt` by environment; JSON-LD on every public page ([[StructuredData]]); the shop's URLs by article number and the old WordPress URLs in one 301; `noindex` on the sign-in and checkout screens; alt texts; a title and a description for search on the licence pages, with a fallback that says *kaufen* and a price, and a title for search on the Angebot (2026-12-17, not deployed) |
+| Built | `/llms.txt`; `/robots.txt` by environment; JSON-LD on every public page ([[StructuredData]]); the shop's URLs by article number and the old WordPress URLs in one 301; `noindex` on the sign-in and checkout screens; alt texts; a title and a description for search on the licence pages, with a fallback that says *kaufen* and a price, and a title for search on the Angebot (2026-12-17, deployed the same day) |
 | Waiting | the Angebot pages' text (`Open-Questions.md` #84), titles and descriptions (#85; #87: Oliver's texts), the ads' final URLs (#86) |
 | Running | the rankings in Semrush, weekly until the end of January 2027 (*Watching the rankings*); Search Console (`Deploy.md`, *Search Console, around the switch*), its baseline for visualisierungs-akademie.ch exported (*Search Console baseline*); 3d-software.ch's property holds nothing before 2026-12-16, so Semrush is its before |
 | Not measured | Core Web Vitals |
@@ -414,6 +414,12 @@ property has data from when it was set up, not before. **The before for
 3d-software.ch is Semrush's** (*Watching the rankings*, the shop on
 2026-12-13, `history/semrush-2026-12-13/`).
 
+**Before the address change, 2026-12-19**: `port:check-shop-urls` on
+production against `https://visualisierungs-akademie.ch`: 204 paths, 55
+pages, none on a fallback, every old URL on a page in one hop; the old home
+page and `/public/Produkte/Rhinoceros/` answer 301 to the new domain. The
+sitemap of visualisierungs-akademie.ch was submitted by Oliver.
+
 | | |
 |---|---|
 | Clicks / impressions | 304 / 16,310: 3.3 clicks and 180 impressions a day |
@@ -446,10 +452,10 @@ holds unpublished:
 a course we hold but do not publish 301s to the course list**, as an
 unlisted expert 301s to Über uns; a uuid we never had and a deleted course
 still 404 ([[CourseController]], `RoutingTest`). Deployed the same day: the
-four 301, all 74 pages end in 200, so do the sitemap's 145 URLs. Whether *Facebook & Instagram Ads* and *Storytelling mit KI*
-are still offered, and so should be published again, is VIAK's to say
-(`Open-Questions.md` #88); once
-published, the old URL leads to the course again by itself.
+four 301, all 74 pages end in 200, so do the sitemap's 145 URLs. *Facebook & Instagram Ads* and *Storytelling mit KI*
+are not offered at the moment (Christoph, 2026-12-19, `Open-Questions.md`
+#88), so they stay unpublished and the course list keeps their visitors.
+Once one is published again, its old URL leads to the course by itself.
 
 **How to compare**: the same report, the same filters, for the weeks after
 the switch, against the daily rate above rather than the sums. The legacy
