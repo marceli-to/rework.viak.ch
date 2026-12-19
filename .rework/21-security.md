@@ -194,7 +194,13 @@ of blocked addresses.
 ## The order to act in
 
 1. **A dump of `viak_production` and a copy of `storage/app`, off the
-   server**, today: nothing else has one.
+   server**: **done 2026-12-19 about 09:50**, on Christoph's machine in
+   `D:\Backups\viak-2026-12-19` (`mariadb-dump --single-transaction`, 75
+   tables, 1.4 MB gzipped; a tar of `storage/app`, 2478 files and 589
+   folders, 799 933 279 bytes of files, the same counts as on the server).
+   Not in it: `.env` (no column is encrypted, so the dump restores without
+   `APP_KEY`), the code (it is in git). A copy in one place, one day old,
+   by hand: it is no backup plan, only the floor until item 2 runs.
 2. **Switch the Plesk backup schedule on**, with files and databases, and a
    remote storage for it; then restore one backup somewhere as a trial.
 3. **Close the database to the internet**: each user to *local connections
