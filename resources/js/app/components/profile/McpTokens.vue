@@ -7,6 +7,7 @@ import Field from '@/components/form/Field.vue';
 import NoResults from '@/components/ui/NoResults.vue';
 import { confirm } from '@/composables/useConfirm';
 import { toast } from '@/composables/useToast';
+import { useTwoFactor } from '@/composables/useTwoFactor';
 
 /**
  * *MCP-Zugang* under *Mein Profil* ([[17-mcp]]): the admin's own tokens for
@@ -21,12 +22,21 @@ import { toast } from '@/composables/useToast';
  * it was added in. Claude Code takes a bearer token; claude.ai and Claude
  * Desktop's connectors use OAuth instead and need no token from here: they
  * show under [[ConnectedApps]].
+ *
+ * **A token is made only after a code from the app**, and only by an admin who
+ * has a second factor ([[TwoFactor]]); it lapses after 90 days, shown as
+ * *gültig bis*. Without the second factor the form says so instead of asking
+ * for a code that cannot exist ([[21-security]], *Two-factor for admins*).
  */
 const tokens = ref([]);
 const name = ref('');
+const code = ref('');
 const error = ref(null);
+const codeError = ref(null);
 const created = ref(null);
 const busy = ref(false);
+
+const { status, load } = useTwoFactor();
 
 const endpoint = `${window.location.origin}/mcp`;
 
@@ -43,18 +53,22 @@ async function copyCommand() {
 
 onMounted(async () => {
 	tokens.value = await fetchMcpTokens();
+	load();
 });
 
 async function create() {
 	busy.value = true;
 	error.value = null;
+	codeError.value = null;
 	try {
-		const { data, token } = await createMcpToken(name.value);
+		const { data, token } = await createMcpToken(name.value, code.value);
 		tokens.value.unshift(data);
 		created.value = token;
 		name.value = '';
+		code.value = '';
 	} catch (problem) {
-		error.value = problem.errors?.name?.[0] ?? problem.message;
+		error.value = problem.errors?.name?.[0] ?? null;
+		codeError.value = problem.errors?.code?.[0] ?? (error.value ? null : problem.message);
 	} finally {
 		busy.value = false;
 	}
@@ -81,7 +95,7 @@ async function revoke(token) {
 				<div class="sm:grid sm:grid-cols-12 sm:gap-16 lg:gap-40">
 					<div class="sm:col-span-10">
 						<div class="font-bold">{{ token.name }}</div>
-						<div>erstellt {{ token.created_at }}, {{ token.last_used_at ? `zuletzt ${token.last_used_at}` : 'noch nie benutzt' }}</div>
+						<div>erstellt {{ token.created_at }}, {{ token.last_used_at ? `zuletzt ${token.last_used_at}` : 'noch nie benutzt' }}<template v-if="token.expires_at">, gültig bis {{ token.expires_at }}</template></div>
 					</div>
 					<div class="mt-16 sm:col-span-2 sm:mt-0 sm:flex sm:justify-end">
 						<Button variant="danger" @click="revoke(token)">Widerrufen</Button>
@@ -91,9 +105,11 @@ async function revoke(token) {
 			<NoResults v-if="!tokens.length">Noch kein Token erstellt.</NoResults>
 
 			<!-- Inside the profile's form: Enter here creates the token, it does not save the profile. -->
-			<div class="mt-32 lg:mt-48" @keydown.enter.prevent="name.trim() && create()">
-				<Field v-model="name" label="Bezeichnung" :error="error" hint="Wofür das Token ist, zum Beispiel «Claude, Laptop Büro»." />
-				<Button class="w-full" :disabled="busy || !name.trim()" @click="create">Token erstellen</Button>
+			<p v-if="status && !status.enabled" class="mt-32 font-bold lg:mt-48">Ein Token gibt es erst, wenn Du die Zwei-Faktor-Anmeldung eingerichtet hast (Abschnitt darüber). Beim Erstellen fragen wir dann nach einem Code aus der App.</p>
+			<div v-else class="mt-32 lg:mt-48" @keydown.enter.prevent="name.trim() && code.trim() && create()">
+				<Field v-model="name" label="Bezeichnung" :error="error" hint="Wofür das Token ist, zum Beispiel «Claude, Laptop Büro». Es gilt 90 Tage." />
+				<Field v-model="code" label="Code aus der App" :error="codeError" />
+				<Button class="w-full" :disabled="busy || !name.trim() || !code.trim()" @click="create">Token erstellen</Button>
 			</div>
 
 			<div v-if="created" class="mt-32 lg:mt-48">

@@ -3,6 +3,7 @@ import { fetchProfile, saveProfile } from '@/api/profile';
 import ResourceForm from '@/components/form/ResourceForm.vue';
 import ConnectedApps from '@/components/profile/ConnectedApps.vue';
 import McpTokens from '@/components/profile/McpTokens.vue';
+import TwoFactor from '@/components/profile/TwoFactor.vue';
 
 /**
  * *Mein Profil* — legacy's `views/admin/Index.vue` ([[07-dashboard]], step
@@ -10,8 +11,9 @@ import McpTokens from '@/components/profile/McpTokens.vue';
  * the form stays where it is after saving. Legacy's read-only view with a
  * pencil to open the form is left out: the form is the view.
  *
- * Under it, the admin's tokens for the MCP server ([[McpTokens]]) and the
- * apps connected to it through OAuth ([[ConnectedApps]]).
+ * Under it, the second factor ([[TwoFactor]]), the admin's tokens for the MCP
+ * server ([[McpTokens]], which need it) and the apps connected to it through
+ * OAuth ([[ConnectedApps]]).
  */
 const unconfirmed = (meta) => (meta.email_verified === false ? 'Die E-Mail-Adresse ist noch nicht bestätigt. Der Link dazu ist unterwegs.' : null);
 </script>
@@ -29,6 +31,7 @@ const unconfirmed = (meta) => (meta.email_verified === false ? 'Die E-Mail-Adres
 		singleton
 	>
 		<template #actions>
+			<TwoFactor />
 			<McpTokens />
 			<ConnectedApps />
 		</template>
