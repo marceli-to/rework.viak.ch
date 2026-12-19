@@ -2,8 +2,11 @@
 	<x-slot:aside>
 		<h2>Verantwortlich für den Inhalt</h2>
 	</x-slot:aside>
-	<p>Visualisierungs-Akademie Schweiz GmbH<br>Oliver Schmid<br>Limmatstrasse 291<br>8005 Zürich<br>Schweiz</p>
-	<p><a href="mailto:oliver.schmid@visualisierungs-akademie.ch" target="_blank" title="E-Mail oliver.schmid@visualisierungs-akademie.ch">oliver.schmid@visualisierungs-akademie.ch</a><br>Telefon: <a href="tel:+41435014040" title="Telefon +41 43 501 40 40">+41 43 501 40 40</a></p>
+	{{-- Oliver Baumberger, Geschäftsführer, in place of Oliver Schmid here, in
+	     Copyright and in 1 and 1.1 (Christoph, 2026-12-19). The portraits' credit
+	     stays Oliver Schmid's: it names who took them. --}}
+	<p>Visualisierungs-Akademie Schweiz GmbH<br>Oliver Baumberger, Geschäftsführer<br>Limmatstrasse 291<br>8005 Zürich<br>Schweiz</p>
+	<p><a href="mailto:baumberger@viak.ch" target="_blank" title="E-Mail baumberger@viak.ch">baumberger@viak.ch</a><br>Telefon: <a href="tel:+41435014040" title="Telefon +41 43 501 40 40">+41 43 501 40 40</a></p>
 	<p>MWST-Nr. CHE-110.279.761 MWST<br>Handelsreg.-Nr. CH-020.4.027.770-0</p>
 </x-card.text>
 
@@ -11,7 +14,7 @@
 	<x-slot:aside>
 		<h2>Copyright</h2>
 	</x-slot:aside>
-	<p>Das Copyright für sämtliche Inhalte dieser Website liegt bei der Visualisierungs-Akademie Schweiz GmbH, Oliver Schmid.</p>
+	<p>Das Copyright für sämtliche Inhalte dieser Website liegt bei der Visualisierungs-Akademie Schweiz GmbH, Oliver Baumberger.</p>
 </x-card.text>
 
 <x-card.text>
@@ -45,19 +48,19 @@
 	<p>Wir unterliegen dem schweizerischen Datenschutzrecht sowie allenfalls anwendbarem ausländischem Datenschutzrecht wie insbesondere jenem der Europäischen Union (EU) mit der Datenschutz-Grundverordnung (DSGVO). Die Europäische Kommission <a href="https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX%3A32000D0518" rel="nofollow noopener noreferrer" target="_blank">anerkennt</a>, dass das schweizerische Datenschutzrecht einen angemessenen Datenschutz gewährleistet.</p>
 	<h2>1. Kontaktadressen</h2>
 	<p>Verantwortung für die Bearbeitung von Personendaten:</p>
-	<p><strong>Oliver Schmid</strong><br />
+	<p><strong>Oliver Baumberger</strong><br />
 	Visualisierungs-Akademie Schweiz GmbH<br />
 	Limmatstrasse 291<br />
 	8005 Zürich</p>
-	<p><a href="mailto:oliver.schmid@visualisierungs-akademie.ch">oliver.schmid@visualisierungs-akademie.ch</a></p>
+	<p><a href="mailto:baumberger@viak.ch">baumberger@viak.ch</a></p>
 	<p>Wir weisen darauf hin, wenn es im Einzelfall andere Verantwortliche für die Bearbeitung von Personendaten gibt.</p>
 	<h3>1.1 Datenschutzbeauftragter</h3>
 	<p>Wir verfügen über nachfolgenden Datenschutzbeauftragten als Anlaufstelle für betroffene Personen und als Ansprechpartner für Aufsichtsbehörden bei datenschutzrechtlichen Anfragen:</p>
-	<p><strong>Oliver Schmid</strong><br />
+	<p><strong>Oliver Baumberger</strong><br />
 	Visualisierungs-Akademie Schweiz GmbH<br />
 	Limmatstrasse 291<br />
 	8005 Zürich</p>
-	<p><a href="mailto:oliver.schmid@visualisierungs-akademie.ch">oliver.schmid@visualisierungs-akademie.ch</a></p>
+	<p><a href="mailto:baumberger@viak.ch">baumberger@viak.ch</a></p>
 	<h3>1.2 Datenschutz-Vertretung im Europäischen Wirtschaftsraum (EWR)</h3>
 	<p>Wir verfügen über nachfolgende Datenschutz-Vertretung gemäss <a href="https://steigerlegal.ch/dsgvo/dsgvo-27/" rel="nofollow noopener noreferrer" target="_blank">Art. 27 DSGVO</a>. Die Datenschutz-Vertretung dient Aufsichtsbehörden und betroffenen Personen in der Europäischen Union (EU) und im übrigen Europäischen Wirtschaftsraum (EWR) als <em>zusätzliche</em> Anlaufstelle für Anfragen im Zusammenhang mit der Datenschutz-Grundverordnung (DSGVO):</p>
 	<p><a href="https://www.datenschutzpartner.eu/kontakt/" rel="nofollow noopener noreferrer" target="_blank"><strong>VGS Datenschutzpartner GmbH</strong></a><br />

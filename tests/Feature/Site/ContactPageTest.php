@@ -77,6 +77,17 @@ it('carries the Impressum and the whole Datenschutzerklärung', function () {
 		->assertSee('Wir können diese Datenschutzerklärung jederzeit anpassen und ergänzen.');
 });
 
+/** Oliver Baumberger is Geschäftsführer, no longer Oliver Schmid (Christoph, 2026-12-19). */
+it('names Oliver Baumberger as responsible, in the Impressum and the policy', function () {
+	$html = $this->get('/de/kontakt')
+		->assertSee('Oliver Baumberger, Geschäftsführer')
+		->assertDontSee('oliver.schmid@visualisierungs-akademie.ch')
+		->getContent();
+
+	expect(substr_count($html, '<strong>Oliver Baumberger</strong>'))->toBe(2)
+		->and(substr_count($html, 'mailto:baumberger@viak.ch'))->toBe(3);
+});
+
 it('links the AGB to a file that exists, at legacy’s path', function () {
 	$path = '/media/downloads/Visualisierungs-Akademie_AGB_Jul24.pdf';
 
