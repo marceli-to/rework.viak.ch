@@ -14,7 +14,7 @@ short form.
 | Stage 1, live | 2026-12-18, master `323ddcf9`, production at `4831656c`: the packages current (`Deploy.md`, *The pull with the package update*), the messages API cleans its body on the way in |
 | Stage 2, built | 2026-12-18 on branch `hardening`, **not merged**: the output gate, the headers, the limits, the password rule, `security.txt` (*What stage 2 builds*) |
 | Not built | two-factor sign-in for admins (decided: build it, Christoph 2026-12-18), the authorisation review of every route, a scheduled audit of the packages (question 93) |
-| Waiting on | **the old shop's database dump is public** (*The server*, 1): Christoph. The rest under *To decide* |
+| Waiting on | the old shop's copies still served and whether its customers of January 2024 are to be told (*The server*, 1 and 2): Christoph. The rest under *To decide* |
 
 ## What the spot check found (2026-12-18)
 
@@ -65,8 +65,9 @@ secret printed: two `.env` files were compared key by key for *same* or
 
 **What is not**
 
-1. **A dump of the old shop's database is on the public web.**
-   `https://update.3d-software.ch/3d-software-update.sql` answers 200 with
+1. **A dump of the old shop's database was on the public web, until
+   2026-12-19.**
+   `https://update.3d-software.ch/3d-software-update.sql` answered 200 with
    62 303 560 bytes of `application/sql`, the size of the file in
    `/httpdocs/update.3d-software.ch/`; beside it
    `dsoftwa-latest_2024-01-12_14-45-30.sql.zip` (5 MB), `files/media_original.zip`
@@ -74,8 +75,16 @@ secret printed: two `.env` files were compared key by key for *same* or
    what is in it is not confirmed: by name and date it is the Shopware shop of
    January 2024, with its customers, their addresses and password hashes.
    The subdomain is a copy of the old shop whose document root is its project
-   folder. **Not yet looked at: whether the web server's log shows anyone
-   fetching it.**
+   folder (its `.htaccess` hides `.env*` and `composer.*`, nothing else).
+   **Moved out on 2026-12-19** (Christoph's go-ahead), the four files as they
+   were, to `/moved-out-of-web-2026-12-19/update.3d-software.ch/` in the
+   vhost's root, which no host serves; the address answers 404. **Who fetched
+   it before is only known for seven weeks**: the subdomain's access logs
+   reach back to 2026-10-31, and in them the four `HEAD` requests of this
+   check are the only ones for these files. The dump is dated 2024-01-16;
+   for the time in between there is no log. The shop under `/public/` answers
+   500 with a page of 476 KB, which reads like a debug page: one more reason
+   to switch the subdomain off.
 2. **Six old copies of the shop are still served from the same system user as
    production**: `update.`, `before.`, `latest.`, `live.`, `new.3d-software.ch`
    (the last four answer 403 at `/`), and `wootest.3d-software.ch`, a
@@ -232,7 +241,7 @@ and meets the rule when its password next changes.
 
 | | | Who |
 |---|---|---|
-| 1 | **The public dump**: take the four files out of `update.3d-software.ch`, switch the six old subdomains off in Plesk, and judge whether the shop's customers of January 2024 have to be told (nDSG) | Christoph |
+| 1 | **The dump that was public** (moved out 2026-12-19): switch the six old subdomains off in Plesk, delete the moved files and the other old dumps once nobody needs them, and judge whether the shop's customers of January 2024 have to be told (nDSG): the logs cover seven weeks of almost three years | Christoph |
 | 2 | The old academy app: is it still reachable, and when does it go | Christoph, Marcel |
 | 3 | Backups: schedule, retention, and one restore tried | Marcel, Metanet |
 | 4 | The nine admins: which stay | VIAK |
