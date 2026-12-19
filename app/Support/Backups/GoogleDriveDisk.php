@@ -14,9 +14,10 @@ use RuntimeException;
 
 /**
  * The disk the nightly backup goes to (`backup-drive`, [[21-security]],
- * *The nightly backup*): a folder in VIAK's shared drive *VIAK Backups*,
- * reached as a Google service account that is a member of that shared drive
- * and of nothing else.
+ * *The nightly backup*): a folder in VIAK's shared drive *VIAK Data*, reached
+ * as a Google service account that the folder is shared with, and nothing
+ * else of the drive (Christoph, 2026-12-19: the drive's `Backups` folder, not
+ * a shared drive of its own).
  *
  * **A shared drive, not a folder shared with the account**: a service account
  * has no storage of its own, so a file it uploads into somebody's My Drive
@@ -31,10 +32,13 @@ use RuntimeException;
  *   Guzzle streams a body over 1 MB to curl rather than building a string.
  *   The archive is about 800 MB and the CLI has 256 MB; spatie hands it over
  *   as an open file (`BackupDestination::write`, `writeStream`).
- * - **Shared drives**: `setTeamDriveId` adds `supportsAllDrives` to every
- *   call and `corpora=drive`, `driveId`, `includeItemsFromAllDrives` to the
- *   listings. With a folder id as `sharedFolderId` the root stays that
- *   folder; without one the drive's own id is its root folder.
+ * - **Shared drives**: `enableTeamDriveSupport` adds `supportsAllDrives` to
+ *   every call. **With a folder**, the listings ask `corpora=allDrives`, not
+ *   `corpora=drive` with the drive's id (`setTeamDriveId`): an account that
+ *   is not a member of the drive, only of the folder, may not search the
+ *   drive as a whole, and every listing the adapter makes is by parent
+ *   (`"…" in parents`), so nothing wider is read. Without a folder the
+ *   account is a member of the drive and its id is the root.
  * - **Nothing goes out while the disk is built**, so a misconfigured disk
  *   fails here, with a sentence, and spatie mails it as a failed backup.
  *
@@ -85,10 +89,16 @@ final class GoogleDriveDisk
 			'timeout' => self::TIMEOUT_SECONDS,
 		]));
 
-		$adapter = new GoogleDriveAdapter(new Drive($client), null, [
-			'sharedFolderId' => $folderId !== '' ? $folderId : $driveId,
-		]);
-		$adapter->setTeamDriveId($driveId);
+		if ($folderId === '') {
+			$adapter = new GoogleDriveAdapter(new Drive($client), null, ['sharedFolderId' => $driveId]);
+			$adapter->setTeamDriveId($driveId);
+		} else {
+			$adapter = new GoogleDriveAdapter(new Drive($client), null, [
+				'sharedFolderId' => $folderId,
+				'parameters' => ['files.list' => ['corpora' => 'allDrives', 'includeItemsFromAllDrives' => true]],
+			]);
+			$adapter->enableTeamDriveSupport();
+		}
 
 		return new FilesystemAdapter(new Filesystem($adapter), $adapter, $config);
 	}

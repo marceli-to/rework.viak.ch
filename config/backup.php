@@ -17,7 +17,7 @@ use Spatie\DbDumper\Compressors\GzipCompressor;
  * backup*; [[Deploy]], *Production*). Decided 2026-12-19, the day a look into
  * Plesk found that nothing backed up production's files or database: every
  * night the database and `storage/app` go into one AES-256 zip, and the zip
- * into VIAK's shared drive *VIAK Backups* in Google Drive. Plesk's own backup
+ * into a folder of VIAK's shared drive *VIAK Data* in Google Drive. Plesk's own backup
  * on the same server is the second layer, for a quick restore, and is set up
  * in the panel.
  *

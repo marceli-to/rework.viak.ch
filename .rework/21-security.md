@@ -349,9 +349,13 @@ it on and how to restore is in `Deploy.md`, *Production*.
   `backup-temp` (where the zip itself is written). About 800 MB (2478 files,
   799 933 279 bytes on 2026-12-19), almost all images and PDFs, so the zip
   stores them without compressing.
-- **Where**: the shared drive *VIAK Backups* in Google Drive, through a
-  Google service account that is a member of that shared drive and nothing
-  else. A shared drive because a service account has no storage of its own.
+- **Where**: the folder `Backups/Nächtlich (Website, automatisch)` in the
+  shared drive *VIAK Data*, beside the backups made by hand (Christoph,
+  2026-12-19: a folder there, not a shared drive of its own). A Google service
+  account reaches it because that folder alone is shared with it, as *Content
+  manager*: not the rest of the drive, not the hand-made backups one level
+  up. A shared drive because a service account has no storage of its own; a
+  file it uploads belongs to the drive.
   Its key is `storage/google-backup-key.json` on the server: outside
   `storage/app`, so never inside a backup and never under the public link,
   gitignored, mode 600. The upload is resumable, in 100 MB pieces read from

@@ -542,10 +542,13 @@ app's own host before the switch.
   and then only in production. To switch it on, in this order:
   1. **Google**, in VIAK's Workspace: a Cloud project with the Drive API
      enabled, a service account in it, and a JSON key for that account. The
-     shared drive *VIAK Backups*, with the service account as its only
-     non-human member, role *Content manager* (it uploads and moves to the
-     trash; it does not need to manage members). A folder in the drive if the
-     backups should not sit at its top.
+     folder `Backups/Nächtlich (Website, automatisch)` in the shared drive
+     *VIAK Data* (made 2026-12-19) shared with the service account alone,
+     role *Content manager* (it uploads and moves to the trash). Not the
+     drive, not `Backups`: the account is to reach nothing else, the
+     hand-made backups included. If Google refuses the account as outside
+     the organisation, the drive's setting for access from outside has to
+     allow it.
   2. **The key** to `storage/google-backup-key.json` (scp, never by mail),
      then `chmod 600 storage/google-backup-key.json`. It is gitignored and
      outside `storage/app`, so never in a backup. Leave
@@ -554,8 +557,10 @@ app's own host before the switch.
   3. **`.env`**: `BACKUP_ARCHIVE_PASSWORD` (from Passbolt),
      `BACKUP_NOTIFICATION_MAIL` (a malformed or missing address falls back
      to one that reaches nobody, rather than stopping artisan),
-     `GOOGLE_BACKUP_SHARED_DRIVE_ID` (the last part of the shared drive's
-     address), `GOOGLE_BACKUP_FOLDER_ID` if a folder, and last
+     `GOOGLE_BACKUP_SHARED_DRIVE_ID` (*VIAK Data*'s, `0AH1qwMyANtuKUk9PVA`),
+     `GOOGLE_BACKUP_FOLDER_ID` (the folder's, `1JwsVHeqnGqx49gXegz4iaRFCWqkCrqL5`;
+     with it the listings search by parent across drives, since the account
+     is no member of the drive, [[GoogleDriveDisk]]), and last
      `BACKUP_ENABLED=true`. `BACKUP_DUMP_BINARY_PATH` is not needed: unset
      means `/usr/bin`. Then `php artisan config:cache` where the
      configuration is cached.
@@ -575,7 +580,7 @@ app's own host before the switch.
   6. **The next morning**: no mail is the good news (a success sends none);
      `backup:list` shows two backups.
 
-  **To restore**, from the newest zip in *VIAK Backups*
+  **To restore**, from the newest zip in *VIAK Data*, `Backups/Nächtlich (Website, automatisch)`
   (`visualisierungs-akademie/YYYY-MM-DD-HH-MM-SS.zip`, Swiss time):
   1. Open it with 7-Zip and the password from Passbolt:
      `7z x -p backup.zip` (it asks for the password). Out come

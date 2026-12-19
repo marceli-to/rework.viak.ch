@@ -105,8 +105,9 @@ return [
 
 		/*
 		 * Where the nightly backup goes ([[21-security]], *The nightly backup*;
-		 * [[GoogleDriveDisk]]): VIAK's shared drive *VIAK Backups*, as a Google
-		 * service account that is a member of that drive only.
+		 * [[GoogleDriveDisk]]): the folder *Backups/Nächtlich* of VIAK's shared
+		 * drive *VIAK Data*, as a Google service account that folder alone is
+		 * shared with.
 		 *
 		 * The key file lives in `storage/`, beside the OAuth keys and **outside
 		 * `storage/app`**, so it is never inside a backup and never under the

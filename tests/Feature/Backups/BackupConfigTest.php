@@ -214,7 +214,7 @@ it('refuses to build the drive without a shared drive or a service-account key',
 	'a user key, not a service account' => [[], 'is not a Google service-account key'],
 ]);
 
-it('roots the disk in the folder of the shared drive, and asks for every drive', function (?string $folder, string $root) {
+it('roots the disk in the folder of the shared drive, and asks for every drive', function (?string $folder, string $root, array $listing) {
 	$key = tempnam(sys_get_temp_dir(), 'key');
 	// Shaped like a key, never used: building the disk sends nothing.
 	file_put_contents($key, json_encode([
@@ -237,8 +237,13 @@ it('roots the disk in the folder of the shared drive, and asks for every drive',
 		->and($adapter)->toBeInstanceOf(GoogleDriveAdapter::class)
 		->and($actualRoot)->toBe($root)
 		->and($params['files.create']['supportsAllDrives'])->toBeTrue()
-		->and($params['files.list'])->toMatchArray(['corpora' => 'drive', 'driveId' => '0AExampleDrive', 'includeItemsFromAllDrives' => true]);
+		->and($params['files.list'])->toMatchArray($listing);
+
+	// A member of the folder only may not search the drive by its id.
+	if ($folder !== null) {
+		expect($params['files.list'])->not->toHaveKey('driveId');
+	}
 })->with([
-	'a folder in the drive' => ['1FolderInTheDrive', '1FolderInTheDrive'],
-	'the top of the drive' => [null, '0AExampleDrive'],
+	'a folder shared with the account' => ['1FolderInTheDrive', '1FolderInTheDrive', ['corpora' => 'allDrives', 'includeItemsFromAllDrives' => true, 'supportsAllDrives' => true]],
+	'the top of the drive, as a member' => [null, '0AExampleDrive', ['corpora' => 'drive', 'driveId' => '0AExampleDrive', 'includeItemsFromAllDrives' => true]],
 ]);
