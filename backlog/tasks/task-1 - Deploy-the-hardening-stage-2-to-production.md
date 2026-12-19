@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@christoph'
 created_date: '2026-12-19T09:26:21Z'
-updated_date: '2026-12-19T11:02:03Z'
+updated_date: '2026-12-19T11:06:39Z'
 labels:
   - security
   - deploy
@@ -27,7 +27,7 @@ Stage 2 of the hardening (output filter of RichText, security headers with a CSP
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Production runs a master that contains `ccf7be87`
-- [ ] #2 Every check under *The pull with the hardening* in Deploy.md passes: each header exactly once, nosniff on a built asset, security.txt with a Contact and an Expires in the future, the CSP log filling
+- [x] #2 Every check under *The pull with the hardening* in Deploy.md passes: each header exactly once, nosniff on a built asset, security.txt with a Contact and an Expires in the future, the CSP log filling
 - [x] #3 The contact address in security.txt is confirmed
 - [ ] #4 The browser walk (homepage, Kontakt with map and Turnstile, a course video, the basket, the dashboard) shows nothing blocked and nothing changed
 <!-- AC:END -->
@@ -40,4 +40,6 @@ Stage 2 of the hardening (output filter of RichText, security headers with a CSP
 2026-12-19: contact address confirmed by Christoph: VIAK's address is hallo@viak.ch, and hallo@visualisierungs-akademie.ch, the one security.txt names, works too, so it stays (the site names it everywhere).
 
 2026-12-19, later: Christoph, asked again: the address is hallo@viak.ch. security.txt now names it (site.security_contact), the Kontakt page and the structured data keep hallo@visualisierungs-akademie.ch. The double nosniff fixed in public/.htaccess (Header unset, then Header always set).
+
+2026-12-19, e8438923 on production: every header on /de, /de/kontakt, /up and /login exactly once (nosniff too, the .htaccess fix works), a built asset carries nosniff once, security.txt names mailto:hallo@viak.ch with Expires 2027-03-31, csp-2026-12-19.log has 6 lines. Left: the browser walk (4).
 <!-- SECTION:NOTES:END -->
